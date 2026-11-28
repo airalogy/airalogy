@@ -1,0 +1,30 @@
+[
+  {
+    "version": 1,
+    "instance": "demo",
+    "context_id": "matter",
+    "kind": "task",
+    "id": "call",
+    "assignee_id": "customer_owner",
+    "title": "客户回访",
+    "status": "pending",
+    "deadline": {
+      "precision": "date",
+      "value": "2026-11-24",
+      "time_zone": "Asia/Shanghai"
+    },
+    "href": "/work-record?kind=task&id=call&matter=matter"
+  },
+  {
+    "version": 1,
+    "instance": "lab",
+    "context_id": "record",
+    "kind": "protocol_task",
+    "id": "review",
+    "assignee_id": "scientist",
+    "title": "复核实验结果",
+    "status": "open",
+    "deadline": null,
+    "href": "/records/example"
+  }
+]

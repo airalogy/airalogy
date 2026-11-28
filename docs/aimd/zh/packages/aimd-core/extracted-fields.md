@@ -169,3 +169,9 @@
 从 `@airalogy/aimd-core/utils` 导入 `getAimdFieldExampleCandidates(field, options)` 可读取预览字段的有序候选值。作者声明的示例和默认值优先，文件引用和上下文字段返回空列表。
 
 可用 `variablesSchema` 传入已发布的变量结构。数值字段限定为 20–40 时，候选值 `0` 会在校验阶段被排除。`ATCG` 提供类型示例，`BloodType` 使用类型声明的枚举。采用候选值前应进行 Recorder 校验。
+
+## Protocol 待办
+
+解析后的待办声明位于 `task_definitions`，每项为 `{ id, title?, role? }`。标识与 var、step、check 共用命名空间。解析模板只读取声明。
+
+`{{task|review_results, title="Review results", role="reviewer"}}`

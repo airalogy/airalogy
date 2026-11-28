@@ -319,3 +319,10 @@ test('renderToHtml can collapse assigner blocks behind localized details summari
   assert.match(zhHtml, />PY<\/span>/)
   assert.match(zhHtml, />JS<\/span>/)
 })
+
+test('a task declares a human handoff in a read-only preview', async () => {
+  const { html } = await renderToHtml('{{task|review, title="Review the report", role="reviewer"}}')
+  assert.match(html, /data-aimd-type="task"/)
+  assert.match(html, />Review the report · reviewer</)
+  assert.doesNotMatch(html, /<button|type="checkbox"/)
+})

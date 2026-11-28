@@ -99,7 +99,7 @@ function registerAimdLanguage(monaco: any) {
       ],
       aimdField: [
         [/\}\}/, { token: 'delimiter.bracket.aimd', next: '@pop' }],
-        [/\b(var_table|var|step|check|ref_step|ref_var|ref_fig|cite)\b/, 'keyword.aimd'],
+        [/\b(var_table|var|step|check|task|ref_step|ref_var|ref_fig|cite)\b/, 'keyword.aimd'],
         [/\|/, 'delimiter.aimd'],
         [/:/, 'delimiter'],
         [/\b(str|int|float|bool|list|dict|any)\b/, 'type.aimd'],

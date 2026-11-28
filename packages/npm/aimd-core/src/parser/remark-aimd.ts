@@ -34,6 +34,7 @@ import {
   parseMediaContent,
   parseRefsContent,
   parseStepContent,
+  parseTaskContent,
   parseTableColumns,
   parseVarDefinition,
   registerStep,
@@ -208,6 +209,9 @@ function createAimdNode(
 
       return stepNode
     }
+
+    case "task":
+      return { type: "aimd", fieldType, scope: "task", raw, ...parseTaskContent(content) }
 
     case "check": {
       const { id, title, checked_message, label } = parseCheckContent(content)
@@ -673,6 +677,12 @@ const remarkAimd: Plugin<[RemarkAimdOptions?], Root> = (options = {}) => {
                   fields.step.push(aimdNode.id)
                 }
                 break
+              case "task": {
+                const { id, title, role } = aimdNode
+                fields.task_definitions ??= []
+                fields.task_definitions.push({ id, ...(title && { title }), ...(role && { role }) })
+                break
+              }
               case "check":
                 if (!fields.check.includes(aimdNode.id)) {
                   fields.check.push(aimdNode.id)
@@ -739,6 +749,15 @@ const remarkAimd: Plugin<[RemarkAimdOptions?], Root> = (options = {}) => {
     }
 
     if (extractFields) {
+      if (fields.task_definitions) {
+        const normalize = (id: string) => id.replace(/_+/g, "_")
+        const used = new Set([...fields.var, ...fields.check, ...fields.step, ...fields.quiz.map(q => q.id), ...fields.var_table.map(t => t.id)].map(normalize))
+        for (const task of fields.task_definitions) {
+          const key = normalize(task.id)
+          if (used.has(key)) throw new Error("Duplicate task identifier: " + task.id)
+          used.add(key)
+        }
+      }
       validateAssignerGraph(graphAssigners)
       const collectorValidationFields = options.collectorContext
         ? {

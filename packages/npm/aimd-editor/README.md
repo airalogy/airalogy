@@ -99,3 +99,5 @@ If `@airalogy/aimd-editor` is useful in your work, please cite the Airalogy pape
       url={https://arxiv.org/abs/2506.18586},
 }
 ```
+
+[Protocol tasks](../../../docs/aimd/en/packages/aimd-editor/vue-editor.md)

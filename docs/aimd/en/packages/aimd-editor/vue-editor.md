@@ -105,3 +105,9 @@ const messages = {
 
 - [Embedded Surfaces](/en/packages/aimd-editor/embedded)
 - [Type Plugins](/en/packages/type-plugins)
+
+## Protocol tasks
+
+The source editor recognizes the `task` keyword. Use a stable identifier and optional quoted title and role.
+
+`{{task|review_results, title="Review results", role="reviewer"}}`

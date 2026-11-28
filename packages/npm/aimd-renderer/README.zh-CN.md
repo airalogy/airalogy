@@ -234,3 +234,5 @@ import { AimdRecordCompare, AimdRecordReport, AimdRecordTable } from "@airalogy/
 - EN: <https://airalogy.github.io/airalogy/aimd/en/packages/aimd-renderer>
 - 中文: <https://airalogy.github.io/airalogy/aimd/zh/packages/aimd-renderer>
 - 文档源码：`docs/aimd/en/packages/aimd-renderer.md`、`docs/aimd/zh/packages/aimd-renderer.md`
+
+[Protocol 待办](../../../docs/aimd/zh/packages/aimd-renderer/host-integration.md)

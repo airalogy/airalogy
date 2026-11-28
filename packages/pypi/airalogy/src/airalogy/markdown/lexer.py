@@ -21,7 +21,7 @@ class Lexer:
 
     # Template start pattern: {{type|content}}
     TEMPLATE_START_PATTERN = re.compile(
-        r"\{\{\s*(var_table|var|step|check|ref_var|ref_step|ref_fig|ref_media|cite)\s*\|",
+        r"\{\{\s*(var_table|var|step|check|task|ref_var|ref_step|ref_fig|ref_media|cite)\s*\|",
         re.MULTILINE | re.DOTALL,
     )
 
@@ -42,6 +42,7 @@ class Lexer:
         "var_table": TokenType.VAR_TABLE,
         "step": TokenType.STEP,
         "check": TokenType.CHECK,
+        "task": TokenType.TASK,
         "ref_var": TokenType.REF_VAR,
         "ref_step": TokenType.REF_STEP,
         "ref_fig": TokenType.REF_FIG,
@@ -187,6 +188,9 @@ class Lexer:
         Yields:
             Token objects for each template found in the content
         """
+        from airalogy.protocol_tasks import task_literal_ranges
+
+        task_literals = task_literal_ranges(self.content) if "task" in self.content else []
         search_offset = 0
 
         while search_offset < len(self.content):
@@ -210,6 +214,9 @@ class Lexer:
                 continue
 
             type_name = match.group(1)
+            if type_name == "task" and (self._is_escaped(start_offset) or any(lo <= start_offset < hi for lo, hi in task_literals)):
+                search_offset = end_offset
+                continue
             value = self.content[content_start : end_offset - 2].strip()
 
             token_type = self.TOKEN_TYPE_MAP[type_name]

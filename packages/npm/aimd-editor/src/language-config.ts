@@ -12,7 +12,7 @@ const surroundingPairs = autoClosingPairs
 function getTokens(tokens: string, divider = "|"): string[] {
   return tokens.split(divider)
 }
-const keywords: string[] = getTokens("var|var_table|check|step|ref_step|ref_var|ref_fig|ref_media|ref_table|table_link|workflow|connectors|collectors")
+const keywords: string[] = getTokens("var|var_table|check|task|step|ref_step|ref_var|ref_fig|ref_media|ref_table|table_link|workflow|connectors|collectors")
 
 export const language: languagesNS.IMonarchLanguage = {
   ...markdownLanguage,
@@ -103,7 +103,7 @@ export const language: languagesNS.IMonarchLanguage = {
       [/var(\s*\|)/, AimdToken.KEYWORD_VARIABLE_AIMD],
       [/var_table(\s*\|)/, AimdToken.KEYWORD_VARIABLE_TABLE_AIMD],
       [/step(\s*\|)/, AimdToken.KEYWORD_STEP_AIMD],
-      [/check(\s*\|)/, AimdToken.KEYWORD_CHECKPOINT_AIMD],
+      [/(?:check|task)(\s*\|)/, AimdToken.KEYWORD_CHECKPOINT_AIMD],
       [/ref_var(\s*\|)/, AimdToken.KEYWORD_REFERENCE_VARIABLE_AIMD],
       [/ref_step(\s*\|)/, AimdToken.KEYWORD_REFERENCE_STEP_AIMD],
       [/ref_fig(\s*\|)/, AimdToken.KEYWORD_REFERENCE_VARIABLE_AIMD],

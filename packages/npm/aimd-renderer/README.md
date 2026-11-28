@@ -260,3 +260,5 @@ If `@airalogy/aimd-renderer` is useful in your work, please cite the Airalogy pa
       url={https://arxiv.org/abs/2506.18586},
 }
 ```
+
+[Protocol tasks](../../../docs/aimd/en/packages/aimd-renderer/host-integration.md)

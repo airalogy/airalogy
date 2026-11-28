@@ -1,0 +1,7 @@
+# Airalogy work items
+
+Version 1 defines a read-only summary for an explicitly assigned, open task. The canonical schema is in `schemas/work-items/todo-summary.v1.schema.json`. The Python reference projection and language-neutral examples are in `v1/`. Consumers may vendor a pinned revision for offline use. Add optional fields compatibly. A changed meaning or required field requires another version.
+
+Scope identity by authorized source origin, instance, kind, context and record ID. An assignee ID is local to that source. The producer checks current permissions before returning any title, link or count. The consumer resolves links against its configured source origin. A date-only deadline stays on that calendar date. A timed deadline includes its offset. Completed, deleted, reassigned and inaccessible tasks leave the personal open queue on refresh. Source unavailability is reported separately from an empty result. Personal ordering belongs to the consuming member. Completion alone does not create a business event or acceptance.
+
+After committing a contract change, run `python3 spec/work-items/sync.py platform /path/to/platform` and `python3 spec/work-items/sync.py bd /path/to/bd`. Add `--check` to compare without writing. Each product records the exact source commit and file digests. Python syntax support is included only for Platform. Deployments need no network access to the core repository.

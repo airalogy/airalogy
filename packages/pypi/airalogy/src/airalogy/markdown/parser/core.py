@@ -462,6 +462,7 @@ class AimdParser(VarParserMixin, QuizParserMixin, StepParserMixin, WorkflowParse
         quizzes = self._parse_quiz_blocks()
         steps = []
         checks = []
+        tasks = []
         ref_vars = []
         ref_steps = []
         ref_figs = []
@@ -483,6 +484,8 @@ class AimdParser(VarParserMixin, QuizParserMixin, StepParserMixin, WorkflowParse
                 vars_list.append(self._parse_var_table(token))
             elif token.type == TokenType.STEP:
                 steps.append(self._parse_step(token))
+            elif token.type == TokenType.TASK:
+                tasks.append(self._parse_task(token))
             elif token.type == TokenType.CHECK:
                 checks.append(self._parse_check(token))
             elif token.type == TokenType.REF_VAR:
@@ -499,7 +502,7 @@ class AimdParser(VarParserMixin, QuizParserMixin, StepParserMixin, WorkflowParse
                 break
 
         # Validate uniqueness (only if we have valid items)
-        unique_name_items = vars_list + quizzes
+        unique_name_items = vars_list + quizzes + tasks
         if unique_name_items or steps or checks:
             self._validate_uniqueness(unique_name_items, steps, checks)
 
@@ -511,6 +514,7 @@ class AimdParser(VarParserMixin, QuizParserMixin, StepParserMixin, WorkflowParse
             "quiz": quizzes,
             "step": steps,
             "check": checks,
+            **({"task": tasks} if tasks else {}),
             "ref_var": ref_vars,
             "ref_step": ref_steps,
             "ref_fig": ref_figs,
@@ -644,6 +648,7 @@ def parse_aimd(aimd_content: str) -> dict:
             "var": [var.to_dict() for var in result["templates"]["var"]],
             "quiz": [quiz.to_dict() for quiz in result["templates"]["quiz"]],
             "step": [step.to_dict() for step in result["templates"]["step"]],
+            **({"task": [t.to_dict() for t in result["templates"]["task"]]} if "task" in result["templates"] else {}),
             "check": [check.to_dict() for check in result["templates"]["check"]],
             "ref_var": [ref_var.to_dict() for ref_var in result["templates"]["ref_var"]],
             "ref_step": [ref_step.to_dict() for ref_step in result["templates"]["ref_step"]],

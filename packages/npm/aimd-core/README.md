@@ -217,3 +217,5 @@ If `@airalogy/aimd-core` is useful in your work, please cite the Airalogy paper:
       url={https://arxiv.org/abs/2506.18586},
 }
 ```
+
+[Protocol tasks](../../../docs/aimd/en/packages/aimd-core/extracted-fields.md)

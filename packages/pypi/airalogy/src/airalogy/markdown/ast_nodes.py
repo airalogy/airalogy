@@ -229,6 +229,21 @@ class StepNode(ASTNode):
 
 
 @dataclass
+class TaskNode(ASTNode):
+    name: str
+    title: Optional[str] = None
+    role: Optional[str] = None
+
+    def to_dict(self) -> dict:
+        data = super().to_dict() | {"name": self.name}
+        if self.title:
+            data["title"] = self.title
+        if self.role:
+            data["role"] = self.role
+        return data
+
+
+@dataclass
 class CheckNode(ASTNode):
     """
     Checkpoint node: {{check|check_id, checked_message="..."}}

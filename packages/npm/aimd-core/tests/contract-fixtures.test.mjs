@@ -60,6 +60,15 @@ test('shared checkpoint titles preserve IDs, messages, and legacy instructions',
   }
 })
 
+test('task declarations share the Python fixture and guard their namespace', () => {
+  const base = path.join(monorepoRoot, 'spec/fixtures/protocols/task-declarations')
+  const source = readFileSync(path.join(base, 'protocol/protocol.aimd'), 'utf8')
+  assert.deepEqual(parseAimd(source).task_definitions, JSON.parse(readFileSync(path.join(base, 'expected.json'))))
+  for (const invalid of ["{{task|r, role=user}}", "{{task|a_b}}{{var|a__b}}", "{{task|r, role='x', role='y'}}"]) {
+    assert.throws(() => parseAimd(invalid))
+  }
+})
+
 function parseAimd(content) {
   const processor = unified()
     .use(remarkParse)

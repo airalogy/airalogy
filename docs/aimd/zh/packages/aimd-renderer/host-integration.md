@@ -78,3 +78,9 @@ const { nodes } = await renderToVue(content, {
 ## 只读报告的显示方式
 
 只读记录报告默认使用详细视图，也可以切换为简洁视图。两种视图都依次显示“检查点”、标题和已保存的状态。 在 `AimdRecordReport` 或带 `readonlyRecordData` 的 `AimdMarkdownPreview` 上设置 `recordPresentation="detailed"`（默认）或 `"compact"`。详细视图突出步骤层级和记录值。切换时保留文档节点、字段引用和已保存的状态。
+
+## Protocol 待办
+
+只读渲染展示待办标题（或标识）及角色。渲染元素保留稳定标识。预览只展示声明。
+
+`{{task|review_results, title="Review results", role="reviewer"}}`

@@ -1291,6 +1291,9 @@ function createAimdHandler(options: AimdRendererOptions = {}) {
       children: buildReferencesChildren(entries, messages.references.title),
     } as Element)
   }
+  else if (node.fieldType === "task") {
+    children.push({ type: "text", value: [node.title || node.id, node.role].filter(Boolean).join(" · ") })
+  }
   else if (fieldType === "var") {
     // Variable: type label + id + optional type annotation
     const definition = "definition" in node ? node.definition : undefined

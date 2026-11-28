@@ -27,3 +27,5 @@ This folder contains detailed documentation of the syntax rules for Airalogy Pro
 - [Workflow](./workflow.md)
 - [Types](./types.md)
 - [Assigner type constraints](./assigner_type.md)
+
+- [Protocol tasks](./tasks.md)

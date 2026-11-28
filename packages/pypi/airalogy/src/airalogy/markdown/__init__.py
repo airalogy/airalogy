@@ -8,6 +8,7 @@ for AIMD documents.
 from .ast_nodes import (
     AssignerBlockNode,
     CheckNode,
+    TaskNode,
     CiteNode,
     CollectorsNode,
     ConnectorsNode,
@@ -55,6 +56,7 @@ __all__ = [
     "VarTableNode",
     "StepNode",
     "CheckNode",
+    "TaskNode",
     "RefVarNode",
     "RefStepNode",
     "RefFigNode",

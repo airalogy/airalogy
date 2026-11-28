@@ -78,3 +78,9 @@ If you need full control of style loading, import `@airalogy/aimd-renderer/style
 ## Read-only report presentation
 
 Read-only Record reports open in the detailed presentation. Select the compact presentation for text-first reading. Both show the checkpoint label, title and saved status. Set `recordPresentation="detailed"` (default) or `"compact"` on `AimdRecordReport` or on `AimdMarkdownPreview` with `readonlyRecordData`. Detailed presentation emphasizes step hierarchy and recorded values. Switching preserves document nodes, field references and saved state.
+
+## Protocol tasks
+
+Read-only rendering shows a task’s title (or identifier) and role. Its stable identifier is available on the rendered task element. Previewing has no dispatch side effects.
+
+`{{task|review_results, title="Review results", role="reviewer"}}`

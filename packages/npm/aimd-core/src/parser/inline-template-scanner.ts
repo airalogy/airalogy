@@ -1,7 +1,7 @@
 import type { AimdFieldType } from "../types/nodes"
 
-const AIMD_INLINE_TEMPLATE_START_PATTERN = /\{\{\s*(var_table|var|step|check|ref_step|ref_var|ref_fig|ref_media|cite)\s*\|/g
-const AIMD_ESCAPED_INLINE_TEMPLATE_START_PATTERN = /\{\{\s*(var(?:\\?_table)?|step|check|ref\\?_(?:step|var|fig|media)|cite)\s*\|/g
+const AIMD_INLINE_TEMPLATE_START_PATTERN = /\{\{\s*(var_table|var|step|check|task|ref_step|ref_var|ref_fig|ref_media|cite)\s*\|/g
+const AIMD_ESCAPED_INLINE_TEMPLATE_START_PATTERN = /\{\{\s*(var(?:\\?_table)?|step|check|task|ref\\?_(?:step|var|fig|media)|cite)\s*\|/g
 
 export interface AimdInlineTemplateScanOptions {
   /** Only for repairing visual-editor drafts, not formal AIMD parsing. */
@@ -68,6 +68,7 @@ export function findAimdInlineTemplates(value: string, options: AimdInlineTempla
     }
 
     const start = match.index
+    if (match[1] === "task" && isEscaped(value, start)) { searchIndex = startPattern.lastIndex; continue }
     const contentStart = startPattern.lastIndex
     const end = findTemplateEnd(value, contentStart)
 

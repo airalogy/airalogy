@@ -13,6 +13,7 @@ class TokenType(Enum):
     VAR = auto()  # {{var|...}}
     VAR_TABLE = auto()  # {{var_table|...}}
     STEP = auto()  # {{step|...}}
+    TASK = auto()
     CHECK = auto()  # {{check|...}}
     REF_VAR = auto()  # {{ref_var|...}}
     REF_STEP = auto()  # {{ref_step|...}}
