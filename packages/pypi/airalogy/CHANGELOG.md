@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 0.20.0
+
+### Minor Changes
+
+- e035b4f: Accept organization-scoped Protocol IDs, preserve historical lab IDs and provide a canonical constructor and comparison form.
+- 4f47429: Parse and display named human task declarations with an optional title and role. Parsing and previewing a declaration have no dispatch side effects.
+
 ## 0.19.1
 
 ### Patch Changes

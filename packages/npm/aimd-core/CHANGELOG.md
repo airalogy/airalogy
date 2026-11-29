@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.19.0
+
+### Minor Changes
+
+- 0d9212c: Preserve Markdown-escaped task examples through parsing, rendering and visual-editor saves.
+- 4f47429: Parse and display named human task declarations with an optional title and role. Parsing and previewing a declaration have no dispatch side effects.
+
 ## 2.18.1
 
 ### Patch Changes

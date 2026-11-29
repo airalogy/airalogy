@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.14
+
+### Patch Changes
+
+- c903ec8: Use the default Engine image with Airalogy 0.20 task declarations and organization-scoped Protocol IDs.
+- Updated dependencies [e035b4f]
+- Updated dependencies [4f47429]
+  - airalogy@0.20.0
+
 ## 0.0.13
 
 ### Patch Changes
