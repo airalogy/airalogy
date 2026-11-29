@@ -2,7 +2,7 @@
   "name": "@airalogy/aira-reader",
   "private": true,
   "type": "module",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "scripts": {
     "dev": "vite",
     "build": "pnpm build:web",
