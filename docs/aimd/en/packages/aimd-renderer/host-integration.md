@@ -78,3 +78,15 @@ If you need full control of style loading, import `@airalogy/aimd-renderer/style
 ## Read-only report presentation
 
 Read-only Record reports open in the detailed presentation. Select the compact presentation for text-first reading. Both show the checkpoint label, title and saved status. Set `recordPresentation="detailed"` (default) or `"compact"` on `AimdRecordReport` or on `AimdMarkdownPreview` with `readonlyRecordData`. Detailed presentation emphasizes step hierarchy and recorded values. Switching preserves document nodes, field references and saved state.
+
+## Protocol tasks
+
+Read-only rendering shows a task’s title (or identifier) and role. Its stable identifier is available on the rendered task element. Previewing has no dispatch side effects.
+
+`{{task|review_results, title="Review results", role="reviewer"}}`
+
+Task declarations display their title, identifier and optional role in protocol previews and record views. Pass the original AIMD to both views. Inline and fenced code examples remain literal.
+
+## Field typography
+
+Renderer and Recorder share two CSS custom properties. Set `--aimd-field-name-weight` (default 500) for variable names and `--aimd-action-title-weight` (default 600) for step, checkpoint and task titles on the surrounding container. Identifiers and roles keep their own secondary styles.

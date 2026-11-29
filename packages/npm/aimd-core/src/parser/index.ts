@@ -6,6 +6,7 @@ export { default as remarkAimd } from './remark-aimd'
 export { default as rehypeAimd } from './rehype-aimd'
 export {
   findAimdInlineTemplates,
+  splitAimdInlineText,
   type AimdInlineTemplateMatch,
   type AimdInlineTemplateScanOptions,
 } from './inline-template-scanner'

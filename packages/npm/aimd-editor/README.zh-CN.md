@@ -83,3 +83,7 @@ Vue 源码编辑器会显示 parser 级语义 warning，包括 AIMD var 默认�
 - EN: <https://airalogy.github.io/airalogy/aimd/en/packages/aimd-editor>
 - 中文: <https://airalogy.github.io/airalogy/aimd/zh/packages/aimd-editor>
 - 文档源码：`docs/aimd/en/packages/aimd-editor.md`、`docs/aimd/zh/packages/aimd-editor.md`
+
+[Protocol 待办](../../../docs/aimd/zh/packages/aimd-editor/vue-editor.md)
+
+在源码和可视化编辑之间切换时，任务声明保留标识符、标题和角色。

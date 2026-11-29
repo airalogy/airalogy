@@ -335,3 +335,9 @@ const { record, skipped } = createExampleRecord(fields)
 阅读已保存的记录时，给同一个面板传入 `readonly` 和当前修订的 `model-value`。变量、表格、步骤、检查点和题目分组展示。侧栏和正文可以共用一个 `field-display` 值。详细模式在名称下展示字段 ID，简洁模式可展开名称查看。正文详细模式用圆角标签标出变量类型，必填星号与标题首行对齐，长标题可以换行。点字段名或其左侧箭头可以原地展开和收起定义。单独点「定位正文」才会触发 `navigate-field`，宿主可按字段键定位正文。阅读时会区分未记录、零值和未勾选。
 
 展开字段标题可查看字段 ID、类型、说明、示例、默认值和已声明的约束。AIMD 和 JSON Schema 中等价的边界只显示一次，两处数值不一致时保留各自的原名和数值。填写值或历史实测值单独显示。
+
+## Protocol 待办
+
+记录器遇到待办声明时会提示当前宿主的派发能力。只有在宿主实现受派人权限核对及初次提交的事务性派发后，才传入 `supportsTaskDispatch`。
+
+`{{task|review_results, title="Review results", role="reviewer"}}`

@@ -17,6 +17,7 @@ export type AimdFieldType =
   | "quiz"
   | "step"
   | "check"
+  | "task"
   | "ref_step"
   | "ref_var"
   | "ref_fig"
@@ -35,6 +36,7 @@ export type AimdScope =
   | "quiz"
   | "step"
   | "check"
+  | "task"
   | "ref_step"
   | "ref_var"
   | "ref_fig"
@@ -275,6 +277,13 @@ export interface AimdStepNode extends BaseNode {
 /**
  * AIMD checkpoint node
  */
+export interface AimdTaskNode extends BaseNode {
+  fieldType: "task"
+  scope: "task"
+  title?: string
+  role?: string
+}
+
 export interface AimdCheckNode extends BaseNode {
   fieldType: "check"
   /** Optional human-readable title; never changes the record key. */
@@ -383,6 +392,7 @@ export type AimdNode =
   | AimdVarTableNode 
   | AimdQuizNode
   | AimdStepNode 
+  | AimdTaskNode
   | AimdCheckNode 
   | AimdRefNode 
   | AimdCiteNode 

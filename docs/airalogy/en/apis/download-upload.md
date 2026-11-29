@@ -29,7 +29,7 @@ from airalogy import Airalogy
 #   os.environ["AIRALOGY_ENDPOINT"]   = "http://localhost:4000"
 #   os.environ["AIRALOGY_API_KEY"]    = "sk-…"
 #   os.environ["AIRALOGY_PROTOCOL_ID"] = (
-#       "airalogy.id.lab.lab1.project.proj1.protocol.protocol1.v.0.0.1"
+#       "airalogy.id.org.org1.project.proj1.protocol.protocol1.v.0.0.1"
 #   )
 airalogy_client = Airalogy()
 

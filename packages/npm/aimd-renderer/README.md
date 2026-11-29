@@ -260,3 +260,7 @@ If `@airalogy/aimd-renderer` is useful in your work, please cite the Airalogy pa
       url={https://arxiv.org/abs/2506.18586},
 }
 ```
+
+[Protocol tasks](../../../docs/aimd/en/packages/aimd-renderer/host-integration.md)
+
+Task declarations display their title, identifier and optional role in protocol previews and record views. Pass the original AIMD to both views. Inline and fenced code examples remain literal.

@@ -335,3 +335,9 @@ Return the stored file reference from `uploadFile` and provide authorized previe
 For a saved Record, pass `readonly` and its saved `model-value` to the same panel. Variables, tables, steps, checkpoints, and questions are grouped. Use the same `field-display` value for the document and the panel. Detailed mode shows field identifiers with the labels. Compact mode keeps them in the field details. In the detailed document view, the variable type appears in a rounded badge and the required asterisk stays on the first line of the field title, including when a long title wraps. Select the field name or its chevron to toggle the definition in place. The separate “Locate in document” button emits `navigate-field` with the field key. The read-only view preserves missing values, zero, and unchecked states.
 
 Expand a field heading to inspect its ID, type, description, examples, default and declared constraints independently of the recorded value. Equivalent AIMD and JSON Schema bounds appear once. Bounds with different values retain their original names.
+
+## Protocol tasks
+
+A recorder with task declarations displays a preview notice. Set `supportsTaskDispatch` only on a host that verifies the assignee and atomically dispatches on initial record submission.
+
+`{{task|review_results, title="Review results", role="reviewer"}}`

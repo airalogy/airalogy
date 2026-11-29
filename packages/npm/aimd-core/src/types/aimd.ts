@@ -175,6 +175,7 @@ export type AimdFieldType =
   | "quiz"
   | "step"
   | "check"
+  | "task"
   | "ref_step"
   | "ref_var"
   | "ref_fig"
@@ -717,6 +718,7 @@ export interface ExtractedAimdFields {
   /** Checkpoints */
   check: string[]
   /** Checkpoint metadata; check remains the backward-compatible ID list. */
+  task_definitions?: Array<{ id: string, title?: string, role?: string }>
   check_definitions?: AimdCheckField[]
   /** Step references */
   ref_step: string[]

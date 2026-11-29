@@ -17,11 +17,13 @@ export interface AimdRendererMessages {
     var: string
     quiz: string
     step: string
+    task: string
     check: string
     table: string
     figure: string
     media: string
   }
+  task: { role: (role: string) => string }
   quiz: {
     types: {
       choice: string
@@ -134,11 +136,13 @@ const EN_US_MESSAGES: AimdRendererMessages = {
     var: "var",
     quiz: "quiz",
     step: "step",
+    task: "Task",
     check: "check",
     table: "table",
     figure: "figure",
     media: "media",
   },
+  task: { role: role => `Role: ${role}` },
   quiz: {
     types: {
       choice: "choice",
@@ -227,11 +231,13 @@ const ZH_CN_MESSAGES: AimdRendererMessages = {
     var: "变量",
     quiz: "题目",
     step: "步骤",
+    task: "任务",
     check: "检查点",
     table: "表格",
     figure: "图",
     media: "媒体",
   },
+  task: { role: role => `角色：${role}` },
   quiz: {
     types: {
       choice: "选择",
@@ -422,6 +428,8 @@ export function getAimdRendererScopeLabel(
       return messages.scope.quiz
     case "step":
       return messages.scope.step
+    case "task":
+      return messages.scope.task
     case "check":
       return messages.scope.check
     case "var_table":

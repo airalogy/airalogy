@@ -164,6 +164,22 @@ class TestProtocolId:
         )
         assert protocol_id == expected
 
+    def test_organization_ids_and_legacy_round_trip(self):
+        from pydantic import TypeAdapter
+
+        adapter = TypeAdapter(ProtocolId)
+        org = ProtocolId.from_organization("qinghe", "result_review", "report", "1.2.3")
+        old = ProtocolId.create("qinghe", "result_review", "report", "1.2.3")
+        assert str(org) == "airalogy.id.org.qinghe.project.result_review.protocol.report.v.1.2.3"
+        for value in (org, old):
+            parsed = adapter.validate_json(adapter.dump_json(value))
+            assert str(parsed) == str(value)
+            assert parsed.canonical == org
+        with pytest.raises(ValueError):
+            ProtocolId(str(org).replace(".org.", ".other."))
+        with pytest.raises(ValueError):
+            ProtocolId.from_organization("qinghe.project.extra", "result_review", "report", "1.2.3")
+
     def test_invalid_protocol_ids(self):
         # Wrong format
         with pytest.raises(ValueError):

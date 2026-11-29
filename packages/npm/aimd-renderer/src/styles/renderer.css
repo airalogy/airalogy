@@ -2,6 +2,8 @@
 @import "katex/dist/katex.min.css";
 
 :root {
+  --aimd-field-name-weight: 500;
+  --aimd-action-title-weight: 600;
   --aimd-border-color: #90caf9;
   --aimd-border-color-focus: #4181fd;
   --aimd-var-bg: #e3f2fd;
@@ -199,7 +201,7 @@
   color: var(--aimd-var-text);
 }
 
-.aimd-field:is(.aimd-field--var, .aimd-field--step, .aimd-field--check) .aimd-field__scope {
+.aimd-field:is(.aimd-field--var, .aimd-field--step, .aimd-field--check, .aimd-field--task) .aimd-field__scope {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
@@ -227,8 +229,32 @@
   color: #b91c1c;
 }
 
+.aimd-field--task {
+  border: 1px solid #c4b5fd;
+  background-color: #f5f3ff;
+  color: #4c1d95;
+  overflow-wrap: anywhere;
+}
+
+.aimd-field--task .aimd-field__scope {
+  background-color: #ede9fe;
+  color: #5b21b6;
+}
+
+.aimd-step__title,
+.aimd-check__title,
+.aimd-field--task .aimd-field__title {
+  font-weight: var(--aimd-action-title-weight);
+}
+
+.aimd-field--task .aimd-field__role {
+  margin-inline-start: 0.25em;
+  color: #504663;
+  font-size: 0.88em;
+}
+
 .aimd-field--var .aimd-field__name {
-  font-weight: 500;
+  font-weight: var(--aimd-field-name-weight);
 }
 
 .aimd-field--var .aimd-field__type {
@@ -810,7 +836,7 @@
 
 .aimd-step__identity { display: inline-flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 .aimd-step__id { font: 12px/1.4 monospace; color: #667085; overflow-wrap: anywhere; }
-.aimd-step__title { font-size: 14px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.aimd-step__title { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .rendered-aimd-document .research-step__header {
   display: flex;
   flex-wrap: wrap;
@@ -892,7 +918,7 @@
 }
 
 .aimd-field--check .aimd-field__label { display: inline-flex; flex-direction: column; }
-.aimd-check__title { font-weight: 600; overflow-wrap: anywhere; }
+.aimd-check__title { overflow-wrap: anywhere; }
 .aimd-check__id { font: 12px/1.4 monospace; color: #667085; overflow-wrap: anywhere; }
 
 .aimd-field--check:has(.aimd-checkbox:disabled) { cursor: default; }

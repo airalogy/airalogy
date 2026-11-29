@@ -8,6 +8,7 @@ from typing import List, Optional
 
 from ..ast_nodes import (
     CheckNode,
+    TaskNode,
     CiteNode,
     RefFigNode,
     RefMediaNode,
@@ -203,6 +204,15 @@ class StepParserMixin:
             checked_message=checked_message,
             title=title,
         )
+
+    def _parse_task(self, token: Token) -> TaskNode:
+        from airalogy.protocol_tasks import parse_task
+
+        try:
+            options = parse_task(token.value)
+        except ValueError as exc:
+            raise InvalidSyntaxError(str(exc), position=token.position) from exc
+        return TaskNode(position=token.position, name=options.pop("id"), **options)
 
     def _parse_check(self, token: Token) -> CheckNode:
         """

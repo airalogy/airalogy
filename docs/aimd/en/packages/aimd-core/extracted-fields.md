@@ -169,3 +169,11 @@ If you are upgrading older integrations, note that the old `name` aliases have b
 Use `getAimdFieldExampleCandidates(field, options)` from `@airalogy/aimd-core/utils` to inspect the ordered candidates for a preview field. Declared field examples and defaults take precedence over type fallbacks. A file reference or context field returns no candidates.
 
 Provide the published variables schema with `variablesSchema` if available. For a numeric field constrained to 20–40, validation can discard the initial candidate `0`. `ATCG` supplies a portable sequence example and `BloodType` uses its declared enum. Use Recorder validation before accepting candidates.
+
+## Protocol tasks
+
+Task declarations are returned in `task_definitions` as `{ id, title?, role? }`. They share the var, step and check identifier namespace. Parsing a template only reads its declarations.
+
+`{{task|review_results, title="Review results", role="reviewer"}}`
+
+Escape the opening brace (`\{{task|example}}`) to show a literal task example in prose. Inline and fenced code also preserve the example.

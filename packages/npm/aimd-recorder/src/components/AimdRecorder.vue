@@ -128,6 +128,8 @@ const props = withDefaults(defineProps<{
   content: string
   /** Metadata-only protocol context used by embedded single-field recorder hosts. */
   protocolContext?: string
+  /** Host handles the record submission and its declared work items atomically. */
+  supportsTaskDispatch?: boolean
   /** Current record data (v-model) */
   modelValue?: Partial<AimdProtocolRecordData>
   /** When true all inputs are read-only */
@@ -2226,6 +2228,9 @@ defineExpose({
     <div v-if="renderError" class="aimd-protocol-recorder__error">{{ renderError }}</div>
 
     <template v-else>
+      <p v-if="!readonly && extractedFields.task_definitions?.length && !supportsTaskDispatch" role="status">
+        {{ resolvedLocale.startsWith("zh") ? "此记录器可预览待办。请在支持分派的宿主中提交记录。" : "This recorder previews tasks. Submit the record in a host that supports task dispatch." }}
+      </p>
       <AimdRecorderSearchToolbar
         v-if="!inPanel && showRecordSearchToolbar"
         v-model:field-key="recordSearch.fieldKey.value"

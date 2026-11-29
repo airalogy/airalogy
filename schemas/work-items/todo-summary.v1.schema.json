@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Airalogy Todo Summary v1",
+  "type": "object",
+  "properties": {
+    "instance": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assignee_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "href": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^/(?!/)[^\\\\]*$"
+    },
+    "version": {
+      "const": 1
+    },
+    "context_id": {
+      "type": "string"
+    },
+    "deadline": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "precision": {
+              "const": "date"
+            },
+            "value": {
+              "type": "string",
+              "format": "date"
+            },
+            "time_zone": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "precision",
+            "value",
+            "time_zone"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "precision": {
+              "const": "datetime"
+            },
+            "value": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "time_zone": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "precision",
+            "value",
+            "time_zone"
+          ]
+        }
+      ]
+    }
+  },
+  "required": [
+    "instance",
+    "kind",
+    "id",
+    "assignee_id",
+    "title",
+    "status",
+    "href",
+    "version",
+    "context_id",
+    "deadline"
+  ]
+}

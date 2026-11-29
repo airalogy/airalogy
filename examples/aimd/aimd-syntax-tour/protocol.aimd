@@ -183,6 +183,10 @@ Capture a short preparation note here: {{var|prep_observation: str}}
 
 {{check|safety_verification}}
 
+## Report review
+
+{{task|verify_mean, title="Review the reported mean", role="reviewer"}}
+
 ## Quiz
 
 ```quiz

@@ -479,6 +479,21 @@ function parseFieldTitle(part: string, kind: string): string | undefined {
     : literal.slice(1, -1).replace(/\\(\\|'|"|n|r|t)/g, (_, char: string) => ({ n: "\n", r: "\r", t: "\t" }[char] ?? char))).trim() || undefined
 }
 
+export function parseTaskContent(content: string) {
+  const [name, ...params] = splitTopLevelSegments(content)
+  const id = name?.trim()
+  if (!id || !/^[a-zA-Z][a-zA-Z0-9_]*$/u.test(id)) throw new Error("Invalid task identifier")
+  const options: { title?: string, role?: string } = {}
+  for (const part of params) {
+    const key = part.slice(0, part.indexOf("=")).trim()
+    if ((key !== "title" && key !== "role") || key in options) throw new Error("Invalid task option")
+    const value = parseFieldTitle(part, "Task")
+    if (!value) throw new Error("Task option must be a non-empty quoted string")
+    options[key] = value
+  }
+  return { id, ...options }
+}
+
 /** Parse a checkpoint ID with optional quoted title and checked_message. */
 export function parseCheckContent(content: string): {
   id: string

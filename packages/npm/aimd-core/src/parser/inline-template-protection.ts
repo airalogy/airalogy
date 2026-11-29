@@ -34,15 +34,17 @@ function decodeTemplateToken(hex: string): string {
 
 export function protectAimdInlineTemplates(content: string): ProtectedAimdInlineTemplates {
   const templates: AimdInlineTemplateMap = {}
-  const matches = findAimdInlineTemplates(content)
+  const matches = findAimdInlineTemplates(content, { includeEscapedTasks: true })
   let protectedContent = ""
   let lastIndex = 0
 
   for (const match of matches) {
-    protectedContent += content.slice(lastIndex, match.start)
+    const start = match.start - (match.escapeLength ?? 0)
+    const raw = content.slice(start, match.end)
+    protectedContent += content.slice(lastIndex, start)
 
-    const token = encodeTemplateToken(match.raw)
-    templates[token] = match.raw
+    const token = encodeTemplateToken(raw)
+    templates[token] = raw
     protectedContent += token
     lastIndex = match.end
   }

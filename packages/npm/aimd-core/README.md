@@ -217,3 +217,7 @@ If `@airalogy/aimd-core` is useful in your work, please cite the Airalogy paper:
       url={https://arxiv.org/abs/2506.18586},
 }
 ```
+
+[Protocol tasks](../../../docs/aimd/en/packages/aimd-core/extracted-fields.md)
+
+Escape the opening brace (`\{{task|example}}`) to show a literal task example in prose. Inline and fenced code also preserve the example.

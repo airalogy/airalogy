@@ -30,12 +30,12 @@ const rendererStylesPath = existsSync('src/styles/renderer.css')
 const rendererStyles = readFileSync(rendererStylesPath, 'utf8')
 
 describe('consistent field preview badges', () => {
-  const content = '{{var|sample: str, title="Sample"}}\n\n{{step|prepare, title="Prepare sample"}}\n\n{{check|ready}}'
+  const content = '{{var|sample: str, title="Sample"}}\n\n{{step|prepare, title="Prepare sample"}}\n\n{{check|ready}}\n\n{{task|review}}'
 
   it.each([
-    { locale: 'zh-CN', labels: ['变量', '步骤', '检查点'] },
-    { locale: 'en-US', labels: ['var', 'step', 'check'] },
-  ])('uses localized badges for all three field types in HTML and Vue ($locale)', async ({ locale, labels }) => {
+    { locale: 'zh-CN', labels: ['变量', '步骤', '检查点', '任务'] },
+    { locale: 'en-US', labels: ['var', 'step', 'check', 'Task'] },
+  ])('uses localized badges for all four field types in HTML and Vue ($locale)', async ({ locale, labels }) => {
     const html = document.createElement('div')
     html.innerHTML = renderToHtmlSync(content, { locale }).html
     const result = await renderToVue(content, { locale, mode: 'preview' })
@@ -53,10 +53,10 @@ describe('consistent field preview badges', () => {
   })
 
   it('honors host labels while sharing badge dimensions across field types', async () => {
-    const result = await renderToVue(content, { messages: { scope: { var: 'Input', step: 'Stage', check: 'Gate' } } })
+    const result = await renderToVue(content, { messages: { scope: { var: 'Input', step: 'Stage', check: 'Gate', task: 'Handoff' } } })
     const wrapper = mount({ render: () => h('div', result.nodes) })
-    expect(wrapper.findAll('.aimd-field > .aimd-field__scope').map(badge => badge.text())).toEqual(['Input', 'Stage', 'Gate'])
-    expect(rendererStyles).toMatch(/\.aimd-field:is\(\.aimd-field--var, \.aimd-field--step, \.aimd-field--check\) \.aimd-field__scope\s*\{[^}]*font-size: 12px;[^}]*line-height: 1\.5;/)
+    expect(wrapper.findAll('.aimd-field > .aimd-field__scope').map(badge => badge.text())).toEqual(['Input', 'Stage', 'Gate', 'Handoff'])
+    expect(rendererStyles).toMatch(/\.aimd-field:is\(\.aimd-field--var, \.aimd-field--step, \.aimd-field--check, \.aimd-field--task\) \.aimd-field__scope\s*\{[^}]*font-size: 12px;[^}]*line-height: 1\.5;/)
     wrapper.unmount()
   })
 })

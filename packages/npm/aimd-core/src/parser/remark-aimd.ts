@@ -34,6 +34,7 @@ import {
   parseMediaContent,
   parseRefsContent,
   parseStepContent,
+  parseTaskContent,
   parseTableColumns,
   parseVarDefinition,
   registerStep,
@@ -43,7 +44,7 @@ import {
   restoreAimdInlineTemplates,
   type AimdInlineTemplateMap,
 } from "./inline-template-protection"
-import { findAimdInlineTemplates } from "./inline-template-scanner"
+import { splitAimdInlineText } from "./inline-template-scanner"
 import {
   getAimdFieldDescription,
   getAimdFieldEnumValues,
@@ -209,6 +210,9 @@ function createAimdNode(
       return stepNode
     }
 
+    case "task":
+      return { type: "aimd", fieldType, scope: "task", raw, ...parseTaskContent(content) }
+
     case "check": {
       const { id, title, checked_message, label } = parseCheckContent(content)
       const checkNode: AimdCheckNode = {
@@ -321,37 +325,12 @@ function processTextNode(
   templates?: AimdInlineTemplateMap,
 ): InlineContentNode[] {
   const value = restoreAimdInlineTemplates(node.value, templates)
-  const result: InlineContentNode[] = []
-  let lastIndex = 0
-  const matches = findAimdInlineTemplates(value)
-
-  for (const match of matches) {
-    const startIndex = match.start
-    if (startIndex > lastIndex) {
-      result.push({
-        type: "text",
-        value: value.slice(lastIndex, startIndex),
-      })
-    }
-
-    const aimdNode = createAimdNode(match.type, match.content, match.raw, stepContext)
-    result.push(aimdNode)
-
-    lastIndex = match.end
-  }
-
-  if (lastIndex < value.length) {
-    result.push({
-      type: "text",
-      value: value.slice(lastIndex),
-    })
-  }
-
-  if (result.length === 0 && value !== node.value) {
-    return [{ type: "text", value }]
-  }
-
-  return result.length > 0 ? result : [node]
+  const parts = splitAimdInlineText(value)
+  if (!parts.length || (parts.length === 1 && parts[0] === node.value))
+    return [node]
+  return parts.map(part => typeof part === "string"
+    ? { type: "text", value: part }
+    : createAimdNode(part.type, part.content, part.raw, stepContext))
 }
 
 export interface RemarkAimdOptions {
@@ -673,6 +652,12 @@ const remarkAimd: Plugin<[RemarkAimdOptions?], Root> = (options = {}) => {
                   fields.step.push(aimdNode.id)
                 }
                 break
+              case "task": {
+                const { id, title, role } = aimdNode
+                fields.task_definitions ??= []
+                fields.task_definitions.push({ id, ...(title && { title }), ...(role && { role }) })
+                break
+              }
               case "check":
                 if (!fields.check.includes(aimdNode.id)) {
                   fields.check.push(aimdNode.id)
@@ -739,6 +724,15 @@ const remarkAimd: Plugin<[RemarkAimdOptions?], Root> = (options = {}) => {
     }
 
     if (extractFields) {
+      if (fields.task_definitions) {
+        const normalize = (id: string) => id.replace(/_+/g, "_")
+        const used = new Set([...fields.var, ...fields.check, ...fields.step, ...fields.quiz.map(q => q.id), ...fields.var_table.map(t => t.id)].map(normalize))
+        for (const task of fields.task_definitions) {
+          const key = normalize(task.id)
+          if (used.has(key)) throw new Error("Duplicate task identifier: " + task.id)
+          used.add(key)
+        }
+      }
       validateAssignerGraph(graphAssigners)
       const collectorValidationFields = options.collectorContext
         ? {

@@ -3,6 +3,7 @@
 from ..ast_nodes import (
     AssignerBlockNode,
     CheckNode,
+    TaskNode,
     CiteNode,
     CollectorsNode,
     ConnectorsNode,
@@ -38,6 +39,7 @@ __all__ = [
     "extract_assigner_blocks",
     "AssignerBlockNode",
     "CheckNode",
+    "TaskNode",
     "CiteNode",
     "CollectorsNode",
     "ConnectorsNode",

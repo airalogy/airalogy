@@ -105,3 +105,11 @@ const messages = {
 
 - [内嵌编辑面](/zh/packages/aimd-editor/embedded)
 - [类型插件](/zh/packages/type-plugins)
+
+## Protocol 待办
+
+源码编辑器识别 `task` 关键字。作者填写稳定标识，可附带引号包裹的标题和角色。
+
+`{{task|review_results, title="Review results", role="reviewer"}}`
+
+在源码和可视化编辑之间切换时，任务声明保留标识符、标题和角色。

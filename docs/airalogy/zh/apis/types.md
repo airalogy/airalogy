@@ -122,10 +122,12 @@ class Model(BaseModel):
 定义为`ProtocolId`类型的字段，要求字符串必须符合Airalogy Protocol ID规范。该规范通常用于唯一标识一个Protocol，格式为：
 
 ```
-airalogy.id.lab.{lab_id}.project.{project_id}.protocol.{protocol_id}.v.{version}
+airalogy.id.org.{org_id}.project.{project_id}.protocol.{protocol_id}.v.{version}
 ```
 
-其中`lab_id`、`project_id`、`protocol_id`符合`SnakeStr`规范，`version`符合`VersionStr`规范。
+新建 ID 使用 `ProtocolId.from_organization(org_id, project_id, protocol_id, version)`。校验同时接受 `.org.` 和 `.lab.` 并保留原文，可通过 `.canonical` 比较别名。原有 `ProtocolId.create` 继续生成旧格式。
+
+其中`org_id`、`project_id`、`protocol_id`符合`SnakeStr`规范，`version`符合`VersionStr`规范。
 
 ## RecordId
 

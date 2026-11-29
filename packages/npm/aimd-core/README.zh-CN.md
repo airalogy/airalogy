@@ -201,3 +201,7 @@ const entityResolvers = createAimdEntityResolversFromConnectors(fields.connector
 - 中文: <https://airalogy.github.io/airalogy/aimd/zh/packages/aimd-core>
 - 解析结果结构与 `name` -> `id` 迁移说明见包文档。
 - 文档源码：`docs/aimd/en/packages/aimd-core/`、`docs/aimd/zh/packages/aimd-core/`
+
+[Protocol 待办](../../../docs/aimd/zh/packages/aimd-core/extracted-fields.md)
+
+在正文中可用反斜杠转义第一个花括号（`\{{task|example}}`）来展示任务语法。行内代码和围栏代码块也会保留示例原文。

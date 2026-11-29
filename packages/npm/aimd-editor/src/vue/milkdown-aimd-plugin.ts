@@ -12,9 +12,9 @@ import type { NodeSchema, MarkdownNode } from '@milkdown/kit/transformer'
 import type { Node as ProsemirrorNode } from '@milkdown/kit/prose/model'
 import type { EditorView, NodeView } from '@milkdown/kit/prose/view'
 import { restoreAimdInlineTemplates } from '@airalogy/aimd-core'
-import { findAimdInlineTemplates, parseCheckContent, parseStepContent, parseVarDefinition } from '@airalogy/aimd-core/parser'
+import { findAimdInlineTemplates, splitAimdInlineText, parseCheckContent, parseStepContent, parseVarDefinition } from '@airalogy/aimd-core/parser'
 import type { AimdEditorMessages } from './locales'
-import { hardbreakAttr, hardbreakSchema } from '@milkdown/kit/preset/commonmark'
+import { hardbreakAttr, hardbreakSchema, textSchema } from '@milkdown/kit/preset/commonmark'
 import { $node, $view, $remark, $inputRule } from '@milkdown/kit/utils'
 import { InputRule } from '@milkdown/kit/prose/inputrules'
 import { normalizeAimdInlineTemplateMarkdownEscapes } from './aimdInlineMarkdownNormalization'
@@ -25,6 +25,7 @@ const AIMD_COLORS: Record<string, string> = {
   var_table: '#059669',
   step: '#d97706',
   check: '#dc2626',
+  task: '#5b21b6',
   ref_step: '#0891b2',
   ref_var: '#0891b2',
   ref_fig: '#0891b2',
@@ -55,6 +56,7 @@ function remarkAimdInline(this: { data(): { toMarkdownExtensions?: unknown[] } }
     handlers: {
       // AIMD is structured source, not Markdown prose to escape or re-indent.
       aimdField: (node: any) => String(node.value),
+      aimdLiteralTask: (node: any) => String(node.value),
     },
   })
   function transformer(tree: any) {
@@ -71,37 +73,19 @@ function remarkAimdInline(this: { data(): { toMarkdownExtensions?: unknown[] } }
 
     if (node.type === 'text' && typeof node.value === 'string') {
       const value = normalizeAimdInlineTemplateMarkdownEscapes(node.value)
-      const matches = findAimdInlineTemplates(value)
-      if (matches.length === 0) return
-
-      // Split text around AIMD fields
-      const children: any[] = []
-      let lastIndex = 0
-
-      for (const match of matches) {
-        if (match.start > lastIndex) {
-          children.push({ type: 'text', value: value.slice(lastIndex, match.start) })
-        }
-        children.push({
-          type: 'aimdField',
-          data: {
-            hName: 'aimd-field',
-            hProperties: { fieldType: match.type, fieldContent: match.content },
-          },
-          fieldType: match.type,
-          fieldContent: match.content,
-        })
-        lastIndex = match.end
-      }
-
-      if (lastIndex < value.length) {
-        children.push({ type: 'text', value: value.slice(lastIndex) })
-      }
-
-      if (children.length > 0) {
-        // Replace this text node with the split children
-        node._aimdChildren = children
-      }
+      const parts = splitAimdInlineText(value)
+      if (!parts.length || (parts.length === 1 && parts[0] === node.value)) return
+      node._aimdChildren = parts.map(part => typeof part === 'string'
+        ? { type: 'text', value: part }
+        : {
+            type: 'aimdField',
+            data: {
+              hName: 'aimd-field',
+              hProperties: { fieldType: part.type, fieldContent: part.content },
+            },
+            fieldType: part.type,
+            fieldContent: part.content,
+          })
     }
 
     // Recurse into children
@@ -470,8 +454,35 @@ export function createAimdAuthoringPlugins(options: () => AimdFieldViewOptions):
     }
     return new AimdFieldNodeView(node, view, getPos)
   })
-  return [aimdRemarkPlugin, aimdFieldNode, fieldView, inlineHardbreakSchema, aimdFieldInputRule].flat()
+  return [aimdRemarkPlugin, aimdFieldNode, fieldView, literalTaskTextSchema, inlineHardbreakSchema, aimdFieldInputRule].flat()
 }
+
+// Real declarations are aimd_field nodes. Preserve task-shaped prose as a
+// Markdown escape even when Milkdown serializes adjoining spaces verbatim.
+const literalTaskTextSchema = $node('text', () => {
+  const schema = textSchema.schema
+  return {
+    ...schema,
+    toMarkdown: {
+      ...schema.toMarkdown,
+      runner(state, node) {
+        const value = node.text ?? ''
+        if (!value.includes('task')) return schema.toMarkdown.runner(state, node)
+        const tasks = findAimdInlineTemplates(value, { includeEscapedTasks: true }).filter(match => match.type === 'task')
+        if (!tasks.length) return schema.toMarkdown.runner(state, node)
+        let cursor = 0
+        for (const task of tasks) {
+          const slashes = task.escapeLength ?? 0
+          const prefix = value.slice(cursor, task.start - slashes)
+          if (prefix) state.addNode('text', undefined, prefix)
+          state.addNode('aimdLiteralTask', undefined, '\\'.repeat(2 * slashes + 1) + task.raw)
+          cursor = task.end
+        }
+        if (cursor < value.length) state.addNode('text', undefined, value.slice(cursor))
+      },
+    },
+  }
+})
 
 // ─── 5. Schema override: render inline hardbreak (`\n`) as <br> in WYSIWYG ───
 // Use schema-level toDOM override for stable rendering across editor view init/order.
@@ -489,12 +500,20 @@ export const inlineHardbreakSchema = hardbreakSchema.extendSchema((prev) => {
 
 export const aimdFieldInputRule = $inputRule((ctx) => {
   return new InputRule(
-    /\{\{(\w+)\|([^}]*)\}\}$/,
+    /(\\*)\{\{(\w+)\|([^}]*)\}\}$/,
     (state, match, start, end) => {
-      const [, fieldType, fieldContent] = match
+      const [, slashes, fieldType, fieldContent] = match
+      if (fieldType === 'task' && slashes.length) {
+        const prefix = '\\'.repeat(Math.floor(slashes.length / 2))
+        const tr = state.tr.delete(start, end)
+        if (prefix) tr.insertText(prefix, start)
+        const pos = start + prefix.length
+        if (slashes.length % 2) return tr.insertText(match[0].slice(slashes.length), pos)
+        return tr.insert(pos, aimdFieldNode.type(ctx).create({ fieldType, fieldContent }))
+      }
       const nodeType = aimdFieldNode.type(ctx)
       const node = nodeType.create({ fieldType, fieldContent })
-      return state.tr.replaceRangeWith(start, end, node)
+      return state.tr.replaceRangeWith(start + slashes.length, end, node)
     }
   )
 })
@@ -505,6 +524,7 @@ export const aimdMilkdownPlugins: MilkdownPlugin[] = [
   aimdRemarkPlugin,
   aimdFieldNode,
   aimdFieldView,
+  literalTaskTextSchema,
   inlineHardbreakSchema,
   aimdFieldInputRule,
 ].flat()
