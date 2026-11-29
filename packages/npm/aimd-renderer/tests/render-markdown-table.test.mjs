@@ -344,3 +344,10 @@ test('Vue preserves the declaration in previews, forms and record reports', asyn
     assert.match(flattenText(tasks[0]), /复核报告均值.*verify_mean.*Role: reviewer/)
   }
 })
+
+test('Markdown escapes show literal tasks and preserve adjacent real declarations', async () => {
+  const { html, fields } = await renderToHtml(String.raw`\{{task|same}} \\{{task|same}} \\{{task|another}} \\x`)
+  assert.deepEqual(fields.task_definitions.map(task => task.id), ['same', 'another'])
+  assert.equal((html.match(/data-aimd-type="task"/g) || []).length, 2)
+  assert.match(html, /<p>{{task\|same}} \\<span/)
+})

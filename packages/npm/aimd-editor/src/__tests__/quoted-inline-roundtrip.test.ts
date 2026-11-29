@@ -69,8 +69,35 @@ describe('quoted AIMD visual round trips', () => {
     expect(normalizeComparableAimdMarkdown('`{{ref_media|video}}`')).toBe('`{{ref_media|video}}`')
   })
 
-  it('keeps inline and fenced code examples as code', async () => {
-    const field = '{{check|demo, checked_message="Keep {{ref_var|reading}}"}}'
+  it('keeps an escaped task typed in the visual editor as prose', async () => {
+    const editor = await createEditor('')
+    editor.action(ctx => {
+      const view = ctx.get(editorViewCtx)
+      view.dispatch(view.state.tr.insertText(String.raw`\{{task|example}`))
+      const pos = view.state.selection.from
+      const handled = view.someProp('handleTextInput', input => input(view, pos, pos, '}', () => view.state.tr.insertText('}')))
+      expect(handled).toBe(true)
+      expect(view.state.doc.firstChild?.firstChild?.isText).toBe(true)
+    })
+    expect(editor.action(getMarkdown()).trim()).toBe(String.raw`\{{task|example}}`)
+  })
+
+  it('retains a literal task alongside a real declaration through visual edits', async () => {
+    const source = String.raw`\{{task|example}} and {{task|review}}`
+    const editor = await createEditor(source)
+    for (let pass = 0; pass < 2; pass++) {
+      const ids: string[] = []
+      editor.action(ctx => ctx.get(editorViewCtx).state.doc.descendants(node => {
+        if (node.type.name === 'aimd_field') ids.push(node.attrs.fieldContent)
+      }))
+      expect(ids).toEqual(['review'])
+      const markdown = editor.action(getMarkdown()).trim()
+      expect(markdown).toBe(source)
+      editor.action(replaceAll(protectAimdInlineTemplates(markdown).content))
+    }
+  })
+
+  it.each(['{{check|demo, checked_message="Keep {{ref_var|reading}}"}}', '{{task|demo}}', String.raw`\{{task|example}}`])('keeps inline and fenced code examples as code: %s', async field => {
     const original = `\`${field}\`\n\n\`\`\`aimd\n${field}\n\`\`\``
     const editor = await createEditor(original)
     const types: string[] = []

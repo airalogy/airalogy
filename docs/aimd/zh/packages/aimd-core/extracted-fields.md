@@ -175,3 +175,5 @@
 解析后的待办声明位于 `task_definitions`，每项为 `{ id, title?, role? }`。标识与 var、step、check 共用命名空间。解析模板只读取声明。
 
 `{{task|review_results, title="Review results", role="reviewer"}}`
+
+在正文中可用反斜杠转义第一个花括号（`\{{task|example}}`）来展示任务语法。行内代码和围栏代码块也会保留示例原文。

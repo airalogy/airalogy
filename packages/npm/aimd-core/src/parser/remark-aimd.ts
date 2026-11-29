@@ -44,7 +44,7 @@ import {
   restoreAimdInlineTemplates,
   type AimdInlineTemplateMap,
 } from "./inline-template-protection"
-import { findAimdInlineTemplates } from "./inline-template-scanner"
+import { splitAimdInlineText } from "./inline-template-scanner"
 import {
   getAimdFieldDescription,
   getAimdFieldEnumValues,
@@ -325,37 +325,12 @@ function processTextNode(
   templates?: AimdInlineTemplateMap,
 ): InlineContentNode[] {
   const value = restoreAimdInlineTemplates(node.value, templates)
-  const result: InlineContentNode[] = []
-  let lastIndex = 0
-  const matches = findAimdInlineTemplates(value)
-
-  for (const match of matches) {
-    const startIndex = match.start
-    if (startIndex > lastIndex) {
-      result.push({
-        type: "text",
-        value: value.slice(lastIndex, startIndex),
-      })
-    }
-
-    const aimdNode = createAimdNode(match.type, match.content, match.raw, stepContext)
-    result.push(aimdNode)
-
-    lastIndex = match.end
-  }
-
-  if (lastIndex < value.length) {
-    result.push({
-      type: "text",
-      value: value.slice(lastIndex),
-    })
-  }
-
-  if (result.length === 0 && value !== node.value) {
-    return [{ type: "text", value }]
-  }
-
-  return result.length > 0 ? result : [node]
+  const parts = splitAimdInlineText(value)
+  if (!parts.length || (parts.length === 1 && parts[0] === node.value))
+    return [node]
+  return parts.map(part => typeof part === "string"
+    ? { type: "text", value: part }
+    : createAimdNode(part.type, part.content, part.raw, stepContext))
 }
 
 export interface RemarkAimdOptions {
