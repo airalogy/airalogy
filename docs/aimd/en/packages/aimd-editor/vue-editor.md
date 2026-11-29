@@ -111,3 +111,5 @@ const messages = {
 The source editor recognizes the `task` keyword. Use a stable identifier and optional quoted title and role.
 
 `{{task|review_results, title="Review results", role="reviewer"}}`
+
+Task declarations retain their identifier, title and role when switching between source and visual editing.

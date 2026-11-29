@@ -84,3 +84,5 @@ const { nodes } = await renderToVue(content, {
 只读渲染展示待办标题（或标识）及角色。渲染元素保留稳定标识。预览只展示声明。
 
 `{{task|review_results, title="Review results", role="reviewer"}}`
+
+协议预览与记录正文中的任务标记显示标题、标识符和可选角色。两个视图都应传入原始 AIMD。行内代码和围栏代码块中的示例保留原文。

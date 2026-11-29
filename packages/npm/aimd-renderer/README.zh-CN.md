@@ -236,3 +236,5 @@ import { AimdRecordCompare, AimdRecordReport, AimdRecordTable } from "@airalogy/
 - 文档源码：`docs/aimd/en/packages/aimd-renderer.md`、`docs/aimd/zh/packages/aimd-renderer.md`
 
 [Protocol 待办](../../../docs/aimd/zh/packages/aimd-renderer/host-integration.md)
+
+协议预览与记录正文中的任务标记显示标题、标识符和可选角色。两个视图都应传入原始 AIMD。行内代码和围栏代码块中的示例保留原文。

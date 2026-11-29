@@ -101,3 +101,5 @@ If `@airalogy/aimd-editor` is useful in your work, please cite the Airalogy pape
 ```
 
 [Protocol tasks](../../../docs/aimd/en/packages/aimd-editor/vue-editor.md)
+
+Task declarations retain their identifier, title and role when switching between source and visual editing.

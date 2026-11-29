@@ -25,6 +25,7 @@ const AIMD_COLORS: Record<string, string> = {
   var_table: '#059669',
   step: '#d97706',
   check: '#dc2626',
+  task: '#5b21b6',
   ref_step: '#0891b2',
   ref_var: '#0891b2',
   ref_fig: '#0891b2',

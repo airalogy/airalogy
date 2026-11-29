@@ -29,6 +29,7 @@ async function createEditor(markdown: string) {
 
 describe('quoted AIMD visual round trips', () => {
   it.each([
+    String.raw`{{task|verify_mean, title="复核报告均值", role="reviewer"}}`,
     String.raw`{{check|quoted_message_boundary, checked_message="这里的 AIMD 样式文本保持为普通文字：{{ref_var|stable_wait_s}}。"}}`,
     String.raw`{{step|verify, title="Confirm {{ref_var|reading}}", checked_message='Keep {{ref_var|reading}} and don\'t stop at }}.', check=True}}`,
     String.raw`{{var|note: str, title="Read \"{{ref_var|reading}}\"", default="Keep {{ref_var|first}} and {{ref_var|second_value}}"}}`,

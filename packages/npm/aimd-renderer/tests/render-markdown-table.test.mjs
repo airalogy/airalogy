@@ -320,9 +320,27 @@ test('renderToHtml can collapse assigner blocks behind localized details summari
   assert.match(zhHtml, />JS<\/span>/)
 })
 
-test('a task declares a human handoff in a read-only preview', async () => {
-  const { html } = await renderToHtml('{{task|review, title="Review the report", role="reviewer"}}')
-  assert.match(html, /data-aimd-type="task"/)
-  assert.match(html, />Review the report · reviewer</)
-  assert.doesNotMatch(html, /<button|type="checkbox"/)
+const reviewTask = '{{task|verify_mean, title="复核报告均值", role="reviewer"}}'
+
+test('HTML renders localized, non-interactive task declarations and keeps code examples literal', async () => {
+  const source = [reviewTask, '{{task|archive}}', '`{{task|inline_example}}`', '~~~aimd\n{{task|fenced_example}}\n~~~'].join('\n\n')
+  const { html } = await renderToHtml(source, { locale: 'zh-CN' })
+  assert.equal((html.match(/data-aimd-type="task"/g) || []).length, 2)
+  for (const label of ['任务', '复核报告均值', 'verify_mean', '角色：reviewer', 'archive'])
+    assert.ok(html.includes('>' + label + '<'), label)
+  assert.equal((html.match(/aimd-field__role/g) || []).length, 1)
+  assert.doesNotMatch(html, /<button|<input/)
+  assert.match(html, /{{task\|inline_example}}/)
+  assert.match(html, /{{task\|fenced_example}}/)
+  assert.deepEqual(parseAndExtract(source).task_definitions.map(task => task.id), ['verify_mean', 'archive'])
+})
+
+test('Vue preserves the declaration in previews, forms and record reports', async () => {
+  for (const mode of ['preview', 'edit', 'report']) {
+    const { nodes } = await renderToVue(reviewTask, { locale: 'en-US', context: { mode } })
+    const tasks = collectVNodesByType(nodes, 'task')
+    assert.equal(tasks.length, 1, mode)
+    assert.equal(tasks[0].props['data-aimd-id'], 'verify_mean')
+    assert.match(flattenText(tasks[0]), /复核报告均值.*verify_mean.*Role: reviewer/)
+  }
 })

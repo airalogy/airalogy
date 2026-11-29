@@ -84,3 +84,5 @@ Read-only Record reports open in the detailed presentation. Select the compact p
 Read-only rendering shows a task’s title (or identifier) and role. Its stable identifier is available on the rendered task element. Previewing has no dispatch side effects.
 
 `{{task|review_results, title="Review results", role="reviewer"}}`
+
+Task declarations display their title, identifier and optional role in protocol previews and record views. Pass the original AIMD to both views. Inline and fenced code examples remain literal.

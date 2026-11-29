@@ -1292,7 +1292,20 @@ function createAimdHandler(options: AimdRendererOptions = {}) {
     } as Element)
   }
   else if (node.fieldType === "task") {
-    children.push({ type: "text", value: [node.title || node.id, node.role].filter(Boolean).join(" · ") })
+    children.push({
+      type: "element",
+      tagName: "span",
+      properties: { className: ["aimd-field__scope"] },
+      children: [createTextNode(messages.scope.task)],
+    }, createFieldNameElement(id, { kwargs: { title: node.title } }))
+    if (node.role) {
+      children.push({
+        type: "element",
+        tagName: "span",
+        properties: { className: ["aimd-field__role"] },
+        children: [createTextNode(messages.task.role(node.role))],
+      })
+    }
   }
   else if (fieldType === "var") {
     // Variable: type label + id + optional type annotation
