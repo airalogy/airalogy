@@ -77,3 +77,7 @@ Configure this once for each PyPI project:
 - Normal feature work should not manually bump versions or edit changelogs.
 - Do not publish PyPI packages from local machines during normal releases.
 - The release workflow checks whether the target version already exists on PyPI and skips existing versions.
+
+## Built-in field types
+
+When registering a field type, add an `airalogy` changeset and run `pnpm sync:aimd-type-metadata`. The feature PR shows it as Unreleased. During release PR preparation, `pnpm changeset:version` assigns the resolved Python package version once. Removed types retain their history if reintroduced. The initial backfill checked public exports in both type namespaces by statically inspecting the 29 PyPI wheels from 0.0.1 through 0.19.1.
