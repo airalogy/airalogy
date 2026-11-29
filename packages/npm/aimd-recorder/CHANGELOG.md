@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.32.0
+
+### Minor Changes
+
+- 4f47429: Parse and display named human task declarations with an optional title and role. Parsing and previewing a declaration have no dispatch side effects.
+
+### Patch Changes
+
+- 08454ac: Render task declarations with a localized label, title, identifier and optional role. Share variable-name and action-title weight tokens between Renderer and Recorder. Preserve declarations in visual editing.
+- Updated dependencies [0d9212c]
+- Updated dependencies [08454ac]
+- Updated dependencies [4f47429]
+  - @airalogy/aimd-core@2.19.0
+  - @airalogy/aimd-editor@1.15.0
+  - @airalogy/aimd-renderer@2.17.0
+
 ## 1.31.3
 
 ### Patch Changes
