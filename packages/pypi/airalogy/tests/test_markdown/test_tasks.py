@@ -38,3 +38,14 @@ def test_shared_task_declarations():
 def test_invalid_task_declaration(source):
     with pytest.raises(AimdParseError):
         parse_aimd(source)
+
+
+def test_legacy_display_uses_native_source_spans():
+    from html import unescape
+    from airalogy.protocol_tasks import parse_task_source
+
+    source = '前 {{task|first, title="审阅<1>"}} /\r\n{{task|second,\n role="reviewer"}} 尾 `{{task|literal}}`'
+    tasks, display = parse_task_source(source)
+    assert [task["id"] for task in tasks] == ["first", "second"]
+    assert "<1>" not in display
+    assert unescape(display) == '前 审阅<1> /\r\nsecond · reviewer 尾 `{{task|literal}}`'

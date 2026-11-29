@@ -62,51 +62,31 @@ def task_literal_ranges(source):
 
 
 def parse_task_source(source):
-    """Read declarations on hosts with either generation of the Airalogy SDK."""
+    """Return native AIMD declarations and the plain-text projection for older readers."""
     if not re.search(r"\{\{\s*task\s*\|", source):
         return [], source
     from airalogy.markdown import parse_aimd
     from airalogy.markdown.lexer import Lexer
+    from airalogy.markdown.tokens import TokenType
 
-    class TaskLexer(Lexer):
-        TEMPLATE_START_PATTERN = re.compile(
-            Lexer.TEMPLATE_START_PATTERN.pattern.replace(
-                "var_table|", "task|var_table|", 1
-            )
-        )
-        TOKEN_TYPE_MAP = {**Lexer.TOKEN_TYPE_MAP, "task": "task"}
-
-    tasks = []
-    lines = source.splitlines(keepends=True)
-    offsets = [0]
-    for line in lines:
-        offsets.append(offsets[-1] + len(line))
-    replacements = []
-    excluded = task_literal_ranges(source)
-    lexer = TaskLexer(source)
-    for token in lexer.tokenize():
-        if token.type != "task":
-            continue
-        position = token.position
-        start = offsets[position.start_line - 1] + position.start_col - 1
-        if any(lo <= start < hi for lo, hi in excluded) or lexer._is_escaped(start):
-            continue
-        task = parse_task(token.value)
-        tasks.append(task)
-        replacements.append((start, start + len(token.raw), task))
-    display = source
-    if tasks:
-        # Older SDKs already enforce the common var/step/check identifier namespace.
-        for start, end, task in reversed(replacements):
-            source = source[:start] + "{{check|" + task["id"] + "}}" + source[end:]
-            label = " · ".join(
-                filter(None, (task.get("title", task["id"]), task.get("role")))
-            )
-            # Entities remain plain text even in older Markdown/AIMD renderers.
-            safe = "".join("&#" + str(ord(c)) + ";" for c in label)
-            display = display[:start] + safe + display[end:]
-        parse_aimd(source)
-    return tasks, display
+    if not any(token.type == TokenType.TASK for token in Lexer(source).tokenize()):
+        return [], source
+    nodes = parse_aimd(source)["templates"]["task"]
+    line_starts = [0, *(match.end() for match in re.finditer("\n", source))]
+    declarations = []
+    parts = []
+    previous = 0
+    for node in nodes:
+        task = {"id": node["name"], **{key: node[key] for key in ("title", "role") if key in node}}
+        declarations.append(task)
+        start = line_starts[node["start_line"] - 1] + node["start_col"] - 1
+        end = line_starts[node["end_line"] - 1] + node["end_col"]
+        label = " · ".join(filter(None, (task.get("title", task["id"]), task.get("role"))))
+        # An older Markdown renderer must treat user-supplied labels as plain text.
+        parts.extend((source[previous:start], "".join(f"&#{ord(c)};" for c in label)))
+        previous = end
+    parts.append(source[previous:])
+    return declarations, "".join(parts)
 
 
 def task_declarations(source):
