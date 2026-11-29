@@ -1,0 +1,40 @@
+{
+  "format": "airalogy.aimd.site",
+  "version": 1,
+  "title": "AIMD Guides",
+  "locales": [
+    "en",
+    "zh"
+  ],
+  "logo": "_site/files/logo.svg",
+  "pages": [
+    {
+      "id": "en.welcome",
+      "route": "/en/",
+      "file": "en/welcome.aimd",
+      "title": "Welcome"
+    },
+    {
+      "id": "en.guide",
+      "route": "/en/guide/",
+      "root": "en/guide/",
+      "entrypoint": "protocol.aimd",
+      "title": "Guide",
+      "group": "Guides"
+    },
+    {
+      "id": "zh.welcome",
+      "route": "/zh/",
+      "file": "zh/welcome.aimd",
+      "title": "欢迎"
+    },
+    {
+      "id": "zh.guide",
+      "route": "/zh/guide/",
+      "root": "zh/guide/",
+      "entrypoint": "protocol.aimd",
+      "title": "使用指南",
+      "group": "指南"
+    }
+  ]
+}
