@@ -61,6 +61,30 @@ describe('consistent field preview badges', () => {
   })
 })
 
+it('inherits the action-title theme in saved Record reports', async () => {
+  const style = document.createElement('style')
+  style.textContent = rendererStyles
+  document.head.append(style)
+  const wrapper = mount(AimdRecordReport, {
+    attachTo: document.body,
+    props: {
+      aimd: '{{step|measure, title="Measure"}}\n\n{{check|ready, title="Ready"}}\n\n{{task|review, title="Review"}}',
+      record: { data: { var: {}, check: { ready: true } } },
+    },
+  })
+  try {
+    const selectors = ['.aimd-record-step__heading', '.aimd-record-check__title', '.aimd-field--task .aimd-field__title']
+    await vi.waitFor(() => expect(wrapper.find(selectors[2]).exists()).toBe(true))
+    const root = wrapper.element as HTMLElement
+    root.style.setProperty('--aimd-action-title-weight', '750')
+    for (const selector of selectors)
+      expect(getComputedStyle(wrapper.get(selector).element).fontWeight).toBe('750')
+  } finally {
+    wrapper.unmount()
+    style.remove()
+  }
+})
+
 it('renders step titles as text, keeps IDs secondary and preserves inline body and references', async () => {
   const content = '{{step|mix, title="Mix <sample>", check=True}} Inline instructions.\n\n{{step|legacy}} Legacy body.\n\nSee {{ref_step|mix}}.'
   const { html } = renderToHtmlSync(content, { locale: 'en-US' })

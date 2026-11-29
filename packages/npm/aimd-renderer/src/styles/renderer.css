@@ -849,7 +849,7 @@
   display: flex;
   align-items: baseline;
   gap: 0.45em;
-  font-weight: 600;
+  font-weight: var(--aimd-action-title-weight);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -2285,7 +2285,7 @@
 .aimd-record-check__title {
   min-inline-size: 0;
   overflow-wrap: anywhere;
-  font-weight: 600;
+  font-weight: var(--aimd-action-title-weight);
 }
 
 .aimd-record-check > .aimd-check-body {
