@@ -239,6 +239,10 @@
   color: #5b21b6;
 }
 
+.aimd-field--task .aimd-field__title {
+  font-weight: 600;
+}
+
 .aimd-field--task .aimd-field__role {
   margin-inline-start: 0.25em;
   color: #504663;

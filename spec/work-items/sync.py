@@ -27,10 +27,6 @@ def main():
     args = parser.parse_args()
     dest = args.checkout / TARGETS[args.product]
     files = dict(SHARED)
-    if args.product == "platform":
-        files["protocol_tasks.py"] = (
-            "packages/pypi/airalogy/src/airalogy/protocol_tasks.py"
-        )
     revision = subprocess.check_output(
         ["git", "-C", ROOT, "log", "-1", "--format=%H", "--", *files.values()],
         text=True,
