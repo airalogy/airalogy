@@ -2,6 +2,8 @@
 @import "katex/dist/katex.min.css";
 
 :root {
+  --aimd-field-name-weight: 500;
+  --aimd-action-title-weight: 600;
   --aimd-border-color: #90caf9;
   --aimd-border-color-focus: #4181fd;
   --aimd-var-bg: #e3f2fd;
@@ -239,8 +241,10 @@
   color: #5b21b6;
 }
 
+.aimd-step__title,
+.aimd-check__title,
 .aimd-field--task .aimd-field__title {
-  font-weight: 600;
+  font-weight: var(--aimd-action-title-weight);
 }
 
 .aimd-field--task .aimd-field__role {
@@ -250,7 +254,7 @@
 }
 
 .aimd-field--var .aimd-field__name {
-  font-weight: 500;
+  font-weight: var(--aimd-field-name-weight);
 }
 
 .aimd-field--var .aimd-field__type {
@@ -832,7 +836,7 @@
 
 .aimd-step__identity { display: inline-flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 .aimd-step__id { font: 12px/1.4 monospace; color: #667085; overflow-wrap: anywhere; }
-.aimd-step__title { font-size: 14px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.aimd-step__title { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .rendered-aimd-document .research-step__header {
   display: flex;
   flex-wrap: wrap;
@@ -914,7 +918,7 @@
 }
 
 .aimd-field--check .aimd-field__label { display: inline-flex; flex-direction: column; }
-.aimd-check__title { font-weight: 600; overflow-wrap: anywhere; }
+.aimd-check__title { overflow-wrap: anywhere; }
 .aimd-check__id { font: 12px/1.4 monospace; color: #667085; overflow-wrap: anywhere; }
 
 .aimd-field--check:has(.aimd-checkbox:disabled) { cursor: default; }

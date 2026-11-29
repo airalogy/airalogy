@@ -86,3 +86,7 @@ const { nodes } = await renderToVue(content, {
 `{{task|review_results, title="Review results", role="reviewer"}}`
 
 协议预览与记录正文中的任务标记显示标题、标识符和可选角色。两个视图都应传入原始 AIMD。行内代码和围栏代码块中的示例保留原文。
+
+## 字段标题字重
+
+Renderer 和 Recorder 共用两个 CSS 变量。在宿主容器上设置 `--aimd-field-name-weight` 可调整变量名的字重，默认 500。设置 `--aimd-action-title-weight` 可一起调整步骤、检查点和任务标题的字重，默认 600。标识符和角色保留各自的辅助文字样式。

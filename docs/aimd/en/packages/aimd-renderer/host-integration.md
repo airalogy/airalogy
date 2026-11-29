@@ -86,3 +86,7 @@ Read-only rendering shows a task’s title (or identifier) and role. Its stable 
 `{{task|review_results, title="Review results", role="reviewer"}}`
 
 Task declarations display their title, identifier and optional role in protocol previews and record views. Pass the original AIMD to both views. Inline and fenced code examples remain literal.
+
+## Field typography
+
+Renderer and Recorder share two CSS custom properties. Set `--aimd-field-name-weight` (default 500) for variable names and `--aimd-action-title-weight` (default 600) for step, checkpoint and task titles on the surrounding container. Identifiers and roles keep their own secondary styles.

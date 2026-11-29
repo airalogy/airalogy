@@ -725,7 +725,7 @@ defineExpose({
 .aimd-recorder-wysiwyg-surface :deep(.aimd-recorder-wysiwyg-node--step .aimd-step-field__title) {
   min-width: 0;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--aimd-action-title-weight);
   color: #24292f;
 }
 

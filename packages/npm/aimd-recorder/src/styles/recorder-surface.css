@@ -493,7 +493,7 @@
   min-width: 0;
   padding: 4px 10px 4px 6px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: var(--aimd-field-name-weight);
   color: #1565c0;
   white-space: normal;
 }
@@ -1869,7 +1869,7 @@
   gap: 2px;
   overflow-wrap: anywhere;
 }
-.aimd-protocol-recorder__content .aimd-step-field__title { font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--rec-text); }
+.aimd-protocol-recorder__content .aimd-step-field__title { font-size: 16px; font-weight: var(--aimd-action-title-weight); line-height: 1.4; color: var(--rec-text); }
 .aimd-protocol-recorder__content .aimd-step-field__id { font: 12px/1.4 var(--rec-font-mono, monospace); color: #667085; }
 .aimd-protocol-recorder__content .aimd-rec-inline--step .aimd-rec-inline__check-wrap { flex-wrap: nowrap; align-items: center; max-width: 100%; }
 .aimd-protocol-recorder__content .aimd-rec-inline--step .aimd-rec-inline__check-wrap > :not(.aimd-step-field__identity) { flex-shrink: 0; }
