@@ -121,10 +121,12 @@ class Model(BaseModel):
 A field declared as `ProtocolId` requires the string to follow the Airalogy Protocol ID format, which is typically used to uniquely identify a Protocol. The format is:
 
 ```
-airalogy.id.lab.{lab_id}.project.{project_id}.protocol.{protocol_id}.v.{version}
+airalogy.id.org.{org_id}.project.{project_id}.protocol.{protocol_id}.v.{version}
 ```
 
-where `lab_id`, `project_id`, and `protocol_id` must conform to the `SnakeStr` format, and `version` must conform to the `VersionStr` format.
+Use `ProtocolId.from_organization(org_id, project_id, protocol_id, version)` for new IDs. `ProtocolId` validates both `.org.` and `.lab.` and preserves the original spelling. Compare `.canonical` to match aliases. The original `ProtocolId.create` continues to generate legacy IDs.
+
+The components `org_id`, `project_id`, and `protocol_id` must conform to the `SnakeStr` format, and `version` must conform to the `VersionStr` format.
 
 ## `RecordId`
 

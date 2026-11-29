@@ -25,7 +25,7 @@ from airalogy import Airalogy
 # 在本地运行/测试的时候需要设置这些环境变量
 # os.environ["AIRALOGY_ENDPOINT"] = "http://localhost:4000"
 # os.environ["AIRALOGY_API_KEY"] = "xxx"
-# os.environ["AIRALOGY_PROTOCOL_ID"] = "airalogy.id.lab.lab1.project.proj1.protocol.protocol1.v.0.0.1"
+# os.environ["AIRALOGY_PROTOCOL_ID"] = "airalogy.id.org.org1.project.proj1.protocol.protocol1.v.0.0.1"
 airalogy_client = Airalogy()
 
 # 下载

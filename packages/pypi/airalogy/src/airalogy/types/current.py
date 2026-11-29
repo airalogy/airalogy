@@ -21,7 +21,7 @@ CurrentProtocolId = Annotated[
         description="The ID of the current Airalogy Protocol.",
         json_schema_extra={"airalogy_type": "CurrentProtocolId"},
         examples=[
-            "airalogy.id.lab.my_lab.project.my_project.protocol.my_protocol.v.0.1.0"
+            "airalogy.id.org.my_org.project.my_project.protocol.my_protocol.v.0.1.0"
         ],
     ),
 ]

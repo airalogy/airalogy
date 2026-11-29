@@ -4,6 +4,8 @@
 
 ## General Structure
 
+以下是 v1 导出示例。元数据保留历史 `lab_id` 字段和 `airalogy.id.lab.…` 协议引用。界面显示的 `airalogy.id.org.…` 指向同一协议版本。
+
 An Airalogy Record is a JSON object that contains the metadata and data of a research record. The general structure of an Airalogy Record is as follows:
 
 ```json

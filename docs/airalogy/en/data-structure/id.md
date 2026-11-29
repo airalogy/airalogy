@@ -9,8 +9,8 @@ Data in Airalogy is organised as **objects**. Key object types include:
 - **Airalogy Protocol**
 - **Airalogy Record**
 - **Airalogy User**: a registered platform user
-- **Airalogy Lab**: a laboratory workspace
-- **Airalogy Project**: a project within a lab
+- **Airalogy Organization**: a workspace for a company, institution or laboratory
+- **Airalogy Project**: a project within an organization
 - **Airalogy File**: any file uploaded to Airalogy
 
 ## General ID Format
@@ -24,7 +24,7 @@ airalogy.id.<type>.<…>
 | Segment | Meaning |
 | - | -  |
 | `airalogy.id` | Constant prefix denoting an Airalogy ID |
-| `<type>` | Object type namespace (`user`, `lab`, `project`, `protocol`, `record`, etc.) |
+| `<type>` | Object type namespace (`user`, `org`, `project`, `protocol`, `record`, etc.) |
 | `…` | Type-specific content (UUIDs, names, versions, etc.) |
 
 This structure prevents collisions by namespaces.
@@ -40,21 +40,23 @@ Certain IDs allow user-defined segments written in `snake_case`, which **must**:
 
    > (A UUID is 32 hex characters—36 with hyphens—so capping at 32 keeps overall length manageable.)
 
-## User, Lab, and Project IDs
+## User, Organization, and Project IDs
 
 These IDs follow the `snake_case` rules.
 
 | Scope | Uniqueness | ID Format |
 | - | - | - |
 | **User** | Global | `airalogy.id.user.<user_id>` |
-| **Lab** | Global | `airalogy.id.lab.<lab_id>` |
-| **Project** | Unique within its lab | `<project_id>` |
+| **Organization** | Global | `airalogy.id.org.<org_id>` |
+| **Project** | Unique within its organization | `<project_id>` |
 
-To globally address a project uniquely you must supply both its lab ID and project ID:
+To globally address a project uniquely you must supply both its organization ID and project ID:
 
 ```txt
-airalogy.id.lab.<lab_id>.project.<project_id>
+airalogy.id.org.<org_id>.project.<project_id>
 ```
+
+The canonical scope is `org` for every organization type. Published `airalogy.id.lab.…` references are permanent aliases for the same object and version. Preserve the original string in archives and signed data. Version 1 exports can still contain `lab_id` and the legacy spelling.
 
 ### Short IDs vs Airalogy IDs
 
@@ -62,7 +64,7 @@ airalogy.id.lab.<lab_id>.project.<project_id>
 
   ```json
   {
-    "lab_id": "lab_demo",
+    "org_id": "org_demo",
     "project_id": "project_demo"
   }
   ```
@@ -71,8 +73,8 @@ airalogy.id.lab.<lab_id>.project.<project_id>
 
   ```json
   {
-    "airalogy_lab_id": "airalogy.id.lab.lab_demo",
-    "airalogy_project_id": "airalogy.id.lab.lab_demo.project.project_demo"
+    "airalogy_org_id": "airalogy.id.org.org_demo",
+    "airalogy_project_id": "airalogy.id.org.org_demo.project.project_demo"
   }
   ```
 
@@ -81,13 +83,13 @@ airalogy.id.lab.<lab_id>.project.<project_id>
 Protocols share an ID with their **protocol repository**:
 
 ```txt
-airalogy.id.lab.<lab_id>.project.<project_id>.protocol.<protocol_id>.v.<protocol_version>
+airalogy.id.org.<org_id>.project.<project_id>.protocol.<protocol_id>.v.<protocol_version>
 ```
 
 Example:
 
 ```txt
-airalogy.id.lab.lab_demo.project.project_demo.protocol.protocol_demo.v.0.0.1
+airalogy.id.org.org_demo.project.project_demo.protocol.protocol_demo.v.0.0.1
 ```
 
 | Segment | Notes |
@@ -101,8 +103,8 @@ Protocols are typically stored with five fields:
 
 ```json
 {
-  "airalogy_protocol_id": "airalogy.id.lab.lab_demo.project.project_demo.protocol.protocol_demo.v.0.0.1",
-  "lab_id": "lab_demo",
+  "airalogy_protocol_id": "airalogy.id.org.org_demo.project.project_demo.protocol.protocol_demo.v.0.0.1",
+  "org_id": "org_demo",
   "project_id": "project_demo",
   "protocol_id": "protocol_demo",
   "protocol_version": "0.0.1"
@@ -111,7 +113,7 @@ Protocols are typically stored with five fields:
 
 ### Internal ID
 
-At the data layer of the Airalogy Platform, every Airalogy Protocol is automatically assigned an **internal ID** (called the **Protocol UUID**, `protocol_uuid`). This UUID is independent of Lab, Project, or other context—making it globally unique and stable even if the associated Lab or Project changes. Although this ID is not normally shown to end-users, it is used internally for global indexing. Its format is:
+At the data layer of the Airalogy Platform, every Airalogy Protocol is automatically assigned an **internal ID** (called the **Protocol UUID**, `protocol_uuid`). This UUID is independent of Organization, Project, or other context—making it globally unique and stable even if the associated Organization or Project changes. Although this ID is not normally shown to end-users, it is used internally for global indexing. Its format is:
 
 ```txt
 airalogy.id.protocol.<protocol_uuid>.v.<protocol_version>

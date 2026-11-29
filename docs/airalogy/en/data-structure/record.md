@@ -4,6 +4,8 @@ A research record obtained by recording with an Airalogy Protocol is called an A
 
 ## General Structure
 
+The v1 export examples retain the historical `lab_id` field and `airalogy.id.lab.…` Protocol reference. The `airalogy.id.org.…` spelling in the interface identifies the same Protocol version.
+
 An Airalogy Record is a JSON object that contains the metadata and data of a research record. The general structure of an Airalogy Record is as follows:
 
 ```json

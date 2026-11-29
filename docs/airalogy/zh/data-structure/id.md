@@ -7,8 +7,8 @@
 - Airalogy Protocol
 - Airalogy Record
 - Airalogy User: 特指Airalogy Platform的一个用户。
-- Airalogy Lab: 特指Airalogy Platform的一个实验室。
-- Airalogy Project: 特指一个Airalogy Lab下的一个项目。
+- Airalogy Organization：指 Platform 中的公司、机构或实验室。
+- Airalogy Project: 特指一个组织下的一个项目。
 - Airalogy File: 特指Airalogy Platform中的一个文件。
 
 ## Airalogy ID格式
@@ -34,21 +34,23 @@ airalogy.id.<type>.<...>
 - 不允许连续下划线`_`，如`__`。该规则主要用于约束由于连续`_`易读性差导致的记录错误。
 - 不能超过32个字符。（该设计的原因在于UUID包含32个十六进制数字，包含连字符一共36个字符，因此我们限制用户自定义ID的长度不超过32个字符，以保证ID的长度在可控范围内）
 
-## ID for: User (global), Lab (global), Project (local)
+## ID for: User (global), Organization (global), Project (local)
 
 命名规则：符合snake_case命名规则。
 
 重名规则：
 
-- User ID, Lab ID全局不重名。
-- Project ID于Lab下不重名。
-  - 因此，为了获取Airalogy中一个项目的全局唯一地址，必须要通过`<lab_id>`, `<project_id>`的2重组合来寻址。
+- User ID, Organization ID全局不重名。
+- Project ID 在所属组织内唯一。
+  - 因此，为了获取Airalogy中一个项目的全局唯一地址，必须要通过`<org_id>`, `<project_id>`的2重组合来寻址。
 
 上述ID的对应Airalogy ID格式如下：
 
 - Airalogy User ID (global): `airalogy.id.user.<user_id>`
-- Airalogy Lab ID (global): `airalogy.id.lab.<lab_id>`
-- Airalogy Project ID (global): `airalogy.id.lab.<lab_id>.project.<project_id>`
+- Airalogy Organization ID (global): `airalogy.id.org.<org_id>`
+- Airalogy Project ID (global): `airalogy.id.org.<org_id>.project.<project_id>`
+
+所有组织类型统一使用 `org`。已发出的 `airalogy.id.lab.…` 是同一对象、同一版本的长期别名。归档和签名数据保留原文，v1 导出仍可包含 `lab_id` 和旧格式。
 
 ### ID与Airalogy ID的对应关系
 
@@ -56,7 +58,7 @@ airalogy.id.<type>.<...>
 
 ```json
 {
-    "lab_id": "lab_demo",
+    "org_id": "org_demo",
     "project_id": "project_demo"
 }
 ```
@@ -68,8 +70,8 @@ airalogy.id.<type>.<...>
 
 ```json
 {
-    "airalogy_lab_id": "airalogy.id.lab.lab_demo",
-    "airalogy_project_id": "airalogy.id.lab.lab_demo.project.project_demo"
+    "airalogy_org_id": "airalogy.id.org.org_demo",
+    "airalogy_project_id": "airalogy.id.org.org_demo.project.project_demo"
 }
 ```
 
@@ -80,13 +82,13 @@ airalogy.id.<type>.<...>
 Airalogy Protocol ID的基本格式如下：
 
 ```txt
-airalogy.id.lab.<lab_id>.project.<project_id>.protocol.<protocol_id>.v.<protocol_version>
+airalogy.id.org.<org_id>.project.<project_id>.protocol.<protocol_id>.v.<protocol_version>
 ```
 
 例如：
 
 ```txt
-airalogy.id.lab.lab_demo.project.project_demo.protocol.protocol_demo.v.0.0.1
+airalogy.id.org.org_demo.project.project_demo.protocol.protocol_demo.v.0.0.1
 ```
 
 ### `<protocol_id>`
@@ -107,17 +109,17 @@ airalogy.id.lab.lab_demo.project.project_demo.protocol.protocol_demo.v.0.0.1
 为了方便在数据库中存储和快速索引，我们在储存Airalogy Protocol ID时，通常会联合使用5个字段：
 
 - `airalogy_protocol_id`: 用于储存完整的Airalogy Protocol ID，该ID在全球唯一，因此可以作为全球唯一的索引。
-- `lab_id`: 用于储存Lab ID的部分，该字段在`airalogy.id.lab`命名空间下唯一。
-- `project_id`: 用于储存Project ID的部分，该字段在`airalogy.id.lab.<lab_id>.project`命名空间下唯一。
-- `protocol_id`: 用于储存Protocol ID的部分，该字段在`airalogy.id.lab.<lab_id>.project.<project_id>.protocol`命名空间下唯一。
+- `org_id`：组织标识，在 `airalogy.id.org` 命名空间内唯一。
+- `project_id`: 用于储存Project ID的部分，该字段在`airalogy.id.org.<org_id>.project`命名空间下唯一。
+- `protocol_id`: 用于储存Protocol ID的部分，该字段在`airalogy.id.org.<org_id>.project.<project_id>.protocol`命名空间下唯一。
 - `protocol_version`: 用于储存Protocol版本号的部分，该版本号在该Protocol ID命名空间下唯一。
 
 例如：
 
 ```json
 {
-    "airalogy_protocol_id": "airalogy.id.lab.lab_demo.project.project_demo.protocol.protocol_demo.v.0.0.1",
-    "lab_id": "lab_demo",
+    "airalogy_protocol_id": "airalogy.id.org.org_demo.project.project_demo.protocol.protocol_demo.v.0.0.1",
+    "org_id": "org_demo",
     "project_id": "project_demo",
     "protocol_id": "protocol_demo",
     "protocol_version": "0.0.1"
@@ -126,7 +128,7 @@ airalogy.id.lab.lab_demo.project.project_demo.protocol.protocol_demo.v.0.0.1
 
 ### 内部ID
 
-在Airalogy Platform数据底层，每个Airalogy Protocol也会被自动分配一个内部ID（被称为Protocol UUID, `protocol_uuid`），该ID是一个UUID，不与Lab、Project等信息相关联（因此该ID是全局唯一的，并且即使当Lab/Project等信息发生变化时，该ID仍然保持不变）。该ID通常不会直接展现给用户，但会作为一个内部ID用于全局索引。该ID的格式如下：
+在Airalogy Platform数据底层，每个Airalogy Protocol也会被自动分配一个内部ID（被称为Protocol UUID, `protocol_uuid`），该ID是一个UUID，独立于组织和项目（因此该ID是全局唯一的，并且即使当所属组织或项目变化时，该ID仍然保持不变）。该ID通常不会直接展现给用户，但会作为一个内部ID用于全局索引。该ID的格式如下：
 
 ```txt
 airalogy.id.protocol.<protocol_uuid>.v.<protocol_version>

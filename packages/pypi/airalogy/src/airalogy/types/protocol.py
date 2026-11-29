@@ -81,10 +81,10 @@ class SnakeStr(str):
 
 
 class ProtocolId(str):
-    """Airalogy Protocol ID format: airalogy.id.lab.<SnakeStr>.project.<SnakeStr>.protocol.<SnakeStr>.v.<VersionStr>"""
+    """Versioned Protocol ID in an organization, accepting the historical lab namespace."""
 
     _PATTERN = re.compile(
-        r"^airalogy\.id\.lab\.(.+?)\.project\.(.+?)\.protocol\.(.+?)\.v\.(.+)$"
+        r"^airalogy\.id\.(?:org|lab)\.(.+?)\.project\.(.+?)\.protocol\.(.+?)\.v\.(.+)$"
     )
 
     def __new__(cls, value: str) -> "ProtocolId":
@@ -94,11 +94,11 @@ class ProtocolId(str):
         if not match:
             raise ValueError(f"{value!r} is not a valid AiralogyProtocolId format")
 
-        lab, project, protocol, version = match.groups()
+        org, project, protocol, version = match.groups()
 
         # Validate each component using existing classes
         try:
-            SnakeStr(lab)
+            SnakeStr(org)
             SnakeStr(project)
             SnakeStr(protocol)
             VersionStr(version)
@@ -111,7 +111,7 @@ class ProtocolId(str):
     def create(
         cls, lab_id: str, project_id: str, protocol_id: str, version: str
     ) -> "ProtocolId":
-        """Create AiralogyProtocolId from components with validation"""
+        """Build the historical lab spelling for callers using the original API."""
         # Validate components
         lab_snake = SnakeStr(lab_id)
         project_snake = SnakeStr(project_id)
@@ -120,6 +120,21 @@ class ProtocolId(str):
 
         value = f"airalogy.id.lab.{lab_snake}.project.{project_snake}.protocol.{protocol_snake}.v.{version_str}"
         return cls(value)
+
+    @classmethod
+    def from_organization(
+        cls, org_id: str, project_id: str, protocol_id: str, version: str
+    ) -> "ProtocolId":
+        """Build the canonical organization-scoped ID from validated components."""
+        return cls(
+            f"airalogy.id.org.{SnakeStr(org_id)}.project.{SnakeStr(project_id)}."
+            f"protocol.{SnakeStr(protocol_id)}.v.{VersionStr(version)}"
+        )
+
+    @property
+    def canonical(self) -> "ProtocolId":
+        """Return the organization spelling for comparison, preserving the input string."""
+        return type(self)(self.replace("airalogy.id.lab.", "airalogy.id.org.", 1))
 
     @classmethod
     def __get_pydantic_core_schema__(cls, _source_type, _handler):
