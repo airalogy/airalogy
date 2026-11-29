@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.17.1
+
+### Patch Changes
+
+- c51a71d: Honor the shared action-title weight for steps and checks in saved Record reports.
+
 ## 2.17.0
 
 ### Minor Changes
