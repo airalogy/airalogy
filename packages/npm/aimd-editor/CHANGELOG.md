@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.16.0
+
+### Minor Changes
+
+- 4b36161: Collapse long embedded image data URLs in visual and source editing, with controls to expand or copy the full original URL.
+
 ## 1.15.0
 
 ### Minor Changes
