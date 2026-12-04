@@ -5,6 +5,8 @@
 
 面向 AIMD（Airalogy Markdown）的编辑工具包（Monaco + Vue，可视化/源码双模式）。
 
+可视化和源码编辑器会收起较长的 Base64 图片编码。点击「展开」可查看原文，点击「复制图片编码」可复制完整的数据 URL。普通 Markdown 图片和 `fig` 块的 `src` 都支持，保存的 AIMD 保留完整图片。
+
 ## 安装
 
 ```bash

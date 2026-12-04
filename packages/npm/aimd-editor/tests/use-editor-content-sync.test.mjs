@@ -39,6 +39,7 @@ function loadTsModuleExports(path) {
         parseAndExtract: () => ({ var: [], step: [], check: [], quiz: [], var_table: [] }),
       }
     }
+    if (id === '@milkdown/kit/core') return { editorViewCtx: Symbol('view') }
     if (id === '@milkdown/kit/utils') {
       return {
         replaceAll: () => () => {},
