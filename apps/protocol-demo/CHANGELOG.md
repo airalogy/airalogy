@@ -1,5 +1,12 @@
 # @airalogy/protocol-demo
 
+## 0.0.35
+
+### Patch Changes
+
+- Updated dependencies [39ce464]
+  - @airalogy/aimd-recorder@1.32.1
+
 ## 0.0.34
 
 ### Patch Changes
