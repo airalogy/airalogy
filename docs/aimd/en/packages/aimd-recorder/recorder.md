@@ -56,6 +56,8 @@ Write check instructions after the marker, for example `{{check|safety_ready}} C
 
 ## Visual Form Authoring
 
+The visual editor folds long Base64 data URLs in Markdown images and `fig` blocks. Choose **Expand** to inspect the source or **Copy data URL** to copy the entire URL.
+
 Step markers use full-width, compact headers instead of inline cards. The number and optional `title` are primary; the ID is smaller secondary metadata and is hidden in compact display without hiding the title. Without a title, the number remains the primary label. Visual widgets use numbering from the whole document, including nested levels. Instructions stay editable below the header, with checkbox, expected duration, timer and note controls together. Empty renderer paragraphs do not create a blank body or move Notes onto a separate row; real body text, images and controls remain intact.
 
 `AimdRecorderWysiwygSurface` combines editable prose with real Recorder widgets. Users can insert an input and immediately fill it, without switching to source or another pane. This is different from definition-only WYSIWYG placeholders.

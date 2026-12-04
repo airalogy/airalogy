@@ -46,6 +46,8 @@ In visual authoring, steps appear as full-width, compact headers with their edit
 
 For a Word-like document that can be edited and filled on the same surface, use the exported `AimdRecorderWysiwygSurface` with `v-model:content` for AIMD and `v-model` for Record data. Its Input action generates stable IDs automatically, and its widgets reuse Recorder's typed controls. `field-display="compact"` hides technical field labels without removing list controls, calculation actions, or validation feedback. `AimdRecorder` and `AimdRecorderEditor` support the same display setting; their default remains `detailed`. See [the visual form example](https://airalogy.github.io/airalogy/aimd/en/packages/aimd-recorder/recorder#visual-form-authoring).
 
+The visual editor folds long Base64 data URLs in Markdown images and `fig` blocks. Choose **Expand** to inspect the source or **Copy data URL** to copy the entire URL.
+
 ```vue
 <script setup lang="ts">
 import { ref } from "vue"
