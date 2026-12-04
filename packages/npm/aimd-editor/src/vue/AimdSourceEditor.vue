@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import type { AimdEditorMessages } from './locales'
+import { installSourceImageFolds } from './monaco-embedded-images'
 import { collectAimdDiagnostics } from './aimdDiagnostics'
 
 const props = defineProps<{
@@ -28,6 +29,8 @@ const AIMD_DIAGNOSTIC_OWNER = 'airalogy-aimd'
 
 const editorContainer = ref<HTMLElement | null>(null)
 
+const imageFallback = ref<HTMLElement | null>(null)
+let imageFolds: ReturnType<typeof installSourceImageFolds> | undefined
 let monacoEditorInstance: any = null
 let monacoModule: any = null
 let aimdCodeActionProviderDisposable: any = null
@@ -328,6 +331,7 @@ function createEditor(monaco: any) {
     readOnly: props.readonly,
     ...safeMonacoOptions,
   })
+  if (imageFallback.value) imageFolds = installSourceImageFolds(monacoEditorInstance, imageFallback.value, () => props.resolvedMessages.embeddedImage)
   registerAimdCodeActions(monaco)
   monacoEditorInstance.onDidChangeModelContent(() => {
     updateAimdDiagnostics()
@@ -353,6 +357,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  imageFolds?.dispose()
   clearAimdDiagnostics()
   aimdCodeActionProviderDisposable?.dispose()
   monacoEditorInstance?.dispose()
@@ -367,6 +372,8 @@ watch(() => props.content, (content) => {
   monacoEditorInstance.setValue(content)
   isSyncing = false
 })
+
+watch(() => props.resolvedMessages, () => imageFolds?.refresh())
 
 watch(() => props.theme, (theme) => {
   if (monacoModule) monacoModule.editor.setTheme(theme)
@@ -429,6 +436,7 @@ defineExpose({
 <template>
   <div class="aimd-editor-source-mode" :style="{ minHeight: minHeight + 'px' }">
     <div v-if="loading" class="aimd-editor-loading">{{ resolvedMessages.common.loadingEditor }}</div>
+    <div ref="imageFallback" class="aimd-source-image-fallback" hidden />
     <div ref="editorContainer" class="aimd-editor-container" />
   </div>
 </template>

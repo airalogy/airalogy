@@ -28,6 +28,7 @@ import '@milkdown/kit/prose/tables/style/tables.css'
 import { aimdMilkdownPlugins, createAimdAuthoringPlugins, type AimdInputEditRequest } from './milkdown-aimd-plugin'
 import { createProgrammaticMarkdownSyncGuard } from './programmaticMarkdownSyncGuard'
 import { normalizeComparableAimdMarkdown } from './comparableAimdMarkdown'
+import { embeddedImagePlugin } from './milkdown-embedded-images'
 import { codeBlockMetadataSchema } from './milkdown-code-block-metadata'
 import type { AimdFieldType } from './types'
 import type { AimdEditorMessages } from './locales'
@@ -343,6 +344,7 @@ const MilkdownEditorInner = defineComponent({
         .use(trailing)
         .use(innerProps.milkdownPlugins ?? (props.editInputFields ? authoringPlugins : aimdMilkdownPlugins))
         .use(tableBlock)
+        .use(embeddedImagePlugin(() => props.resolvedMessages.embeddedImage))
         .use(placeholderPlugin)
         .config((ctx) => {
           ctx.update(tableBlockConfig.key, (defaultConfig) => ({

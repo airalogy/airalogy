@@ -5,6 +5,8 @@
 
 AIMD (Airalogy Markdown) authoring toolkit for Monaco + Vue (WYSIWYG/source workflows).
 
+Long Base64 image URLs are collapsed in the visual and source editors. Use **Expand** to inspect the data or **Copy data URL** to copy the whole URL. This works for Markdown images and the `src` of a `fig` block. The saved AIMD retains the full image.
+
 ## Install
 
 ```bash

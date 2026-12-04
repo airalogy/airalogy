@@ -72,6 +72,14 @@ export interface AimdEditorMessages {
     wysiwyg: string
     wysiwygTitle: string
   }
+  embeddedImage: {
+    summary: (format: string, size: string) => string
+    expand: string
+    collapse: string
+    copy: string
+    copied: string
+    manualCopy: string
+  }
   common: {
     loadingEditor: string
     preview: string
@@ -316,6 +324,11 @@ const EN_US_MESSAGES: AimdEditorMessages = {
     wysiwyg: 'Visual',
     wysiwygTitle: 'WYSIWYG Mode',
   },
+  embeddedImage: {
+    summary: (format, size) => `Embedded ${format} · ${size}`,
+    expand: 'Expand', collapse: 'Collapse', copy: 'Copy data URL', copied: 'Copied',
+    manualCopy: 'Selected for manual copy',
+  },
   common: {
     loadingEditor: 'Loading Editor...',
     preview: 'Preview',
@@ -541,6 +554,11 @@ const ZH_CN_MESSAGES: AimdEditorMessages = {
     sourceTitle: '源码模式',
     wysiwyg: '可视化',
     wysiwygTitle: '所见即所得模式',
+  },
+  embeddedImage: {
+    summary: (format, size) => `内嵌 ${format} · ${size}`,
+    expand: '展开', collapse: '收起', copy: '复制图片编码', copied: '已复制',
+    manualCopy: '已选中，可手动复制',
   },
   common: {
     loadingEditor: '正在加载编辑器...',

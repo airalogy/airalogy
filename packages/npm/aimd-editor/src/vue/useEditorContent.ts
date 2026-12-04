@@ -1,7 +1,8 @@
 import { ref, shallowRef, computed, watch, nextTick } from 'vue'
 import { protectAimdInlineTemplates, restoreAimdInlineTemplates } from '@airalogy/aimd-core'
 import { parseAndExtract } from '@airalogy/aimd-renderer'
-import type { Editor } from '@milkdown/kit/core'
+import { editorViewCtx, type Editor } from '@milkdown/kit/core'
+import type { Node } from '@milkdown/kit/prose/model'
 import { replaceAll, getMarkdown, insert } from '@milkdown/kit/utils'
 import { insertTableCommand } from '@milkdown/kit/preset/gfm'
 import { callCommand } from '@milkdown/kit/utils'
@@ -27,6 +28,12 @@ export function useEditorContent(options: UseEditorContentOptions) {
   const milkdownEditorRef = shallowRef<Editor | null>(null)
 
   let isSyncing = false
+  let syncedVisualDoc: Node | undefined
+  let syncedVisualSource = initialContent
+
+  function visualDoc(editor: Editor) {
+    return editor.action(ctx => ctx.get(editorViewCtx).state.doc)
+  }
 
   function commitUserContent(nextContent: string) {
     if (nextContent === content.value) {
@@ -92,9 +99,13 @@ export function useEditorContent(options: UseEditorContentOptions) {
 
     if (editorMode.value === 'wysiwyg' && milkdownEditorRef.value) {
       try {
-        const md = milkdownEditorRef.value.action(getMarkdown())
-        if (typeof md === 'string') {
-          content.value = normalizeMilkdownMarkdown(md, content.value)
+        // A visual-only interaction (such as expanding an image) must not
+        // reserialize the file on the way back to source mode.
+        if (syncedVisualDoc?.eq(visualDoc(milkdownEditorRef.value))) {
+          commitUserContent(syncedVisualSource)
+        } else {
+          const md = milkdownEditorRef.value.action(getMarkdown())
+          if (typeof md === 'string') commitUserContent(normalizeMilkdownMarkdown(md, content.value))
         }
       } catch {}
     }
@@ -115,6 +126,8 @@ export function useEditorContent(options: UseEditorContentOptions) {
         try {
           isSyncing = true
           milkdownEditorRef.value.action(replaceAll(toMilkdownMarkdown(content.value)))
+          syncedVisualDoc = visualDoc(milkdownEditorRef.value)
+          syncedVisualSource = content.value
           isSyncing = false
         } catch { isSyncing = false }
       }
@@ -129,7 +142,11 @@ export function useEditorContent(options: UseEditorContentOptions) {
       if (editorMode.value === 'source' && monacoEditor.value) {
         monacoEditor.value.setValue(val)
       } else if (editorMode.value === 'wysiwyg' && milkdownEditorRef.value) {
-        try { milkdownEditorRef.value.action(replaceAll(toMilkdownMarkdown(val))) } catch {}
+        try {
+          milkdownEditorRef.value.action(replaceAll(toMilkdownMarkdown(val)))
+          syncedVisualDoc = visualDoc(milkdownEditorRef.value)
+          syncedVisualSource = val
+        } catch {}
       }
       isSyncing = false
     }
@@ -236,6 +253,8 @@ export function useEditorContent(options: UseEditorContentOptions) {
 
   function onMilkdownReady(editor: Editor) {
     milkdownEditorRef.value = editor
+    syncedVisualDoc = visualDoc(editor)
+    syncedVisualSource = content.value
   }
 
   return {
