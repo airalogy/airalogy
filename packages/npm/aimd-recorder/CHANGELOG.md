@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.32.1
+
+### Patch Changes
+
+- 39ce464: Use the installed AIMD editor in the published Recorder visual surface so Markdown and figure image data URLs can be folded, expanded and copied.
+
 ## 1.32.0
 
 ### Minor Changes
