@@ -20,9 +20,10 @@ export default defineConfig({
         'vue',
         '@vueuse/core',
         'naive-ui',
-        '@airalogy/aimd-editor',
-        '@airalogy/aimd-editor/embedded',
-        '@airalogy/aimd-editor/wysiwyg',
+        // Recorder's widgets and the host editor must share the same editor
+        // plugins and Milkdown context, including imports through subpaths.
+        /^@airalogy\/aimd-editor(?:\/|$)/,
+        /^@milkdown\/kit(?:\/|$)/,
         '@airalogy/aimd-core',
         '@airalogy/aimd-renderer',
       ],
