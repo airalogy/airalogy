@@ -208,6 +208,10 @@ airalogy generate_assigner
 airalogy ga my_protocol.aimd -o assigner.py
 ```
 
+### Multi-page AIMD sites
+
+Run `airalogy site validate <directory>` to check a site manifest, localized routes, entrypoints, figures and media. Each page directory can also be exchanged separately with `airalogy pack`.
+
 ### Single-file Archives
 
 Airalogy uses one unified archive suffix, `.aira`. The concrete payload type is stored in the internal manifest as `kind`, for example `protocol` or `records`.
