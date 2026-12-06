@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "DirectoryPage": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "route": {
+          "pattern": "^/(?:[\\w.-]+/)+$",
+          "title": "Route",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group"
+        },
+        "root": {
+          "title": "Root",
+          "type": "string"
+        },
+        "entrypoint": {
+          "const": "protocol.aimd",
+          "default": "protocol.aimd",
+          "title": "Entrypoint",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "route",
+        "title",
+        "root"
+      ],
+      "title": "DirectoryPage",
+      "type": "object"
+    },
+    "FilePage": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "route": {
+          "pattern": "^/(?:[\\w.-]+/)+$",
+          "title": "Route",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group"
+        },
+        "file": {
+          "title": "File",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "route",
+        "title",
+        "file"
+      ],
+      "title": "FilePage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "airalogy.aimd.site",
+      "title": "Format",
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "locales": {
+      "items": {
+        "pattern": "^[a-zA-Z][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)*$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Locales",
+      "type": "array"
+    },
+    "pages": {
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/DirectoryPage"
+          },
+          {
+            "$ref": "#/$defs/FilePage"
+          }
+        ]
+      },
+      "minItems": 1,
+      "title": "Pages",
+      "type": "array"
+    },
+    "logo": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Logo"
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "title",
+    "locales",
+    "pages"
+  ],
+  "title": "AimdSite",
+  "type": "object"
+}

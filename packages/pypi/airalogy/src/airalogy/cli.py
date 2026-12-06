@@ -27,6 +27,19 @@ from .record.schema import inspect_record_file, validate_record_file
 from .markdown import generate_model, validate_aimd
 
 
+def validate_site_command(args):
+    """Check a site manifest and its page-local and shared files."""
+    from .aimd_site import load_site
+
+    try:
+        site = load_site(Path(args.path))
+    except (OSError, ValueError, RuntimeError) as error:
+        print(f"Invalid AIMD site: {error}", file=sys.stderr)
+        return 1
+    print(f"{site.title}: {len(site.pages)} pages ({', '.join(site.locales)})")
+    return 0
+
+
 def check_command(args):
     """Check AIMD syntax."""
     file_path = Path(args.file)
@@ -550,6 +563,12 @@ def main():
     validate_parser.set_defaults(func=validate_archive_command)
 
     # Record command group
+    site_parser = subparsers.add_parser("site", help="Work with AIMD documentation sites")
+    site_commands = site_parser.add_subparsers(dest="site_command", required=True)
+    site_validate = site_commands.add_parser("validate", help="Check site routes, pages and assets")
+    site_validate.add_argument("path", help="Site directory or aimd-site.json")
+    site_validate.set_defaults(func=validate_site_command)
+
     record_parser = subparsers.add_parser(
         "record",
         help="Inspect or validate Airalogy Record JSON",
