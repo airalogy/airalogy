@@ -7,6 +7,7 @@ export default [
       { text: 'Record v1', link: '/en/apis/record' },
       { text: 'Batch Record Import', link: '/en/apis/ingest' },
       { text: 'Types', link: '/en/apis/types' },
+      { text: 'Built-in type support', link: '/en/apis/type-support' },
       { text: 'Type Plugins', link: '/en/apis/type-plugins' },
       { text: 'Connectors', link: '/en/apis/connectors' },
       { text: 'Models', link: '/en/apis/models' },
