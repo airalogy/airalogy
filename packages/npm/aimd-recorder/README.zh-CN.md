@@ -44,7 +44,7 @@ pnpm add @airalogy/aimd-recorder @airalogy/aimd-core
 
 `list[Literal["A", "B"]]` 和官方枚举列表可直接使用多选复选框组，保存真实数组；可空多选还能恢复为 `null`。可视化表单工具栏提供常用输入类型的快捷插入，填写控件与独立 Recorder 一致。
 
-需要像 Word 表单一样在同一个界面编辑文档、插入输入框并直接填写数据时，使用导出的 `AimdRecorderWysiwygSurface`：`v-model:content` 保存 AIMD 定义，`v-model` 保存 Record 数据。“输入框”操作自动生成稳定 ID，填写控件复用 Recorder。设置 `field-display="compact"` 可隐藏技术标签，同时保留列表操作、计算按钮和校验提示。`AimdRecorder` 和 `AimdRecorderEditor` 也支持该设置，组件默认仍为 `detailed`。完整示例见[可视化表单编辑](https://airalogy.github.io/airalogy/aimd/zh/packages/aimd-recorder/recorder#可视化表单编辑)。
+需要像 Word 表单一样在同一个界面编辑文档、插入输入框并直接填写数据时，使用导出的 `AimdRecorderWysiwygSurface`：`v-model:content` 保存 AIMD 定义，`v-model` 保存 Record 数据。“输入框”操作自动生成稳定 ID，填写控件复用 Recorder。设置 `field-display="compact"` 可隐藏技术标签，同时保留列表操作、计算按钮和校验提示。紧凑模式将「选填」提示放在单行输入框、上传按钮或已选文件名旁。`AimdRecorder` 和 `AimdRecorderEditor` 也支持该设置，组件默认仍为 `detailed`。完整示例见[可视化表单编辑](https://airalogy.github.io/airalogy/aimd/zh/packages/aimd-recorder/recorder#可视化表单编辑)。
 
 在可视化编辑器中，Markdown 图片和 `fig` 图块里的长 Base64 编码默认收起。点「展开」查看原文，或点「复制图片编码」复制完整的数据 URL。
 
