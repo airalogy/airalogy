@@ -2,7 +2,7 @@
   "name": "@airalogy/protocol-demo",
   "private": true,
   "type": "module",
-  "version": "0.0.35",
+  "version": "0.0.36",
   "scripts": {
     "dev": "pnpm --filter @airalogy/airalogy-engine build && node scripts/server.mjs --dev",
     "build": "vite build",
