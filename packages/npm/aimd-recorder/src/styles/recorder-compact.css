@@ -18,6 +18,24 @@
   cursor: pointer;
 }
 
+.aimd-protocol-recorder--compact .aimd-rec-inline__control-row:has(> .aimd-field__optional-marker) {
+  border-top: 0;
+  border-radius: inherit;
+}
+
+.aimd-protocol-recorder--compact .aimd-rec-inline__control-row:has(> .aimd-field__optional-marker) .aimd-rec-inline__value-control {
+  min-width: 0;
+}
+
+.aimd-protocol-recorder--compact .aimd-rec-inline__control-row:has(> .aimd-field__optional-marker) input:is([type="date"], [type="time"], [type="datetime-local"]) {
+  width: auto;
+}
+
+.aimd-protocol-recorder--compact .aimd-rec-inline__control-row > .aimd-field__optional-marker {
+  align-self: center;
+  margin-inline: 0.5rem 0;
+}
+
 .aimd-protocol-recorder--compact .aimd-rec-inline__boolean-state {
   min-width: 2em;
 }

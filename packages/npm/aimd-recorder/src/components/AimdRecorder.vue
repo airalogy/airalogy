@@ -1607,7 +1607,14 @@ function normalizeStepBodyNodes(bodyNodes: VNodeChild[] = []): VNodeChild[] {
 
   const groupedBody = bodyNodes.find((child) => isGroupedStepBodyNode(child))
   if (!groupedBody || typeof groupedBody !== "object" || groupedBody === null) {
-    return bodyNodes
+    // The HTML renderer supplies these nodes when a step has no grouped body.
+    // The recorder renders its own heading, while authored children still belong here.
+    return bodyNodes.filter(child => {
+      if (!child || typeof child !== "object" || !("props" in child)) return true
+      return !getVNodeClassNames(child.props?.class).some(name =>
+        ["aimd-field__scope", "aimd-field__step-num", "aimd-step__identity"].includes(name),
+      )
+    })
   }
 
   const groupedChildren = (groupedBody as VNode).children

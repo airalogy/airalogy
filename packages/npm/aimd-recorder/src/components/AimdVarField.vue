@@ -773,13 +773,17 @@ export default defineComponent({
         ])
       }
 
+      const enumOptions = meta?.enumOptions ?? []
+      const optional = fieldDisplay.value !== "panel" && props.markOptional && !props.required
+        ? h("span", { class: "aimd-field__optional-marker" }, props.messages.common.optional)
+        : null
+      const inlineOptional = optional && fieldDisplay.value === "compact"
+        && (enumOptions.length > 0 || ["text", "number", "date", "datetime", "time", "checkbox", "boolean-select"].includes(inputKind))
       const renderVarLabel = (headerAction?: VNode | null): VNode | null => {
-        const optional = fieldDisplay.value !== "panel" && props.markOptional && !props.required
-          ? h('span', { class: 'aimd-field__optional-marker' }, props.messages.common.optional)
-          : null
         if (fieldDisplay.value !== 'detailed') {
           const actions = renderHeaderAssignerActions(headerAction)
-          return actions || optional ? h('span', { class: 'aimd-rec-inline__compact-actions' }, [optional, actions]) : null
+          const headerMarker = inlineOptional || inputKind === "file" ? null : optional
+          return actions || headerMarker ? h('span', { class: 'aimd-rec-inline__compact-actions' }, [headerMarker, actions]) : null
         }
         const metaTitle = normalizeMetaString(meta?.title)
         const definitionTitle = getAimdFieldTitle(node.definition)
@@ -821,11 +825,12 @@ export default defineComponent({
       }
 
       const renderControlRow = (control: VNode): VNode => {
-        if (!props.assignerControl && !props.assignerStatus) {
+        if (!inlineOptional && !props.assignerControl && !props.assignerStatus) {
           return control
         }
 
         return h("span", { class: "aimd-rec-inline__control-row" }, [
+          inlineOptional ? optional : null,
           props.assignerControl
             ? h("span", { class: "aimd-rec-inline__assigner-prefix" }, [props.assignerControl])
             : null,
@@ -843,7 +848,6 @@ export default defineComponent({
       )
 
       // Enum select (from fieldMeta override)
-      const enumOptions = meta?.enumOptions ?? []
       if (enumOptions.length) {
         const selectedEnumValue = getVarEnumSelectValue(enumOptions, props.value)
         const emptyEnumValue = isNullableVarType(type) ? null : ""
@@ -1081,6 +1085,7 @@ export default defineComponent({
           onChange: onFileChange,
           onBlur: onVarBlur,
         })
+        const fileOptional = fieldDisplay.value === "compact" ? optional : null
         const fileBadge = h("span", {
           class: [
             "aimd-rec-file-field__badge",
@@ -1127,6 +1132,7 @@ export default defineComponent({
               ? h("span", { class: "aimd-rec-file-card" }, [
                 h("span", { class: "aimd-rec-file-card__header" }, [
                   h("span", { class: "aimd-rec-file-card__identity", title: displayName }, [
+                    fileOptional,
                     fileBadge,
                     h("span", { class: "aimd-rec-file-card__text" }, [
                       fileTitle,
@@ -1227,6 +1233,7 @@ export default defineComponent({
                 title: displayName,
               }, [
                 fileInput,
+                fileOptional,
                 fileBadge,
                 fileTitle,
               ]),

@@ -1269,7 +1269,15 @@ export function applyVarStackWidth(target: HTMLElement, inputKind: VarInputKind)
       + measureOptionalControlSlotWidth(wrapper, ".aimd-rec-inline__assigner-status", 30)
   }
 
-  const measuredWidth = Math.max(minWidthPx, labelWidth, controlWidth)
+  const inlineMarker = wrapper.querySelector<HTMLElement>(".aimd-rec-inline__control-row > .aimd-field__optional-marker")
+  if (inlineMarker && (inputKind === "date" || inputKind === "time" || inputKind === "datetime")) {
+    // Native pickers reserve space for their localized date segments and picker icon.
+    wrapper.style.width = "max-content"
+    wrapper.style.maxWidth = "100%"
+    return
+  }
+  const markerWidth = inlineMarker ? measureLabelTokenWidth(inlineMarker) : 0
+  const measuredWidth = Math.max(labelWidth, Math.max(minWidthPx, controlWidth, inlineMarker ? 44 : 0) + markerWidth)
   wrapper.style.width = `${Math.ceil(measuredWidth)}px`
   wrapper.style.maxWidth = "100%"
 }
