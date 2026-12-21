@@ -1,0 +1,146 @@
+[protocol]
+id = "pea.study-06-family"
+version = "1.0.0"
+aimd_version = "2.0"
+title = "家系个体的独立判读与重名处置"
+description = "逐行复读家系的四列原码，用行号区分重名个体，单独处理缺测。"
+
+[fields.kind]
+type = "enum"
+label = "资料性质"
+role = "context"
+ui.span = 6
+params.values = ["现场观察","原表复读","教学模拟"]
+
+[fields.at]
+type = "datetime"
+label = "复核时间"
+role = "context"
+ui.span = 6
+
+[fields.family]
+type = "string"
+label = "家系"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.edition]
+type = "string"
+label = "表号与版本"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.line]
+type = "integer"
+label = "原行号"
+role = "input"
+params.min = 1
+
+[fields.plant]
+type = "string"
+label = "个体标签"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.repeats]
+type = "integer"
+label = "同名行数（含本行）"
+role = "input"
+params.min = 1
+
+[fields.source]
+type = "file-ref"
+label = "来源表"
+role = "lineage"
+
+[fields.parent]
+type = "record-ref"
+label = "原行档案（可选）"
+role = "lineage"
+required = false
+
+[fields.b]
+type = "enum"
+label = "B 原码"
+role = "observation"
+ui.span = 3
+params.values = ["D","Y","-"]
+
+[fields.gp]
+type = "enum"
+label = "Gp 原码"
+role = "observation"
+ui.span = 3
+params.values = ["D","Y","-"]
+
+[fields.fa]
+type = "enum"
+label = "Fa 原码"
+role = "observation"
+ui.span = 3
+params.values = ["D","Y","-"]
+
+[fields.p]
+type = "enum"
+label = "P 原码"
+role = "observation"
+ui.span = 3
+params.values = ["D","Y","-"]
+
+[fields.peer]
+type = "string"
+label = "复读人"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.fa_again]
+type = "enum"
+label = "Fa 复读"
+role = "observation"
+params.values = ["D","Y","-"]
+
+[fields.observed]
+type = "integer"
+label = "有值的列数"
+role = "verdict"
+ui.span = 4
+params.min = 0
+
+[fields.resolution]
+type = "string"
+label = "花位记录的处置"
+role = "verdict"
+ui.span = 12
+
+[fields.memo]
+type = "string"
+label = "重名行坐标、缺失列或复读备注"
+role = "observation"
+ui.span = 12
+params.min_length = 2
+params.max_length = 800
+params.pattern = "[\\s\\S]*\\S[\\s\\S]*"
+
+[[assigners]]
+id = "calc_observed"
+scope = "record"
+trigger_mode = "auto_readonly"
+outputs = ["observed"]
+runtime = "expr-v1"
+expr = "(b == '-' ? 0 : 1) + (gp == '-' ? 0 : 1) + (fa == '-' ? 0 : 1) + (p == '-' ? 0 : 1)"
+
+[[assigners]]
+id = "calc_resolution"
+scope = "record"
+trigger_mode = "auto_readonly"
+outputs = ["resolution"]
+runtime = "expr-v1"
+expr = "fa != fa_again ? '两读不一致，重查原格' : (repeats > 1 ? '标签重名，保留原行待核' : (fa == '-' ? '花位缺测，不参与该列计数' : '两读相符，保留原码'))"

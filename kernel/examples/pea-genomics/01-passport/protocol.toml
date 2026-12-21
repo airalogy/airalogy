@@ -1,0 +1,126 @@
+[protocol]
+id = "pea.study-01-passport"
+version = "1.0.0"
+aimd_version = "2.0"
+title = "种质接收与双编号核验"
+description = "对照护照和第二份原件核验 JI 号与接收号，冲突件单独暂存。"
+
+[fields.kind]
+type = "enum"
+label = "登记方式"
+role = "context"
+ui.span = 6
+params.values = ["现场观察","原表复读","教学模拟"]
+
+[fields.at]
+type = "datetime"
+label = "签收时间"
+role = "context"
+ui.span = 6
+
+[fields.primary]
+type = "string"
+label = "护照或原签位置"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.shelf]
+type = "string"
+label = "暂存位置"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.ji]
+type = "string"
+label = "护照所列 JI 号"
+role = "lineage"
+ui.span = 6
+params.min_length = 1
+params.max_length = 96
+params.pattern = "JI[0-9]+"
+
+[fields.agis]
+type = "string"
+label = "护照所列接收号"
+role = "lineage"
+ui.span = 6
+params.min_length = 1
+params.max_length = 96
+params.pattern = "[A-Z]+[0-9]+"
+
+[fields.card]
+type = "file-ref"
+label = "护照、原签或原表"
+role = "lineage"
+
+[fields.record]
+type = "record-ref"
+label = "关联的材料档案（可选）"
+role = "lineage"
+required = false
+
+[fields.secondary]
+type = "string"
+label = "第二份清单及原行"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.counter]
+type = "string"
+label = "复点人"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.read_agis]
+type = "string"
+label = "第二份接收号"
+role = "input"
+ui.span = 6
+params.min_length = 1
+params.max_length = 96
+params.pattern = "[A-Z]+[0-9]+"
+
+[fields.read_ji]
+type = "string"
+label = "第二份 JI 号"
+role = "input"
+ui.span = 6
+params.min_length = 1
+params.max_length = 96
+params.pattern = "JI[0-9]+"
+
+[fields.list]
+type = "file-ref"
+label = "独立核对表"
+role = "lineage"
+
+[fields.status]
+type = "string"
+label = "编号核对结果"
+role = "verdict"
+ui.span = 12
+
+[fields.action]
+type = "string"
+label = "处理记录与接手人"
+role = "observation"
+ui.span = 12
+params.min_length = 2
+params.max_length = 800
+params.pattern = "[\\s\\S]*\\S[\\s\\S]*"
+
+[[assigners]]
+id = "calc_status"
+scope = "record"
+trigger_mode = "auto_readonly"
+outputs = ["status"]
+runtime = "expr-v1"
+expr = "agis != read_agis ? '接收号不符，退回重查' : (ji != read_ji ? 'JI 号冲突，暂停关联' : '双号相符，可登记')"

@@ -1,0 +1,48 @@
+{
+  "description": "RFC 8785 (JCS) cross-language byte-for-byte canonicalization vectors",
+  "vectors": [
+    {
+      "name": "numbers_es6_edge_cases",
+      "input": {
+        "zero_neg": -0.0,
+        "int_float": 1.0,
+        "twenty_five_float": 25.0,
+        "small_fixed": 1e-6,
+        "small_sci": 1e-7,
+        "large_fixed": 1e20,
+        "large_sci": 1e21,
+        "repeating": 333333333.3333333
+      },
+      "expected_jcs": "{\"int_float\":1,\"large_fixed\":100000000000000000000,\"large_sci\":1e+21,\"repeating\":333333333.3333333,\"small_fixed\":0.000001,\"small_sci\":1e-7,\"twenty_five_float\":25,\"zero_neg\":0}"
+    },
+    {
+      "name": "utf16_key_sorting_rfc8785_section_3_2_3",
+      "input": {
+        "\r": "Carriage Return",
+        "1": "One",
+        "\u0080": "Control",
+        "\ud83d\ude00": "Emoji: Grinning Face",
+        "\ufb33": "Hebrew Letter Dalet With Dagesh",
+        "€": "Euro Sign",
+        "\u00f6": "Latin Small Letter O With Diaeresis"
+      },
+      "expected_jcs": "{\"\\r\":\"Carriage Return\",\"1\":\"One\",\"\u0080\":\"Control\",\"\u00f6\":\"Latin Small Letter O With Diaeresis\",\"€\":\"Euro Sign\",\"😀\":\"Emoji: Grinning Face\",\"דּ\":\"Hebrew Letter Dalet With Dagesh\"}"
+    },
+    {
+      "name": "control_chars_and_chinese",
+      "input": {
+        "样品": "PCR-001\tA\nB\"\\\"",
+        "ctrl": "\u0000\u0008\u000c\u001f"
+      },
+      "expected_jcs": "{\"ctrl\":\"\\u0000\\b\\f\\u001f\",\"样品\":\"PCR-001\\tA\\nB\\\"\\\\\\\"\"}"
+    },
+    {
+      "name": "nested_protocol_fragment",
+      "input": {
+        "z": [true, false, null, { "b": 2.0, "a": 1.5 }],
+        "a": {}
+      },
+      "expected_jcs": "{\"a\":{},\"z\":[true,false,null,{\"a\":1.5,\"b\":2}]}"
+    }
+  ]
+}

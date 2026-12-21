@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spec.airalogy.org/v2/record.envelope.schema.json",
+  "title": "Airalogy Record Envelope (v2)",
+  "description": "Versioned scientific record envelope supporting multi-stage longitudinal sealing, capture modes (guided/retrospective/batch_import), non-blocking benchtop telemetry, and dual RFC 8785 JCS SHA-256 digests.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "envelope_version",
+    "record_id",
+    "revision",
+    "lifecycle_state",
+    "protocol_ref",
+    "data",
+    "steps",
+    "checks",
+    "derived",
+    "extension_data",
+    "provenance",
+    "artifacts",
+    "audit",
+    "integrity"
+  ],
+  "properties": {
+    "envelope_version": {
+      "enum": [1, 2]
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^rec_[0-9a-hjkmnp-tv-z]{26}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "lifecycle_state": {
+      "enum": ["draft", "in_progress", "committed", "voided"]
+    },
+    "capture_mode": {
+      "enum": ["guided", "retrospective", "batch_import"],
+      "description": "Execution context governing procedural check enforcement: guided (live SOP benchtop), retrospective (post-hoc Quick Log), or batch_import."
+    },
+    "performed_at": {
+      "anyOf": [{ "type": "string", "minLength": 4, "maxLength": 64 }, { "type": "null" }],
+      "description": "Scientific date or ISO timestamp when the observation or experimental run occurred (distinct from audit.created_at system ingestion time)."
+    },
+    "stage_states": {
+      "type": "object",
+      "description": "Per-stage sealing and scheduling ledger keyed by stage.id declared in protocol.ir.stages (v2).",
+      "propertyNames": {
+        "$ref": "#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/stage_state"
+      }
+    },
+    "telemetry": {
+      "type": "array",
+      "description": "Optional non-blocking benchtop utility stamps isolated from record.data and tabular datasets (v2).",
+      "items": {
+        "$ref": "#/$defs/telemetry_entry"
+      }
+    },
+    "protocol_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "ir_digest"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+$",
+          "maxLength": 128
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+        },
+        "ir_digest": {
+          "$ref": "#/$defs/sha256_digest"
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "description": "User-entered and auto_initial field values keyed by var.id. Table fields contain row objects with stable _row_id.",
+      "propertyNames": {
+        "$ref": "#/$defs/identifier"
+      }
+    },
+    "steps": {
+      "type": "object",
+      "description": "Step completion state keyed by step.id declared in protocol.ir.",
+      "propertyNames": {
+        "$ref": "#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/step_state"
+      }
+    },
+    "checks": {
+      "type": "object",
+      "description": "Checklist state keyed by check.id declared in protocol.ir.",
+      "propertyNames": {
+        "$ref": "#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/check_state"
+      }
+    },
+    "derived": {
+      "type": "object",
+      "description": "Read-only auto_readonly Assigner outputs keyed by var.id (or table_id -> _row_id -> col_id).",
+      "propertyNames": {
+        "$ref": "#/$defs/identifier"
+      }
+    },
+    "extension_data": {
+      "type": "object",
+      "description": "Plugin extension block data keyed by extension_block.id.",
+      "propertyNames": {
+        "$ref": "#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "description": "Per-field or per-cell value lineage keyed by canonical path (e.g. water_ul or reactions[row_01].water_ul).",
+      "propertyNames": {
+        "$ref": "#/$defs/provenance_path"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/provenance_entry"
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "description": "Canonically sorted by artifact_id. Every FileRef referenced in data/derived must appear here.",
+      "items": {
+        "$ref": "#/$defs/artifact_entry"
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parent_revision_digest", "created_at", "created_by", "source_channel"],
+      "properties": {
+        "parent_revision_digest": {
+          "anyOf": [{ "$ref": "#/$defs/sha256_digest" }, { "type": "null" }]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "created_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "source_channel": {
+          "enum": ["web", "mcp", "cli", "import"]
+        },
+        "operation_id": {
+          "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 128 }, { "type": "null" }]
+        },
+        "comment": {
+          "anyOf": [{ "type": "string", "maxLength": 1000 }, { "type": "null" }]
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["canonicalization", "content_digest", "revision_digest"],
+      "properties": {
+        "canonicalization": {
+          "const": "rfc8785-jcs"
+        },
+        "content_digest": {
+          "$ref": "#/$defs/sha256_digest",
+          "description": "Portable JCS SHA-256 digest over {protocol_ref, lifecycle_state, data, steps, checks, derived, extension_data, artifacts}."
+        },
+        "revision_digest": {
+          "$ref": "#/$defs/sha256_digest",
+          "description": "Tamper-evident JCS SHA-256 digest over {envelope_version, record_id, revision, content_digest, provenance, audit}."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "provenance_path": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}(?:\\[[A-Za-z0-9_-]{1,64}\\]\\.[a-z][a-z0-9_]{0,63})?$",
+      "maxLength": 180
+    },
+    "stage_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["pending", "active", "sealed"] },
+        "stage_digest": {
+          "anyOf": [{ "$ref": "#/$defs/sha256_digest" }, { "type": "null" }]
+        },
+        "sealed_at": {
+          "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+        },
+        "sealed_by": {
+          "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 160 }, { "type": "null" }]
+        },
+        "scheduled_due_at": {
+          "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+        },
+        "window_start_at": {
+          "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+        },
+        "window_end_at": {
+          "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+        }
+      }
+    },
+    "telemetry_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "utility_uri", "label", "payload", "recorded_at"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "utility_uri": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)+/[a-z][a-z0-9-]*$",
+          "maxLength": 160
+        },
+        "stage_id": {
+          "anyOf": [{ "$ref": "#/$defs/identifier" }, { "type": "null" }]
+        },
+        "label": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "payload": { "type": "object" },
+        "recorded_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "step_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checked"],
+      "properties": {
+        "checked": { "type": ["boolean", "null"] },
+        "annotation": {
+          "anyOf": [{ "type": "string", "maxLength": 4000 }, { "type": "null" }]
+        },
+        "completed_at": {
+          "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+        },
+        "completed_by": {
+          "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 160 }, { "type": "null" }]
+        }
+      }
+    },
+    "check_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["checked"],
+      "properties": {
+        "checked": { "type": ["boolean", "null"] },
+        "annotation": {
+          "anyOf": [{ "type": "string", "maxLength": 2000 }, { "type": "null" }]
+        },
+        "checked_at": {
+          "anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+        }
+      }
+    },
+    "provenance_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "assigner_id", "execution_id", "input_digest", "stale"],
+      "properties": {
+        "source": {
+          "enum": ["user_input", "assigner", "user_override", "import"]
+        },
+        "assigner_id": {
+          "anyOf": [{ "$ref": "#/$defs/identifier" }, { "type": "null" }]
+        },
+        "execution_id": {
+          "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 128 }, { "type": "null" }]
+        },
+        "input_digest": {
+          "anyOf": [{ "$ref": "#/$defs/sha256_digest" }, { "type": "null" }]
+        },
+        "stale": {
+          "type": "boolean"
+        }
+      }
+    },
+    "artifact_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_id", "sha256", "media_type", "size_bytes", "filename"],
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "pattern": "^art_[0-9a-hjkmnp-tv-z]{26}$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256_digest"
+        },
+        "media_type": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9!#$&^_.+-]+/[a-zA-Z0-9!#$&^_.+-]+$",
+          "maxLength": 128
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[^/\\\\\\x00]+$"
+        }
+      }
+    }
+  }
+}

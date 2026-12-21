@@ -1,0 +1,98 @@
+{
+  "manifest_version": 1,
+  "id": "airalogy.bio",
+  "version": "1.0.0",
+  "name": "Airalogy Molecular Biology Types",
+  "description": "Isomorphic 5-in-1 plugin providing DNA sequence schema, BioPython worker validator, MCP serializer, and isolated SeqViz widget.",
+  "kind": "type",
+  "trust_tier": "official_isolated",
+  "engine": {
+    "host": ">=2.0.0,<3.0.0",
+    "spec": "1.0"
+  },
+  "dependencies": {
+    "plugins": [
+      {
+        "id": "airalogy.core",
+        "version_range": "^1.0.0"
+      }
+    ],
+    "python_env": {
+      "requires_python": ">=3.13,<3.14",
+      "execution_mode": "uv_worker",
+      "lockfile": "uv.lock",
+      "lock_sha256": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  },
+  "permissions": {
+    "host_adapter": [
+      "artifacts:read",
+      "records:read"
+    ]
+  },
+  "contributes": {
+    "types": [
+      {
+        "type_uri": "airalogy.bio/dna-sequence",
+        "type_version": 1,
+        "title": "DNA Sequence",
+        "description": "Annotated linear or circular DNA sequence.",
+        "param_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "allow_circular": { "type": "boolean" },
+            "max_length_bp": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "wire_value_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sequence", "topology"],
+          "properties": {
+            "sequence": { "type": "string", "pattern": "^[ACGTNacgtn]+$" },
+            "topology": { "enum": ["linear", "circular"] },
+            "annotations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["name", "start", "end"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "start": { "type": "integer", "minimum": 1 },
+                  "end": { "type": "integer", "minimum": 1 },
+                  "strand": { "enum": [1, -1] }
+                }
+              }
+            }
+          }
+        },
+        "validator": {
+          "entrypoint": "airalogy_plugin_bio.validators:validate_dna_sequence",
+          "execution_mode": "uv_worker"
+        },
+        "serializers": {
+          "mcp_policy": {
+            "readable": true,
+            "writable": true,
+            "max_inline_bytes": 524288
+          },
+          "tabular_codec": {
+            "supported": false,
+            "cell_format": null
+          }
+        },
+        "widgets": {
+          "entry_esm": "dist/dna-widget.mjs",
+          "contract": "dom-mount-v1",
+          "modes": ["editor", "compact", "readonly", "diff"],
+          "css_isolation": "shadow-dom"
+        },
+        "fallback": {
+          "strategy": "text_template",
+          "template": "DNA ({{topology}}, {{sequence.length}} bp)"
+        }
+      }
+    ]
+  }
+}

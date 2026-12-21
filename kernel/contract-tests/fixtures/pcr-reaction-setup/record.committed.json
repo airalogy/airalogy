@@ -1,0 +1,110 @@
+{
+  "envelope_version": 1,
+  "record_id": "rec_01jfk7rxn00000000000000001",
+  "revision": 1,
+  "lifecycle_state": "committed",
+  "protocol_ref": {
+    "id": "demo.pcr-reaction-setup",
+    "version": "1.0.0",
+    "ir_digest": "sha256:c52860185d50c9c894fc4e54aef761c61495eaef9ec71ce314b985fab65341f8"
+  },
+  "data": {
+    "total_reaction_volume_ul": 25,
+    "master_mix_2x_ul": 12.5,
+    "primer_tm_c": 63,
+    "annealing_temp_c": 60,
+    "reactions": [
+      {
+        "_row_id": "row_01",
+        "sample_id": "QC-2026-001",
+        "primer_fwd_ul": 1.25,
+        "primer_rev_ul": 1.25,
+        "template_dna_ul": 2
+      },
+      {
+        "_row_id": "row_02",
+        "sample_id": "NTC-001",
+        "primer_fwd_ul": 1.25,
+        "primer_rev_ul": 1.25,
+        "template_dna_ul": 0
+      }
+    ],
+    "gel_image": {
+      "type_uri": "airalogy.core/file-ref",
+      "artifact_id": "art_01jfk7ge100000000000000001",
+      "media_type": "image/png",
+      "sha256": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    }
+  },
+  "steps": {
+    "thermal_cycling": {
+      "checked": true,
+      "annotation": "Bio-Rad T100 #2, 30 cycles completed",
+      "completed_at": "2026-12-11T11:30:00Z",
+      "completed_by": "user_researcher_01"
+    }
+  },
+  "checks": {
+    "ntc_included": {
+      "checked": true,
+      "annotation": "NTC-001 band absent on gel",
+      "checked_at": "2026-12-11T11:45:00Z"
+    }
+  },
+  "derived": {
+    "reactions": {
+      "row_01": {
+        "water_ul": 8
+      },
+      "row_02": {
+        "water_ul": 10
+      }
+    }
+  },
+  "extension_data": {},
+  "provenance": {
+    "annealing_temp_c": {
+      "source": "user_override",
+      "assigner_id": "suggest_annealing_temp",
+      "execution_id": "exec_01jfk7expr0000000000000002",
+      "input_digest": "sha256:7c2eae5bbc14fcdfaf95996f158d53528e84818e3c358e3f5ad4862b1daed5f9",
+      "stale": false
+    },
+    "reactions[row_01].water_ul": {
+      "source": "assigner",
+      "assigner_id": "calc_nuclease_free_water",
+      "execution_id": "exec_01jfk7pywk0000000000000001",
+      "input_digest": "sha256:f0c20c55c8ca98fc697f1cbdadb4f5af74e0a49e6a845e39385cb1ec20aa790a",
+      "stale": false
+    },
+    "reactions[row_02].water_ul": {
+      "source": "assigner",
+      "assigner_id": "calc_nuclease_free_water",
+      "execution_id": "exec_01jfk7pywk0000000000000002",
+      "input_digest": "sha256:c6671df0b32ae62bacd9ca083f6698c9a20641fdd15ee4af2b4f22a3f3403b7d",
+      "stale": false
+    }
+  },
+  "artifacts": [
+    {
+      "artifact_id": "art_01jfk7ge100000000000000001",
+      "sha256": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "media_type": "image/png",
+      "size_bytes": 245760,
+      "filename": "pcr_gel_20261211.png"
+    }
+  ],
+  "audit": {
+    "parent_revision_digest": null,
+    "created_at": "2026-12-11T11:50:00Z",
+    "created_by": "user_researcher_01",
+    "source_channel": "web",
+    "operation_id": "op_01jfk7cmd00000000000000002",
+    "comment": "Increased annealing temp from suggested 58C to 60C to eliminate non-specific band"
+  },
+  "integrity": {
+    "canonicalization": "rfc8785-jcs",
+    "content_digest": "sha256:15f7361180b807a91275e78a138e1c634ec0e2bfaec316046749d8929c70c8ed",
+    "revision_digest": "sha256:1aae17780d18840cf46cf7695736b9feb7665102e8ef11e33e1ed75a66972808"
+  }
+}

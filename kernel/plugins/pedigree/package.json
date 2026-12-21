@@ -1,0 +1,36 @@
+{
+  "name": "@airalogy/plugin-pedigree",
+  "version": "2.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "description": "Official Airalogy L2 Domain Plugin for biparental lineage, reciprocal cross design, traceable tag generation, and QC audit (unified TypeScript ADR-008)",
+  "airalogy": {
+    "pluginId": "airalogy.pedigree",
+    "contributes": ["page"]
+  },
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    },
+    "./web": {
+      "types": "./dist/web/index.d.ts",
+      "import": "./dist/web/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@airalogy/plugin-sdk": "workspace:*",
+    "@airalogy/plugin-sdk-web": "workspace:*",
+    "@airalogy/protocol-kernel": "workspace:*",
+    "@airalogy/spec": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}

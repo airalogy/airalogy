@@ -1,0 +1,33 @@
+{
+  "name": "@airalogy/plugin-cn-demographics",
+  "version": "2.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "description": "Zero-code L3 declarative Chinese Demographics vocabulary pack extending airalogy.core/enum (ADR-007/ADR-008)",
+  "airalogy": {
+    "pluginId": "airalogy.cn-demographics",
+    "contributes": []
+  },
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    },
+    "./manifest": "./plugin.manifest.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@airalogy/plugin-sdk": "workspace:*",
+    "@airalogy/protocol-kernel": "workspace:*",
+    "@airalogy/spec": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.8.2"
+  }
+}

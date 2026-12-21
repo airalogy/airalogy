@@ -1,0 +1,213 @@
+{
+  "manifest_version": 1,
+  "id": "airalogy.cn-demographics",
+  "version": "1.0.0",
+  "name": "Chinese Demographics",
+  "description": "Zero-code declarative vocabulary pack extending airalogy.core/enum.",
+  "kind": "type",
+  "layer": "pack",
+  "trust_tier": "official_isolated",
+  "engine": {
+    "host": ">=2.0.0,<3.0.0",
+    "spec": "1.0"
+  },
+  "dependencies": {
+    "plugins": [
+      {
+        "id": "airalogy.core",
+        "version_range": "^1.0.0"
+      }
+    ],
+    "ts_runtime": {
+      "execution_mode": "in_process_pure"
+    }
+  },
+  "permissions": {
+    "host_adapter": []
+  },
+  "contributes": {
+    "types": [
+      {
+        "type_uri": "airalogy.cn-demographics/ethnic-group",
+        "type_version": 1,
+        "title": "民族",
+        "description": "Controlled vocabulary preset for ethnic group.",
+        "extends": "airalogy.core/enum",
+        "preset_params": {
+          "values": [
+            "汉族",
+            "蒙古族",
+            "回族",
+            "藏族",
+            "维吾尔族",
+            "苗族",
+            "彝族",
+            "壮族",
+            "布依族",
+            "朝鲜族",
+            "满族",
+            "侗族",
+            "瑶族",
+            "白族",
+            "土家族",
+            "哈尼族",
+            "哈萨克族",
+            "傣族",
+            "黎族",
+            "傈僳族",
+            "佤族",
+            "畲族",
+            "高山族",
+            "拉祜族",
+            "水族",
+            "东乡族",
+            "纳西族",
+            "景颇族",
+            "柯尔克孜族",
+            "土族",
+            "达斡尔族",
+            "仫佬族",
+            "羌族",
+            "布朗族",
+            "撒拉族",
+            "毛南族",
+            "仡佬族",
+            "锡伯族",
+            "阿昌族",
+            "普米族",
+            "塔吉克族",
+            "怒族",
+            "乌孜别克族",
+            "俄罗斯族",
+            "鄂温克族",
+            "德昂族",
+            "保安族",
+            "裕固族",
+            "京族",
+            "塔塔尔族",
+            "独龙族",
+            "鄂伦春族",
+            "赫哲族",
+            "门巴族",
+            "珞巴族",
+            "基诺族"
+          ]
+        },
+        "density": "compact"
+      },
+      {
+        "type_uri": "airalogy.cn-demographics/province-level-region",
+        "type_version": 1,
+        "title": "省级行政区",
+        "description": "Controlled vocabulary preset for province level region.",
+        "extends": "airalogy.core/enum",
+        "preset_params": {
+          "values": [
+            "北京",
+            "天津",
+            "上海",
+            "重庆",
+            "河北",
+            "山西",
+            "辽宁",
+            "吉林",
+            "黑龙江",
+            "江苏",
+            "浙江",
+            "安徽",
+            "福建",
+            "江西",
+            "山东",
+            "河南",
+            "湖北",
+            "湖南",
+            "广东",
+            "海南",
+            "四川",
+            "贵州",
+            "云南",
+            "陕西",
+            "甘肃",
+            "青海",
+            "台湾",
+            "西藏",
+            "内蒙古",
+            "广西",
+            "宁夏",
+            "新疆",
+            "香港",
+            "澳门"
+          ]
+        },
+        "density": "compact"
+      },
+      {
+        "type_uri": "airalogy.cn-demographics/gender",
+        "type_version": 1,
+        "title": "性别",
+        "description": "Controlled vocabulary preset for gender.",
+        "extends": "airalogy.core/enum",
+        "preset_params": {
+          "values": [
+            "男",
+            "女"
+          ]
+        },
+        "density": "compact"
+      },
+      {
+        "type_uri": "airalogy.cn-demographics/marital-status",
+        "type_version": 1,
+        "title": "婚姻状况",
+        "description": "Controlled vocabulary preset for marital status.",
+        "extends": "airalogy.core/enum",
+        "preset_params": {
+          "values": [
+            "未婚",
+            "已婚",
+            "丧偶",
+            "离婚",
+            "再婚"
+          ]
+        },
+        "density": "compact"
+      },
+      {
+        "type_uri": "airalogy.cn-demographics/education-level",
+        "type_version": 1,
+        "title": "文化程度",
+        "description": "Controlled vocabulary preset for education level.",
+        "extends": "airalogy.core/enum",
+        "preset_params": {
+          "values": [
+            "无学历",
+            "小学",
+            "初中",
+            "高中",
+            "中专",
+            "大专",
+            "本科",
+            "硕士",
+            "博士"
+          ]
+        },
+        "density": "compact"
+      }
+    ],
+    "agent_skills": [
+      {
+        "id": "cn_demographics_vocab",
+        "title": "Chinese Demographics Controlled Vocabularies (L3 Pack)",
+        "summary": "Zero-code Chinese demographic enum presets (ethnic-group, province, education-level) derived from airalogy.core/enum.",
+        "when_to_use": "Use when authoring Chinese clinical, epidemiological, or social survey AIMD protocols requiring standardized ethnic group, province, or education level fields.",
+        "aimd_snippets": [
+          {
+            "title": "Standard Chinese Demographic Fields (AIMD 2.0)",
+            "aimd": "```airalogy.cn-demographics/ethnic-group id=\"ethnic_group\"\n{\"label\":\"民族\",\"required\":true,\"default\":\"汉族\"}\n```\n\n```airalogy.cn-demographics/province-level-region id=\"province\"\n{\"label\":\"省份\",\"required\":true,\"default\":\"浙江\"}\n```\n\n```airalogy.cn-demographics/education-level id=\"education\"\n{\"label\":\"文化程度\",\"required\":false}\n```"
+          }
+        ],
+        "guidance_markdown": "All three types (`airalogy.cn-demographics/ethnic-group`, `airalogy.cn-demographics/province-level-region`, `airalogy.cn-demographics/education-level`) are zero-code L3 presets extending `airalogy.core/enum`. They serialize as UTF-8 strings in CSV/JSONL exports and require no extra runtime dependencies."
+      }
+    ]
+  }
+}

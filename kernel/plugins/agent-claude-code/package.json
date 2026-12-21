@@ -1,0 +1,30 @@
+{
+  "name": "@airalogy/plugin-agent-claude-code",
+  "version": "2.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "description": "Independent Anthropic Claude Code Agent Plugin for Airalogy Platform 2.1.",
+  "airalogy": {
+    "pluginId": "airalogy.agent.claude-code"
+  },
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@airalogy/plugin-sdk": "workspace:*",
+    "@airalogy/spec": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.8.2"
+  }
+}

@@ -1,0 +1,798 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spec.airalogy.org/v2/protocol.ir.schema.json",
+  "title": "Airalogy Protocol IR (v2.0)",
+  "description": "Deterministic, statically compiled intermediate representation of an Airalogy Protocol package (protocol.aimd + protocol.toml) with first-class temporal stages, semantic field roles, and benchtop utility slots.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ir_version",
+    "protocol",
+    "requires",
+    "document",
+    "fields",
+    "assigners",
+    "exports",
+    "ir_digest"
+  ],
+  "properties": {
+    "ir_version": {
+      "enum": ["1.0", "2.0"]
+    },
+    "stages": {
+      "type": "array",
+      "description": "Ordered temporal execution stages (v2.0). Single-shot protocols may omit or contain a single 'main' stage.",
+      "items": {
+        "$ref": "#/$defs/stage_def"
+      }
+    },
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "kind", "title"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/protocol_id"
+        },
+        "version": {
+          "$ref": "#/$defs/semver"
+        },
+        "kind": {
+          "$ref": "#/$defs/namespaced_uri",
+          "description": "Open protocol kind URI, defaulting to airalogy.core/experiment."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "email": { "type": "string", "maxLength": 254 },
+              "orcid": { "type": "string", "pattern": "^\\d{4}-\\d{4}-\\d{4}-\\d{3}[0-9X]$" }
+            }
+          }
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "requires": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engine", "types", "blocks", "capabilities", "runtime_profiles"],
+      "properties": {
+        "engine": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "types": {
+          "type": "array",
+          "description": "Lexicographically sorted by type_uri.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type_uri", "version_range"],
+            "properties": {
+              "type_uri": { "$ref": "#/$defs/namespaced_uri" },
+              "version_range": { "type": "string", "minLength": 1, "maxLength": 64 }
+            }
+          }
+        },
+        "blocks": {
+          "type": "array",
+          "description": "Lexicographically sorted by block_uri.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["block_uri", "version_range"],
+            "properties": {
+              "block_uri": { "$ref": "#/$defs/namespaced_uri" },
+              "version_range": { "type": "string", "minLength": 1, "maxLength": 64 }
+            }
+          }
+        },
+        "utilities": {
+          "type": "array",
+          "description": "Lexicographically sorted by utility_uri (v2.0 benchtop tool plugins referenced by protocol).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["utility_uri", "version_range"],
+            "properties": {
+              "utility_uri": { "$ref": "#/$defs/namespaced_uri" },
+              "version_range": { "type": "string", "minLength": 1, "maxLength": 64 }
+            }
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "Lexicographically sorted host capability identifiers.",
+          "items": {
+            "$ref": "#/$defs/capability_id"
+          }
+        },
+        "runtime_profiles": {
+          "type": "object",
+          "description": "Named isolated runtime environment profiles keyed by profile identifier.",
+          "propertyNames": {
+            "$ref": "#/$defs/identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/runtime_profile"
+          }
+        }
+      }
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blocks"],
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/document_block"
+          }
+        }
+      }
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vars", "steps", "checks", "extension_blocks"],
+      "properties": {
+        "vars": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/var_field"
+          }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step_field"
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/check_field"
+          }
+        },
+        "extension_blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/extension_block_field"
+          }
+        },
+        "utilities": {
+          "type": "array",
+          "description": "Non-blocking benchtop utility cues embedded in the protocol (v2.0). Excluded from record.data and tabular exports.",
+          "items": {
+            "$ref": "#/$defs/utility_slot"
+          }
+        }
+      }
+    },
+    "assigners": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nodes", "edges", "topological_order"],
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "description": "Canonically sorted by node.id.",
+          "items": {
+            "$ref": "#/$defs/assigner_node"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "description": "Canonically sorted by (source, target, assigner_id).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "target", "assigner_id"],
+            "properties": {
+              "source": { "$ref": "#/$defs/field_path" },
+              "target": { "$ref": "#/$defs/field_path" },
+              "assigner_id": { "$ref": "#/$defs/identifier" }
+            }
+          }
+        },
+        "topological_order": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/identifier" }
+        }
+      }
+    },
+    "exports": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["json_schema_digest", "tabular_contract"],
+      "properties": {
+        "json_schema_digest": {
+          "$ref": "#/$defs/sha256_digest"
+        },
+        "tabular_contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["csv_compatible", "columns", "unsupported_fields"],
+          "properties": {
+            "csv_compatible": { "type": "boolean" },
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["column_name", "target_path", "type_uri", "required"],
+                "properties": {
+                  "column_name": { "type": "string", "minLength": 1, "maxLength": 128 },
+                  "target_path": { "type": "string", "minLength": 1, "maxLength": 256 },
+                  "type_uri": { "$ref": "#/$defs/namespaced_uri" },
+                  "required": { "type": "boolean" },
+                  "format_hint": {
+                    "anyOf": [{ "type": "string", "maxLength": 128 }, { "type": "null" }]
+                  }
+                }
+              }
+            },
+            "unsupported_fields": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/identifier" }
+            },
+            "jsonl_required_reason": {
+              "anyOf": [{ "type": "string", "maxLength": 256 }, { "type": "null" }]
+            }
+          }
+        }
+      }
+    },
+    "ir_digest": {
+      "$ref": "#/$defs/sha256_digest",
+      "description": "RFC 8785 (JCS) SHA-256 digest of the IR document excluding ir_digest itself."
+    }
+  },
+  "$defs": {
+    "sha256_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "protocol_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)+$",
+      "maxLength": 128
+    },
+    "namespaced_uri": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)+/[a-z][a-z0-9-]*$",
+      "maxLength": 160
+    },
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "capability_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(?::[a-z][a-z0-9_-]*)+$",
+      "maxLength": 128
+    },
+    "field_path": {
+      "type": "string",
+      "pattern": "^(?:row\\.[a-z][a-z0-9_]{0,63}|[a-z][a-z0-9_]{0,63}(?:\\[\\*\\]\\.[a-z][a-z0-9_]{0,63})?)$",
+      "maxLength": 160
+    },
+    "security_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "redact_external"],
+      "properties": {
+        "classification": {
+          "enum": ["standard", "sensitive", "restricted"]
+        },
+        "redact_external": {
+          "type": "boolean"
+        }
+      }
+    },
+    "runtime_profile": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "requires_python", "dependencies", "lock_sha256", "network"],
+          "properties": {
+            "kind": { "const": "uv" },
+            "requires_python": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "dependencies": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1, "maxLength": 256 }
+            },
+            "lock_sha256": { "$ref": "#/$defs/sha256_digest" },
+            "network": { "enum": ["none", "restricted"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "image_ref", "image_digest", "network"],
+          "properties": {
+            "kind": { "const": "container" },
+            "image_ref": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "image_digest": { "$ref": "#/$defs/sha256_digest" },
+            "network": { "enum": ["none", "restricted"] }
+          }
+        }
+      ]
+    },
+    "document_block": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "markdown"],
+          "properties": {
+            "kind": { "const": "markdown" },
+            "markdown": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "ref_id"],
+          "properties": {
+            "kind": {
+              "enum": [
+                "var_slot",
+                "var_table_slot",
+                "step_slot",
+                "check_slot",
+                "extension_block_slot",
+                "stage_slot",
+                "utility_slot"
+              ]
+            },
+            "ref_id": { "$ref": "#/$defs/identifier" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "layout"],
+          "properties": {
+            "kind": { "const": "layout_open" },
+            "layout": { "enum": ["grid", "card", "callout"] },
+            "cols": { "type": "integer", "minimum": 1, "maximum": 4 },
+            "title": { "type": "string", "maxLength": 160 },
+            "tone": { "enum": ["info", "warn", "danger", "neutral"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": {
+            "kind": { "const": "layout_close" }
+          }
+        }
+      ]
+    },
+    "field_ui_hints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "span": { "enum": [3, 4, 6, 8, 12] },
+        "density": { "enum": ["inline", "compact", "panel"] },
+        "widget": { "enum": ["auto", "pills", "select", "combobox"] }
+      }
+    },
+    "var_role": {
+      "enum": ["context", "lineage", "input", "observation", "verdict"],
+      "description": "Semantic data ontology role guiding Quick Log grouping, pinning defaults, and tabular prioritization."
+    },
+    "stage_schedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["anchor", "offset_seconds"],
+      "properties": {
+        "anchor": { "enum": ["protocol_start", "stage_sealed"] },
+        "anchor_stage_id": { "$ref": "#/$defs/identifier" },
+        "offset_seconds": { "type": "integer", "minimum": 0 },
+        "window_before_seconds": { "type": "integer", "minimum": 0 },
+        "window_after_seconds": { "type": "integer", "minimum": 0 },
+        "auto_calendar_event": { "type": "boolean" }
+      }
+    },
+    "stage_def": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "ordinal", "title"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "ordinal": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "schedule": { "$ref": "#/$defs/stage_schedule" }
+      }
+    },
+    "utility_slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "utility_uri", "utility_version", "title", "preset_config"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "utility_uri": { "$ref": "#/$defs/namespaced_uri" },
+        "utility_version": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "stage_id": { "$ref": "#/$defs/identifier" },
+        "preset_config": { "type": "object" },
+        "telemetry_binding": { "enum": ["none", "optional_stamp"] }
+      }
+    },
+    "table_column_field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type_uri", "type_version", "required", "nullable", "params"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "title": { "type": "string", "maxLength": 160 },
+        "label": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "type_uri": { "$ref": "#/$defs/namespaced_uri" },
+        "type_version": { "type": "integer", "minimum": 1 },
+        "required": { "type": "boolean" },
+        "nullable": { "type": "boolean" },
+        "default": {},
+        "params": { "type": "object" },
+        "security": { "$ref": "#/$defs/security_policy" }
+      }
+    },
+    "var_field": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "type_uri", "type_version", "required", "nullable", "params"],
+          "properties": {
+            "id": { "$ref": "#/$defs/identifier" },
+            "kind": { "enum": ["scalar", "object"] },
+            "title": { "type": "string", "maxLength": 160 },
+            "label": { "type": "string", "maxLength": 160 },
+            "description": { "type": "string", "maxLength": 1000 },
+            "role": { "$ref": "#/$defs/var_role" },
+            "stage_id": { "$ref": "#/$defs/identifier" },
+            "type_uri": { "$ref": "#/$defs/namespaced_uri" },
+            "type_version": { "type": "integer", "minimum": 1 },
+            "required": { "type": "boolean" },
+            "nullable": { "type": "boolean" },
+            "default": {},
+            "params": { "type": "object" },
+            "security": { "$ref": "#/$defs/security_policy" },
+            "ui": { "$ref": "#/$defs/field_ui_hints" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "type_uri",
+            "type_version",
+            "required",
+            "nullable",
+            "params",
+            "columns",
+            "row_id_field"
+          ],
+          "properties": {
+            "id": { "$ref": "#/$defs/identifier" },
+            "kind": { "const": "table" },
+            "title": { "type": "string", "maxLength": 160 },
+            "label": { "type": "string", "maxLength": 160 },
+            "description": { "type": "string", "maxLength": 1000 },
+            "role": { "$ref": "#/$defs/var_role" },
+            "stage_id": { "$ref": "#/$defs/identifier" },
+            "type_uri": { "const": "airalogy.core/table" },
+            "type_version": { "type": "integer", "minimum": 1 },
+            "required": { "type": "boolean" },
+            "nullable": { "type": "boolean" },
+            "row_id_field": { "const": "_row_id" },
+            "min_rows": { "type": "integer", "minimum": 0 },
+            "max_rows": { "type": "integer", "minimum": 1 },
+            "params": { "type": "object" },
+            "columns": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/table_column_field" }
+            },
+            "security": { "$ref": "#/$defs/security_policy" }
+          }
+        }
+      ]
+    },
+    "step_field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "ordinal", "title", "checkable", "required_check", "allow_annotation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "stage_id": { "$ref": "#/$defs/identifier" },
+        "parent_id": {
+          "anyOf": [{ "$ref": "#/$defs/identifier" }, { "type": "null" }]
+        },
+        "ordinal": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "checkable": { "type": "boolean" },
+        "required_check": { "type": "boolean" },
+        "allow_annotation": { "type": "boolean" },
+        "heading_level": {
+          "anyOf": [{ "type": "integer", "minimum": 1, "maximum": 6 }, { "type": "null" }]
+        },
+        "source_syntax": {
+          "enum": ["heading", "inline_directive"]
+        }
+      }
+    },
+    "check_field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "required", "allow_annotation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "stage_id": { "$ref": "#/$defs/identifier" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "required": { "type": "boolean" },
+        "guard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["condition", "message"],
+          "properties": {
+            "condition": { "$ref": "#/$defs/expr_node" },
+            "message": { "type": "string", "minLength": 1, "maxLength": 480 }
+          }
+        },
+        "allow_annotation": { "type": "boolean" }
+      }
+    },
+    "extension_block_field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "block_uri", "block_version", "payload"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "block_uri": { "$ref": "#/$defs/namespaced_uri" },
+        "block_version": { "type": "integer", "minimum": 1 },
+        "payload": { "type": "object" }
+      }
+    },
+    "expr_node": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "value"],
+          "properties": {
+            "op": { "const": "literal" },
+            "value": {
+              "anyOf": [
+                { "type": "string" },
+                { "type": "number" },
+                { "type": "boolean" },
+                { "type": "null" }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "path"],
+          "properties": {
+            "op": { "const": "ref" },
+            "path": { "$ref": "#/$defs/field_path" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "operator", "operand"],
+          "properties": {
+            "op": { "const": "unary" },
+            "operator": { "enum": ["neg", "not"] },
+            "operand": { "$ref": "#/$defs/expr_node" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "operator", "left", "right"],
+          "properties": {
+            "op": { "const": "binary" },
+            "operator": {
+              "enum": ["add", "sub", "mul", "div", "eq", "ne", "lt", "lte", "gt", "gte", "and", "or"]
+            },
+            "left": { "$ref": "#/$defs/expr_node" },
+            "right": { "$ref": "#/$defs/expr_node" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "fn", "args"],
+          "properties": {
+            "op": { "const": "call" },
+            "fn": {
+              "enum": ["round", "abs", "min", "max", "sum", "mean", "count", "coalesce", "concat"]
+            },
+            "args": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/expr_node" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "condition", "then", "else"],
+          "properties": {
+            "op": { "const": "if_else" },
+            "condition": { "$ref": "#/$defs/expr_node" },
+            "then": { "$ref": "#/$defs/expr_node" },
+            "else": { "$ref": "#/$defs/expr_node" }
+          }
+        }
+      ]
+    },
+    "assigner_runtime": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "outputs_ast", "deterministic"],
+          "properties": {
+            "kind": { "const": "expr-v1" },
+            "outputs_ast": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": { "$ref": "#/$defs/field_path" },
+              "additionalProperties": { "$ref": "#/$defs/expr_node" }
+            },
+            "deterministic": { "const": true }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "source", "timeout_ms", "memory_mb", "deterministic", "cancellable"],
+          "properties": {
+            "kind": { "const": "ts-sandbox" },
+            "source": { "type": "string", "minLength": 1, "maxLength": 65536 },
+            "entrypoint": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_./-]+\\.(?:ts|js|mjs):[a-zA-Z_][a-zA-Z0-9_]*$"
+            },
+            "timeout_ms": { "type": "integer", "minimum": 50, "maximum": 30000 },
+            "memory_mb": { "type": "integer", "minimum": 16, "maximum": 512 },
+            "deterministic": { "const": true },
+            "cancellable": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "entrypoint",
+            "profile",
+            "timeout_ms",
+            "memory_mb",
+            "deterministic",
+            "cancellable"
+          ],
+          "properties": {
+            "kind": { "const": "python-worker" },
+            "entrypoint": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_./-]+\\.py:[a-zA-Z_][a-zA-Z0-9_]*$"
+            },
+            "profile": { "$ref": "#/$defs/identifier" },
+            "timeout_ms": { "type": "integer", "minimum": 100, "maximum": 600000 },
+            "memory_mb": { "type": "integer", "minimum": 64, "maximum": 16384 },
+            "deterministic": { "type": "boolean" },
+            "cancellable": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "queue", "job_type", "timeout_ms", "deterministic", "cancellable"],
+          "properties": {
+            "kind": { "const": "remote-job" },
+            "queue": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "job_type": { "$ref": "#/$defs/namespaced_uri" },
+            "params": { "type": "object" },
+            "timeout_ms": { "type": "integer", "minimum": 1000, "maximum": 86400000 },
+            "deterministic": { "type": "boolean" },
+            "cancellable": { "type": "boolean" }
+          }
+        }
+      ]
+    },
+    "assigner_node": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "scope", "trigger_mode", "inputs", "outputs", "runtime"],
+          "properties": {
+            "id": { "$ref": "#/$defs/identifier" },
+            "scope": { "const": "record" },
+            "trigger_mode": { "enum": ["auto_readonly", "auto_initial", "manual"] },
+            "allow_override": { "type": "boolean" },
+            "inputs": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/field_path" }
+            },
+            "outputs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/field_path" }
+            },
+            "runtime": { "$ref": "#/$defs/assigner_runtime" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "scope", "table_id", "trigger_mode", "inputs", "outputs", "runtime"],
+          "properties": {
+            "id": { "$ref": "#/$defs/identifier" },
+            "scope": { "const": "row" },
+            "table_id": { "$ref": "#/$defs/identifier" },
+            "trigger_mode": { "enum": ["auto_readonly", "auto_initial", "manual"] },
+            "allow_override": { "type": "boolean" },
+            "inputs": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/field_path" }
+            },
+            "outputs": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/field_path" }
+            },
+            "runtime": { "$ref": "#/$defs/assigner_runtime" }
+          }
+        }
+      ]
+    }
+  }
+}

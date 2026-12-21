@@ -1,0 +1,18 @@
+# Enforce consistent LF line endings across macOS/Linux/Windows so static protocol
+# compilation, golden fixtures, and RFC 8785 JCS digests remain deterministic.
+* text=auto eol=lf
+
+# Shell scripts must always stay LF
+*.sh text eol=lf
+
+# Explicit binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.docx binary
+*.zip binary
+*.aira binary

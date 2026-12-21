@@ -1,0 +1,137 @@
+{
+  "manifest_version": 1,
+  "id": "airalogy.places",
+  "version": "1.0.0",
+  "name": "Locations",
+  "description": "Sites, time zones and rooms in buildings. Publishes locations for other registers.",
+  "kind": "domain",
+  "layer": "pack",
+  "trust_tier": "official_isolated",
+  "engine": {
+    "host": ">=2.0.0,<3.0.0",
+    "spec": "1.0"
+  },
+  "dependencies": {
+    "plugins": [
+      {
+        "id": "airalogy.facilities",
+        "version_range": "^1.0.0"
+      }
+    ],
+    "ts_runtime": {
+      "execution_mode": "in_process_pure"
+    }
+  },
+  "permissions": {
+    "host_adapter": []
+  },
+  "contributes": {
+    "extensions": [
+      {
+        "point": "airalogy.core/resource-views",
+        "id": "map_locations",
+        "data": { "menu_id": "project_places", "label": "Manage locations", "label_zh": "管理地点", "applies": "provide_points" }
+      },
+      {
+        "point": "airalogy.facilities/registers",
+        "id": "places",
+        "data": {
+          "version": 1,
+          "slug": "places",
+          "label": "Locations",
+          "label_zh": "地点与楼宇",
+          "icon": "map",
+          "order": 210,
+          "types": [
+            {
+              "kind": "site",
+              "label": "Site",
+              "zh": "站点",
+              "states": [
+                {
+                  "id": "active",
+                  "label": "Active",
+                  "zh": "正常",
+                  "next": []
+                }
+              ],
+              "provides": "site",
+              "point": {
+                "latitude": "latitude",
+                "longitude": "longitude",
+                "label": "city",
+                "timezone": "timezone"
+              },
+              "share": [
+                "city",
+                "latitude",
+                "longitude",
+                "timezone"
+              ],
+              "fields": [
+                {
+                  "key": "city",
+                  "label": "City",
+                  "zh": "城市",
+                  "type": "text"
+                },
+                {
+                  "key": "latitude",
+                  "label": "Latitude",
+                  "zh": "纬度",
+                  "type": "number",
+                  "min": -90,
+                  "max": 90
+                },
+                {
+                  "key": "longitude",
+                  "label": "Longitude",
+                  "zh": "经度",
+                  "type": "number",
+                  "min": -180,
+                  "max": 180
+                },
+                {
+                  "key": "timezone",
+                  "label": "Time zone",
+                  "zh": "时区",
+                  "type": "timezone"
+                }
+              ]
+            },
+            {
+              "kind": "room",
+              "label": "Room",
+              "zh": "房间",
+              "states": [
+                {
+                  "id": "active",
+                  "label": "Active",
+                  "zh": "正常",
+                  "next": []
+                }
+              ],
+              "provides": "room",
+              "fields": [
+                {
+                  "key": "site_id",
+                  "label": "Site",
+                  "zh": "站点",
+                  "type": "ref",
+                  "rel": "parent",
+                  "accept": "site"
+                },
+                {
+                  "key": "building",
+                  "label": "Building",
+                  "zh": "楼宇",
+                  "type": "text"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

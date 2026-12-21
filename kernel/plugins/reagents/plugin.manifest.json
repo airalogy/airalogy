@@ -1,0 +1,46 @@
+{
+  "manifest_version": 1,
+  "id": "airalogy.reagents",
+  "version": "1.0.0",
+  "name": "Reagents",
+  "description": "Project reagent lots, stock movements and linked evidence.",
+  "kind": "domain",
+  "layer": "pack",
+  "trust_tier": "official_isolated",
+  "engine": {
+    "host": ">=2.0.0,<3.0.0",
+    "spec": "1.0"
+  },
+  "dependencies": {
+    "plugins": [
+      {
+        "id": "airalogy.inventory",
+        "version_range": "^1.0.0"
+      }
+    ],
+    "ts_runtime": {
+      "execution_mode": "in_process_pure"
+    }
+  },
+  "permissions": {
+    "host_adapter": []
+  },
+  "contributes": {
+    "extensions": [
+      {
+        "point": "airalogy.inventory/lot-views",
+        "id": "reagents",
+        "data": {
+          "version": 1,
+          "slug": "reagents",
+          "label": "Reagents",
+          "label_zh": "试剂台账",
+          "icon": "flask-conical",
+          "order": 211,
+          "category": "reagent",
+          "location_anchor": "room"
+        }
+      }
+    ]
+  }
+}

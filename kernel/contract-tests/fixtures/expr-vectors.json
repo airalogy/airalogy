@@ -1,0 +1,130 @@
+{
+  "description": "Cross-language expr-v1 AST evaluation parity vectors (Python == TypeScript)",
+  "vectors": [
+    {
+      "name": "pcr_qc_pass_true",
+      "formula": "conc_ng_ul >= 20 and (a260_a280_ratio >= 1.8 and a260_a280_ratio <= 2.0)",
+      "ast": {
+        "op": "binary",
+        "operator": "and",
+        "left": {
+          "op": "binary",
+          "operator": "gte",
+          "left": { "op": "ref", "path": "conc_ng_ul" },
+          "right": { "op": "literal", "value": 20 }
+        },
+        "right": {
+          "op": "binary",
+          "operator": "and",
+          "left": {
+            "op": "binary",
+            "operator": "gte",
+            "left": { "op": "ref", "path": "a260_a280_ratio" },
+            "right": { "op": "literal", "value": 1.8 }
+          },
+          "right": {
+            "op": "binary",
+            "operator": "lte",
+            "left": { "op": "ref", "path": "a260_a280_ratio" },
+            "right": { "op": "literal", "value": 2.0 }
+          }
+        }
+      },
+      "context": { "conc_ng_ul": 48.5, "a260_a280_ratio": 1.88 },
+      "expected": true
+    },
+    {
+      "name": "round_half_away_from_zero_parity",
+      "formula": "round(val, 0) + round(neg_val, 0)",
+      "ast": {
+        "op": "binary",
+        "operator": "add",
+        "left": {
+          "op": "call",
+          "fn": "round",
+          "args": [{ "op": "ref", "path": "val" }, { "op": "literal", "value": 0 }]
+        },
+        "right": {
+          "op": "call",
+          "fn": "round",
+          "args": [{ "op": "ref", "path": "neg_val" }, { "op": "literal", "value": 0 }]
+        }
+      },
+      "context": { "val": 2.5, "neg_val": -2.5 },
+      "expected": 0
+    },
+    {
+      "name": "table_column_aggregate_mean_and_count",
+      "formula": "round(mean(samples[*].conc), 2) + count(samples[*].conc)",
+      "ast": {
+        "op": "binary",
+        "operator": "add",
+        "left": {
+          "op": "call",
+          "fn": "round",
+          "args": [
+            { "op": "call", "fn": "mean", "args": [{ "op": "ref", "path": "samples[*].conc" }] },
+            { "op": "literal", "value": 2 }
+          ]
+        },
+        "right": {
+          "op": "call",
+          "fn": "count",
+          "args": [{ "op": "ref", "path": "samples[*].conc" }]
+        }
+      },
+      "context": {
+        "samples": [
+          { "_row_id": "r1", "conc": 10 },
+          { "_row_id": "r2", "conc": 20 },
+          { "_row_id": "r3", "conc": null }
+        ]
+      },
+      "expected": 17
+    },
+    {
+      "name": "row_scoped_if_else_and_coalesce",
+      "formula": "row.conc >= 20 ? concat(coalesce(row.label, 'unnamed'), ':OK') : 'LOW'",
+      "ast": {
+        "op": "if_else",
+        "condition": {
+          "op": "binary",
+          "operator": "gte",
+          "left": { "op": "ref", "path": "row.conc" },
+          "right": { "op": "literal", "value": 20 }
+        },
+        "then": {
+          "op": "call",
+          "fn": "concat",
+          "args": [
+            {
+              "op": "call",
+              "fn": "coalesce",
+              "args": [
+                { "op": "ref", "path": "row.label" },
+                { "op": "literal", "value": "unnamed" }
+              ]
+            },
+            { "op": "literal", "value": ":OK" }
+          ]
+        },
+        "else": { "op": "literal", "value": "LOW" }
+      },
+      "context": {},
+      "row": { "_row_id": "r1", "conc": 25, "label": null },
+      "expected": "unnamed:OK"
+    },
+    {
+      "name": "strict_equality_bool_vs_int",
+      "formula": "flag == one",
+      "ast": {
+        "op": "binary",
+        "operator": "eq",
+        "left": { "op": "ref", "path": "flag" },
+        "right": { "op": "ref", "path": "one" }
+      },
+      "context": { "flag": true, "one": 1 },
+      "expected": false
+    }
+  ]
+}

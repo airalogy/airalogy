@@ -1,0 +1,313 @@
+{
+  "ir_version": "1.0",
+  "protocol": {
+    "id": "demo.pcr-sample-qc",
+    "version": "1.0.0",
+    "kind": "airalogy.core/experiment",
+    "title": "PCR Sample QC (Scalar + Inline expr-v1)",
+    "description": "Source protocol compiled statically by Airalogy 2.0 Protocol Kernel.",
+    "authors": [
+      {
+        "name": "Airalogy Lab"
+      }
+    ],
+    "license": "Apache-2.0"
+  },
+  "requires": {
+    "engine": ">=2.0.0,<3.0.0",
+    "types": [
+      {
+        "type_uri": "airalogy.core/boolean",
+        "version_range": "^1"
+      },
+      {
+        "type_uri": "airalogy.core/decimal",
+        "version_range": "^1"
+      },
+      {
+        "type_uri": "airalogy.core/string",
+        "version_range": "^1"
+      }
+    ],
+    "blocks": [],
+    "capabilities": [],
+    "runtime_profiles": {}
+  },
+  "document": {
+    "blocks": [
+      {
+        "kind": "markdown",
+        "markdown": "# PCR Sample QC\n\nMeasure DNA concentration and A260/A280 purity ratio for incoming PCR templates.\n\n- Sample ID:"
+      },
+      {
+        "kind": "var_slot",
+        "ref_id": "sample_id"
+      },
+      {
+        "kind": "markdown",
+        "markdown": "- Batch ID:"
+      },
+      {
+        "kind": "var_slot",
+        "ref_id": "batch_id"
+      },
+      {
+        "kind": "step_slot",
+        "ref_id": "measure_nanodrop"
+      },
+      {
+        "kind": "markdown",
+        "markdown": "-"
+      },
+      {
+        "kind": "check_slot",
+        "ref_id": "blank_calibrated"
+      },
+      {
+        "kind": "markdown",
+        "markdown": "- Concentration:"
+      },
+      {
+        "kind": "var_slot",
+        "ref_id": "conc_ng_ul"
+      },
+      {
+        "kind": "markdown",
+        "markdown": "- Purity:"
+      },
+      {
+        "kind": "var_slot",
+        "ref_id": "a260_a280_ratio"
+      },
+      {
+        "kind": "markdown",
+        "markdown": "- QC Pass:"
+      },
+      {
+        "kind": "var_slot",
+        "ref_id": "qc_pass"
+      }
+    ]
+  },
+  "fields": {
+    "vars": [
+      {
+        "id": "sample_id",
+        "kind": "scalar",
+        "type_uri": "airalogy.core/string",
+        "type_version": 1,
+        "required": true,
+        "nullable": false,
+        "params": {
+          "pattern": "^QC-[0-9]{4}-[0-9]{3}$"
+        },
+        "label": "Sample ID"
+      },
+      {
+        "id": "batch_id",
+        "kind": "scalar",
+        "type_uri": "airalogy.core/string",
+        "type_version": 1,
+        "required": true,
+        "nullable": false,
+        "params": {
+          "min_length": 1,
+          "max_length": 64
+        },
+        "label": "Batch ID"
+      },
+      {
+        "id": "conc_ng_ul",
+        "kind": "scalar",
+        "type_uri": "airalogy.core/decimal",
+        "type_version": 1,
+        "required": true,
+        "nullable": false,
+        "params": {
+          "min": 0,
+          "unit": "ng/uL"
+        },
+        "label": "DNA Concentration (ng/uL)"
+      },
+      {
+        "id": "a260_a280_ratio",
+        "kind": "scalar",
+        "type_uri": "airalogy.core/decimal",
+        "type_version": 1,
+        "required": true,
+        "nullable": false,
+        "params": {
+          "min": 0,
+          "max": 4
+        },
+        "label": "A260/A280 Ratio"
+      },
+      {
+        "id": "qc_pass",
+        "kind": "scalar",
+        "type_uri": "airalogy.core/boolean",
+        "type_version": 1,
+        "required": true,
+        "nullable": false,
+        "params": {},
+        "label": "QC Pass"
+      }
+    ],
+    "steps": [
+      {
+        "id": "measure_nanodrop",
+        "parent_id": null,
+        "ordinal": 1,
+        "title": "Measure 1 uL sample on NanoDrop",
+        "checkable": true,
+        "required_check": true,
+        "allow_annotation": true,
+        "heading_level": 2,
+        "source_syntax": "heading"
+      }
+    ],
+    "checks": [
+      {
+        "id": "blank_calibrated",
+        "title": "Blank buffer baseline calibrated before reading",
+        "required": true,
+        "allow_annotation": true
+      }
+    ],
+    "extension_blocks": []
+  },
+  "assigners": {
+    "nodes": [
+      {
+        "id": "evaluate_qc_pass",
+        "scope": "record",
+        "trigger_mode": "auto_readonly",
+        "inputs": [
+          "a260_a280_ratio",
+          "conc_ng_ul"
+        ],
+        "outputs": [
+          "qc_pass"
+        ],
+        "runtime": {
+          "kind": "expr-v1",
+          "deterministic": true,
+          "outputs_ast": {
+            "qc_pass": {
+              "op": "binary",
+              "operator": "and",
+              "left": {
+                "op": "binary",
+                "operator": "gte",
+                "left": {
+                  "op": "ref",
+                  "path": "conc_ng_ul"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 20
+                }
+              },
+              "right": {
+                "op": "binary",
+                "operator": "and",
+                "left": {
+                  "op": "binary",
+                  "operator": "gte",
+                  "left": {
+                    "op": "ref",
+                    "path": "a260_a280_ratio"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 1.8
+                  }
+                },
+                "right": {
+                  "op": "binary",
+                  "operator": "lte",
+                  "left": {
+                    "op": "ref",
+                    "path": "a260_a280_ratio"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 2.0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "edges": [
+      {
+        "assigner_id": "evaluate_qc_pass",
+        "source": "a260_a280_ratio",
+        "target": "qc_pass"
+      },
+      {
+        "assigner_id": "evaluate_qc_pass",
+        "source": "conc_ng_ul",
+        "target": "qc_pass"
+      }
+    ],
+    "topological_order": [
+      "evaluate_qc_pass"
+    ]
+  },
+  "exports": {
+    "json_schema_digest": "sha256:af82417c74556a3f77bfa72717ab930220406dc34a2daee9e739bebd0cc2b17f",
+    "tabular_contract": {
+      "csv_compatible": true,
+      "columns": [
+        {
+          "column_name": "sample_id",
+          "target_path": "data.sample_id",
+          "type_uri": "airalogy.core/string",
+          "required": true,
+          "format_hint": null
+        },
+        {
+          "column_name": "batch_id",
+          "target_path": "data.batch_id",
+          "type_uri": "airalogy.core/string",
+          "required": true,
+          "format_hint": null
+        },
+        {
+          "column_name": "conc_ng_ul",
+          "target_path": "data.conc_ng_ul",
+          "type_uri": "airalogy.core/decimal",
+          "required": true,
+          "format_hint": "decimal"
+        },
+        {
+          "column_name": "a260_a280_ratio",
+          "target_path": "data.a260_a280_ratio",
+          "type_uri": "airalogy.core/decimal",
+          "required": true,
+          "format_hint": "decimal"
+        },
+        {
+          "column_name": "step.measure_nanodrop.checked",
+          "target_path": "steps.measure_nanodrop.checked",
+          "type_uri": "airalogy.core/boolean",
+          "required": true,
+          "format_hint": "true|false"
+        },
+        {
+          "column_name": "check.blank_calibrated.checked",
+          "target_path": "checks.blank_calibrated.checked",
+          "type_uri": "airalogy.core/boolean",
+          "required": true,
+          "format_hint": "true|false"
+        }
+      ],
+      "unsupported_fields": [],
+      "jsonl_required_reason": null
+    }
+  },
+  "ir_digest": "sha256:0ffda40490cb87e8168d7444ede35fb8c58a3646ebb83c369f39f79633fc453d"
+}

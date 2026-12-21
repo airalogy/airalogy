@@ -1,0 +1,31 @@
+{
+  "name": "@airalogy/sandbox",
+  "version": "2.1.0-alpha.1",
+  "type": "module",
+  "description": "Multi-tier physical isolation sandboxes for Airalogy (Tier 2 QuickJS-WASM micro-sandbox, Tier 3 supervised Bun Plugin Worker IPC, standalone Python scientific compute worker bridge)",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@airalogy/plugin-sdk": "workspace:*",
+    "@airalogy/protocol-kernel": "workspace:*",
+    "@airalogy/spec": "workspace:*",
+    "quickjs-emscripten": "^0.31.0"
+  },
+  "devDependencies": {
+    "@types/bun": "1.3.9",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  }
+}

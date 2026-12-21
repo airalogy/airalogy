@@ -1,0 +1,181 @@
+[protocol]
+id = "examples.dasgip-fermentation"
+version = "2.0.0"
+kind = "airalogy.core/experiment"
+title = "DASGIP Fermentation Analysis (Isolated Worker)"
+description = "Native Airalogy 2.0 fermentation recording & isolated uv python-worker analysis (matplotlib/numpy/pandas)."
+license = "Apache-2.0"
+
+[requires]
+engine = ">=2.0.0,<3.0.0"
+capabilities = ["runtime:python-worker"]
+
+[requires.runtime_profiles.fermentation_py]
+kind = "uv"
+requires_python = ">=3.13,<3.14"
+dependencies = [
+    "matplotlib>=3.9,<4",
+    "numpy>=1.26,<3",
+    "pandas>=2.2,<3",
+]
+network = "none"
+
+[[assigners]]
+id = "get_output"
+scope = "record"
+trigger_mode = "manual"
+allow_override = false
+runtime = "python-worker"
+profile = "fermentation_py"
+entrypoint = "workers/fermentation.py:get_output"
+timeout_ms = 60000
+memory_mb = 1024
+inputs = [
+    "dasgip_file",
+    "mass_file",
+    "record_conc_feed_glucose",
+    "record_conc_medium_glucose",
+    "record_final_volume_broth",
+    "record_initial_volume_broth",
+    "sample_record",
+]
+outputs = [
+    "g1_batch_total_time",
+    "g1_final_bacterial_density",
+    "g1_final_titer_a",
+    "g2_total_glucose_consum",
+    "g3_conversion_rate",
+    "g4_carbon_recovery",
+    "output_file",
+    "report_do_curve",
+    "report_gas_curve",
+    "report_glucose_conc_curve",
+    "report_glucose_feed_curve",
+    "report_growth_curve",
+    "report_ph_curve",
+    "report_product_a_curve",
+    "report_product_b_curve",
+    "report_stir_curve",
+    "report_temp_curve",
+]
+
+[[assigners]]
+id = "get_report"
+scope = "record"
+trigger_mode = "manual"
+allow_override = true
+runtime = "remote-job"
+queue = "llm-reports"
+job_type = "airalogy.llm/fermentation-report"
+timeout_ms = 120000
+deterministic = false
+cancellable = true
+inputs = [
+    "g1_batch_total_time",
+    "g1_final_bacterial_density",
+    "g1_final_titer_a",
+    "g2_total_glucose_consum",
+    "g3_conversion_rate",
+    "g4_carbon_recovery",
+    "record_batch_number",
+    "record_bioreactor_number",
+    "record_conc_feed_base",
+    "record_conc_feed_glucose",
+    "record_conc_medium_glucose",
+    "record_final_volume_broth",
+    "record_initial_volume_broth",
+    "record_inoculation_time",
+    "record_inoculum_amount",
+    "record_medium_component",
+    "record_recorder",
+    "record_strain_number",
+    "record_time",
+    "report_do_curve",
+    "report_gas_curve",
+    "report_glucose_conc_curve",
+    "report_glucose_feed_curve",
+    "report_growth_curve",
+    "report_ph_curve",
+    "report_product_a_curve",
+    "report_product_b_curve",
+    "report_stir_curve",
+    "report_temp_curve",
+    "sample_record",
+]
+outputs = ["report"]
+
+[fields.dasgip_file.params]
+accept = ["text/csv"]
+
+[fields.mass_file.params]
+accept = ["text/csv"]
+
+[fields.output_file.params]
+accept = ["text/csv"]
+
+[fields.report_growth_curve.params]
+accept = ["image/png"]
+
+[fields.report_temp_curve.params]
+accept = ["image/png"]
+
+[fields.report_ph_curve.params]
+accept = ["image/png"]
+
+[fields.report_do_curve.params]
+accept = ["image/png"]
+
+[fields.report_gas_curve.params]
+accept = ["image/png"]
+
+[fields.report_stir_curve.params]
+accept = ["image/png"]
+
+[fields.report_product_a_curve.params]
+accept = ["image/png"]
+
+[fields.report_product_b_curve.params]
+accept = ["image/png"]
+
+[fields.report_glucose_conc_curve.params]
+accept = ["image/png"]
+
+[fields.report_glucose_feed_curve.params]
+accept = ["image/png"]
+
+[fields.sample_record.columns.sample_timestamp]
+label = "Sample time"
+
+[fields.sample_record.columns.sample_time]
+label = "Cumulative time (h)"
+
+[fields.sample_record.columns.sample_bacterial_density]
+label = "OD600 value"
+params = { min = 0 }
+
+[fields.sample_record.columns.sample_conc_glucose]
+label = "Residual glucose (g/L)"
+params = { min = 0 }
+
+[fields.sample_record.columns.sample_conc_product_a]
+label = "Product A (g/L)"
+params = { min = 0 }
+
+[fields.sample_record.columns.sample_conc_product_b]
+label = "Product B (g/L)"
+params = { min = 0 }
+
+[fields.sample_record.columns.sample_conc_product_c]
+label = "Product C (g/L)"
+params = { min = 0 }
+
+[fields.sample_record.columns.sample_conc_product_d]
+label = "Product D (g/L)"
+params = { min = 0 }
+
+[fields.sample_record.columns.sample_weight_feed_glucose]
+label = "Glucose bottle (g)"
+params = { min = 0 }
+
+[fields.sample_record.columns.sample_note]
+label = "Note"

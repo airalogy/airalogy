@@ -1,0 +1,75 @@
+{
+  "manifest_version": 1,
+  "id": "airalogy.meetings",
+  "version": "1.0.0",
+  "name": "Airalogy Lab Meetings",
+  "description": "Optional domain plugin for lab meetings, transcripts, and materials with isolated PostgreSQL schema.",
+  "kind": "domain",
+  "trust_tier": "official_isolated",
+  "engine": {
+    "host": ">=2.0.0,<3.0.0",
+    "spec": "1.0"
+  },
+  "dependencies": {
+    "plugins": [
+      {
+        "id": "airalogy.core",
+        "version_range": "^1.0.0"
+      }
+    ],
+    "python_env": {
+      "requires_python": ">=3.13,<3.14",
+      "execution_mode": "in_process_pure",
+      "lockfile": null,
+      "lock_sha256": null
+    }
+  },
+  "permissions": {
+    "host_adapter": [
+      "artifacts:read",
+      "artifacts:write",
+      "events:publish",
+      "projects:read"
+    ],
+    "contributed_domains": [
+      {
+        "domain_id": "plugin:airalogy.meetings",
+        "title": "Meetings & Materials",
+        "description": "Read or upload lab meeting notes, transcripts, and attachments."
+      }
+    ]
+  },
+  "storage": {
+    "postgres_schema": "public",
+    "migrations_dir": "migrations",
+    "isolation": "schema_strict"
+  },
+  "contributes": {
+    "routes": {
+      "api_prefix": "/api/plugins/airalogy.meetings",
+      "api_entrypoint": "airalogy_plugin_meetings.router:router",
+      "web_routes": [
+        {
+          "path": "/projects/:projectId/meetings",
+          "entry_esm": "dist/meetings-page.mjs",
+          "contract": "dom-mount-v1",
+          "required_domain": "plugin:airalogy.meetings"
+        }
+      ]
+    },
+    "menus": [
+      {
+        "id": "project_meetings",
+        "slot": "project.sidebar",
+        "group": "collaboration",
+        "label": "Meetings",
+        "icon": "calendar-text",
+        "route_path": "/projects/:projectId/meetings",
+        "order": 300
+      }
+    ],
+    "commands": [
+      "manifests/commands.json"
+    ]
+  }
+}

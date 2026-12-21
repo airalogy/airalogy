@@ -1,0 +1,59 @@
+{
+  "envelope_version": 1,
+  "record_id": "rec_01jfk7pcr00000000000000001",
+  "revision": 2,
+  "lifecycle_state": "committed",
+  "protocol_ref": {
+    "id": "demo.pcr-sample-qc",
+    "version": "1.0.0",
+    "ir_digest": "sha256:0ffda40490cb87e8168d7444ede35fb8c58a3646ebb83c369f39f79633fc453d"
+  },
+  "data": {
+    "sample_id": "QC-2026-001",
+    "batch_id": "Batch-A",
+    "conc_ng_ul": 48.5,
+    "a260_a280_ratio": 1.88
+  },
+  "steps": {
+    "measure_nanodrop": {
+      "checked": true,
+      "annotation": "Measured in triplicate; CV < 2%",
+      "completed_at": "2026-12-11T10:12:00Z",
+      "completed_by": "user_researcher_01"
+    }
+  },
+  "checks": {
+    "blank_calibrated": {
+      "checked": true,
+      "annotation": "Nuclease-free water blank",
+      "checked_at": "2026-12-11T10:11:30Z"
+    }
+  },
+  "derived": {
+    "qc_pass": true
+  },
+  "extension_data": {},
+  "provenance": {
+    "qc_pass": {
+      "source": "assigner",
+      "assigner_id": "evaluate_qc_pass",
+      "execution_id": "exec_01jfk7expr0000000000000001",
+      "input_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "stale": false
+    }
+  },
+  "artifacts": [],
+  "audit": {
+    "parent_revision_digest": "sha256:ee468b8c5d426455bf516f10329e1e62934305f4c11673f0665746820f6d3187",
+    "created_at": "2026-12-11T10:15:00Z",
+    "created_by": "user_researcher_01",
+    "source_channel": "mcp",
+    "operation_id": "op_01jfk7cmd00000000000000001",
+    "comment": "Finalized PCR QC sample measurement"
+  },
+  "integrity": {
+    "canonicalization": "rfc8785-jcs",
+    "content_digest": "corrupted_legacy_sha1_bypass",
+    "revision_digest": "sha256:832036220258f9cd990898c64228b487c30c62018a3c94ffe83edfd36ed4e0f4"
+  }
+}

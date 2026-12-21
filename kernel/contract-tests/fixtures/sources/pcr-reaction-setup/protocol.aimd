@@ -1,0 +1,16 @@
+# PCR Reaction Setup
+
+Prepare 25 uL PCR reactions with deterministic nuclease-free water calculation per tube.
+
+- Total Volume: {{var|total_reaction_volume_ul: decimal = 25, label="Total Reaction Volume (uL)"}}
+- 2X Master Mix: {{var|master_mix_2x_ul: decimal = 12.5, label="2X Master Mix (uL)"}}
+- Primer Tm: {{var|primer_tm_c: decimal, label="Primer Tm (C)"}}
+- Annealing Temp: {{var|annealing_temp_c: decimal, label="Annealing Temp (C)"}}
+
+{{var_table|reactions, subvars=[sample_id: str, primer_fwd_ul: decimal, primer_rev_ul: decimal, template_dna_ul: decimal, water_ul: decimal], label="Reaction Tubes", min_rows=1, max_rows=96}}
+
+## Run 30 cycles in thermal cycler {#step:thermal_cycling required}
+
+{{check|ntc_included, title="No-template negative control (NTC) included", required=true}}
+
+Gel electrophoresis image: {{var|gel_image: file?, label="Agarose Gel Image"}}

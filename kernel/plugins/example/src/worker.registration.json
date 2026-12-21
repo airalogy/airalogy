@@ -1,0 +1,403 @@
+{
+  "workerFiles": ["reading.js", "worker.registration.json"],
+  "manifest": {
+    "manifest_version": 1,
+    "id": "acme.example",
+    "version": "1.0.0",
+    "name": "Acme pH Meter Integration (Example Third-Party Plugin)",
+    "description": "Reference third-party plugin extending airalogy.measure with pH meter calibration profiles, isolated ph-reading, and zero-JS derived temp-reading.",
+    "kind": "hybrid",
+    "layer": "domain",
+    "trust_tier": "third_party_worker",
+    "engine": {
+      "host": ">=2.0.0,<3.0.0",
+      "spec": "1.0"
+    },
+    "dependencies": {
+      "plugins": [
+        {
+          "id": "airalogy.core",
+          "version_range": "^1.0.0"
+        },
+        {
+          "id": "airalogy.measure",
+          "version_range": "^1.0.0"
+        }
+      ],
+      "ts_runtime": {
+        "execution_mode": "bun_worker",
+        "entry_server": "./dist/worker.js",
+        "entry_web": "./dist/web/index.js"
+      }
+    },
+    "permissions": {
+      "host_adapter": [
+        "events:publish",
+        "plugins:invoke",
+        "storage:plugin:read",
+        "storage:plugin:write"
+      ],
+      "contributed_domains": [
+        {
+          "domain_id": "plugin:acme.example",
+          "title": "Acme pH Meter",
+          "description": "Log and inspect pH meter calibrations."
+        }
+      ]
+    },
+    "storage": {
+      "postgres_schema": "plugin_acme_example",
+      "migrations_dir": "migrations",
+      "isolation": "schema_strict"
+    },
+    "contributes": {
+      "types": [
+        {
+          "type_uri": "acme.example/ph-reading",
+          "type_version": 1,
+          "title": "Calibrated pH Reading",
+          "description": "pH measurement paired with temperature compensation and buffer calibration flag.",
+          "param_schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "min_ph": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 14
+              },
+              "max_ph": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 14
+              },
+              "require_calibrated": {
+                "type": "boolean"
+              }
+            }
+          },
+          "wire_value_schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type_uri",
+              "ph",
+              "temp_c",
+              "calibrated"
+            ],
+            "properties": {
+              "type_uri": {
+                "const": "acme.example/ph-reading"
+              },
+              "ph": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 14
+              },
+              "temp_c": {
+                "type": "number",
+                "minimum": -20,
+                "maximum": 120
+              },
+              "calibrated": {
+                "type": "boolean"
+              }
+            }
+          },
+          "validator": {
+            "entrypoint": "@acme/airalogy-plugin-example:validatePhReading",
+            "execution_mode": "quickjs_sandbox"
+          },
+          "serializers": {
+            "mcp_policy": {
+              "readable": true,
+              "writable": true,
+              "max_inline_bytes": 1024
+            },
+            "tabular_codec": {
+              "supported": true,
+              "cell_format": "pH <ph>@<temp_c>C"
+            }
+          },
+          "widgets": {
+            "entry_esm": "@acme/airalogy-plugin-example",
+            "contract": "dom-mount-v1",
+            "modes": [
+              "editor",
+              "compact",
+              "readonly",
+              "diff"
+            ],
+            "css_isolation": "shadow-dom",
+            "density": "compact"
+          },
+          "fallback": {
+            "strategy": "text_template",
+            "template": "pH {{ph}} @ {{temp_c}}C"
+          }
+        },
+        {
+          "type_uri": "acme.example/temp-reading",
+          "type_version": 1,
+          "title": "Acme Probe Temperature",
+          "description": "Zero-JS derived temperature probe reading extending airalogy.measure/reading.",
+          "extends": "airalogy.measure/reading",
+          "preset_params": {
+            "quantity": "Probe Temp",
+            "unit": "°C",
+            "min": -20,
+            "max": 120,
+            "require_calibrated": true,
+            "instrument_kind": "acme_ph_meter"
+          },
+          "density": "compact"
+        }
+      ],
+      "extensions": [
+        {
+          "point": "airalogy.measure/instrument-profiles",
+          "id": "acme_ph_meter",
+          "data": {
+            "instrument_kind": "acme_ph_meter",
+            "title": "Acme 2-Point pH Meter",
+            "default_unit": "pH",
+            "slope_min": 85,
+            "slope_max": 115,
+            "max_offset": 0.5,
+            "description": "Nernstian 2-point buffer calibration profile for Acme pH probes."
+          }
+        }
+      ],
+      "routes": {
+        "web_routes": [
+          {
+            "path": "/projects/:projectId/acme-ph",
+            "entry_esm": "@acme/airalogy-plugin-example/page",
+            "contract": "dom-mount-v1",
+            "sandbox_mode": "csp-iframe",
+            "required_domain": "plugin:acme.example"
+          }
+        ]
+      },
+      "menus": [
+        {
+          "id": "acme_ph_calibrations",
+          "slot": "project.sidebar",
+          "group": "instruments",
+          "label": "pH Calibrations",
+          "icon": "flask",
+          "route_path": "/projects/:projectId/acme-ph",
+          "order": 400
+        }
+      ],
+      "commands": [
+        "commands.json"
+      ]
+    }
+  },
+  "commandManifest": {
+    "manifest_version": 1,
+    "plugin_id": "acme.example",
+    "operations": [
+      {
+        "id": "acme.example.log_calibration",
+        "kind": "command",
+        "title": "Log pH Meter Calibration",
+        "description": "Record a 2-point buffer calibration inside the isolated plugin_acme_example schema.",
+        "target_level": "project",
+        "resource_domain": "plugin:acme.example",
+        "minimum_access": "write_review",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "request_key",
+            "project_id",
+            "meter_serial",
+            "slope_percent"
+          ],
+          "properties": {
+            "request_key": {
+              "type": "string",
+              "minLength": 4,
+              "maxLength": 128
+            },
+            "project_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "meter_serial": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "slope_percent": {
+              "type": "number",
+              "minimum": 85,
+              "maximum": 115
+            },
+            "dry_run": {
+              "type": "boolean"
+            }
+          }
+        },
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "calibration_id",
+            "meter_serial",
+            "slope_percent"
+          ]
+        },
+        "mutation_policy": {
+          "risk_level": "low",
+          "idempotency": {
+            "required": true,
+            "key_field": "request_key",
+            "ttl_seconds": 86400
+          },
+          "preview": {
+            "supported": true,
+            "produces_diff": false,
+            "bind_digest_kind": "payload_jcs_digest",
+            "ttl_seconds": 900
+          },
+          "direct_execution_allowed": true,
+          "approval_inbox_routing": "global_approval_inbox"
+        },
+        "audit": {
+          "event_type": "acme.example.calibration_logged",
+          "record_payload_digest": true
+        },
+        "error_codes": [
+          "insufficient_scope",
+          "schema_validation_failed"
+        ]
+      },
+      {
+        "id": "acme.example.list_calibrations",
+        "kind": "query",
+        "title": "List pH Meter Calibrations",
+        "description": "List pH meter calibrations recorded inside isolated plugin_acme_example schema.",
+        "target_level": "project",
+        "resource_domain": "plugin:acme.example",
+        "minimum_access": "read",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "project_id"
+          ],
+          "properties": {
+            "project_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "output_schema": {
+          "type": "object",
+          "required": [
+            "items"
+          ]
+        },
+        "audit": {
+          "event_type": "acme.example.calibrations_listed",
+          "record_payload_digest": false
+        },
+        "error_codes": [
+          "insufficient_scope"
+        ]
+      }
+    ]
+  },
+  "sqlMigrations": [
+    {
+      "id": "0001_calibrations_documents",
+      "statements": [
+        "CREATE SCHEMA IF NOT EXISTS \"plugin_acme_example\"",
+        "CREATE TABLE IF NOT EXISTS \"plugin_acme_example\".\"documents\" (\n        id VARCHAR(64) PRIMARY KEY,\n        collection VARCHAR(64) NOT NULL,\n        doc_id VARCHAR(128) NOT NULL,\n        org_id VARCHAR(128),\n        project_id VARCHAR(128),\n        document_json TEXT NOT NULL,\n        created_at VARCHAR(64) NOT NULL,\n        updated_at VARCHAR(64) NOT NULL,\n        CONSTRAINT uq_plugin_acme_example_docs_coll_id UNIQUE (collection, doc_id)\n      )",
+        "CREATE INDEX IF NOT EXISTS \"ix_plugin_acme_example_docs_proj\"\n        ON \"plugin_acme_example\".\"documents\" (collection, project_id)"
+      ]
+    }
+  ],
+  "sandboxValidatorSources": {
+    "acme.example/ph-reading": "export default (value, params, path) => {\n  if (!value || typeof value !== \"object\" || Array.isArray(value)) {\n    return [path + \": expected ph-reading object\"];\n  }\n  const errors = [];\n  if (value.type_uri !== \"acme.example/ph-reading\") {\n    errors.push(path + \": type_uri must be 'acme.example/ph-reading'\");\n  }\n  const ph = value.ph;\n  if (typeof ph !== \"number\" || !Number.isFinite(ph)) {\n    errors.push(path + \": ph must be numeric\");\n  } else {\n    const lo = params && typeof params.min_ph === \"number\" ? params.min_ph : 0;\n    const hi = params && typeof params.max_ph === \"number\" ? params.max_ph : 14;\n    if (ph < lo || ph > hi) {\n      errors.push(path + \": pH \" + ph + \" out of valid range [\" + lo + \", \" + hi + \"]\");\n    }\n  }\n  const tempC = value.temp_c;\n  if (typeof tempC !== \"number\" || !Number.isFinite(tempC)) {\n    errors.push(path + \": temp_c must be numeric\");\n  }\n  const calibrated = value.calibrated;\n  if (typeof calibrated !== \"boolean\") {\n    errors.push(path + \": calibrated must be boolean\");\n  } else if (params && params.require_calibrated && !calibrated) {\n    errors.push(path + \": protocol requires calibrated=true pH reading\");\n  }\n  return errors;\n}"
+  },
+  "typeDescriptors": {
+    "acme.example/ph-reading": {
+      "type_uri": "acme.example/ph-reading",
+      "kind": "object",
+      "tabular_supported": true,
+      "format_hint": "pH <ph>@<temp_c>C",
+      "type_version": 1,
+      "wire_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type_uri",
+          "ph",
+          "temp_c",
+          "calibrated"
+        ],
+        "properties": {
+          "type_uri": {
+            "const": "acme.example/ph-reading"
+          },
+          "ph": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 14
+          },
+          "temp_c": {
+            "type": "number",
+            "minimum": -20,
+            "maximum": 120
+          },
+          "calibrated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "param_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "min_ph": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 14
+          },
+          "max_ph": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 14
+          },
+          "require_calibrated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "param_rules": [
+        {
+          "rule": "numeric_order",
+          "min_field": "min_ph",
+          "max_field": "max_ph",
+          "message": "min_ph cannot exceed max_ph."
+        }
+      ]
+    }
+  },
+  "sandboxPages": {
+    "acme_ph_calibrations": {
+      "title": "Acme pH Calibrations",
+      "script": "sandbox-page.js"
+    }
+  },
+  "sandboxCodecSources": {
+    "acme.example/ph-reading": {
+      "encode": "value => { if (!value || typeof value !== 'object') throw Error('Expected ph-reading dict'); return 'pH ' + value.ph + '@' + value.temp_c + 'C [' + (value.calibrated === false ? 'UNCAL' : 'CAL') + ']'; }",
+      "decode": "raw => { const m = /^pH\\s*([0-9]+(?:\\.[0-9]+)?)\\s*@\\s*(-?[0-9]+(?:\\.[0-9]+)?)\\s*C(?:\\s*\\[(CAL|UNCAL)\\])?$/i.exec(raw.trim()); if (!m) throw Error('Invalid pH cell'); return { type_uri: 'acme.example/ph-reading', ph: Number(m[1]), temp_c: Number(m[2]), calibrated: (m[3] || 'CAL').toUpperCase() === 'CAL' }; }"
+    }
+  }
+}

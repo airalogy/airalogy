@@ -1,0 +1,24 @@
+{
+  "name": "@airalogy/contract-tests-ts",
+  "version": "2.0.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@acme/airalogy-plugin-example": "workspace:*",
+    "@airalogy/plugin-bio": "workspace:*",
+    "@airalogy/plugin-code": "workspace:*",
+    "@airalogy/plugin-timer": "workspace:*",
+    "@airalogy/plugin-sdk-web": "workspace:*",
+    "@airalogy/spec": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "happy-dom": "^16.7.2",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  }
+}

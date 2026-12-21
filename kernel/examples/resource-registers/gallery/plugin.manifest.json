@@ -1,0 +1,137 @@
+{
+  "manifest_version": 1,
+  "id": "example.collection",
+  "version": "1.0.0",
+  "name": "Art collection",
+  "description": "A gallery and its collection, with locations, exhibit status and loans.",
+  "kind": "domain",
+  "layer": "pack",
+  "trust_tier": "official_isolated",
+  "engine": {
+    "host": ">=2.0.0,<3.0.0",
+    "spec": "1.0"
+  },
+  "dependencies": {
+    "plugins": [
+      {
+        "id": "airalogy.facilities",
+        "version_range": "^1.0.0"
+      }
+    ],
+    "ts_runtime": {
+      "execution_mode": "in_process_pure"
+    }
+  },
+  "permissions": {
+    "host_adapter": []
+  },
+  "contributes": {
+    "extensions": [
+      {
+        "point": "airalogy.facilities/registers",
+        "id": "collection",
+        "data": {
+          "version": 1,
+          "slug": "collection",
+          "label": "Galleries",
+          "label_zh": "画廊与藏品",
+          "icon": "map",
+          "order": 450,
+          "types": [
+            {
+              "kind": "gallery",
+              "label": "Gallery",
+              "zh": "展厅",
+              "provides": "exhibition_space",
+              "fields": [
+                {
+                  "key": "x",
+                  "label": "Longitude",
+                  "zh": "经度",
+                  "type": "number",
+                  "min": -180,
+                  "max": 180
+                },
+                {
+                  "key": "y",
+                  "label": "Latitude",
+                  "zh": "纬度",
+                  "type": "number",
+                  "min": -90,
+                  "max": 90
+                }
+              ],
+              "point": {
+                "latitude": "y",
+                "longitude": "x"
+              },
+              "states": [
+                {
+                  "id": "hanging",
+                  "label": "Hanging",
+                  "zh": "布展中",
+                  "next": [
+                    "exhibiting"
+                  ]
+                },
+                {
+                  "id": "exhibiting",
+                  "label": "Exhibiting",
+                  "zh": "展出中",
+                  "action": "Open exhibition",
+                  "action_zh": "开幕",
+                  "next": []
+                }
+              ]
+            },
+            {
+              "kind": "artwork",
+              "label": "Artwork",
+              "zh": "藏品",
+              "identity": "accession",
+              "share": [
+                "accession"
+              ],
+              "fields": [
+                {
+                  "key": "accession",
+                  "type": "text",
+                  "label": "Accession",
+                  "zh": "馆藏号"
+                },
+                {
+                  "key": "display_space",
+                  "type": "ref",
+                  "accept": "exhibition_space",
+                  "rel": "parent",
+                  "label": "Gallery",
+                  "zh": "展厅"
+                }
+              ],
+              "states": [
+                {
+                  "id": "curated",
+                  "label": "On display",
+                  "zh": "在展",
+                  "next": [
+                    "loaned"
+                  ]
+                },
+                {
+                  "id": "loaned",
+                  "label": "On loan",
+                  "zh": "外借",
+                  "action": "Loan",
+                  "action_zh": "借出",
+                  "next": [
+                    "curated"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

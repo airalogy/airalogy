@@ -1,0 +1,30 @@
+{
+  "name": "@airalogy/plugin-agent-runtime",
+  "version": "2.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "description": "Official L1 headless External Agent Runtime foundation (`airalogy.agents`) orchestrating independent external agent plugins via `airalogy.agents/providers` and `airalogy.agents/tasks`.",
+  "airalogy": {
+    "pluginId": "airalogy.agents"
+  },
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@airalogy/plugin-sdk": "workspace:*",
+    "@airalogy/spec": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.8.2"
+  }
+}

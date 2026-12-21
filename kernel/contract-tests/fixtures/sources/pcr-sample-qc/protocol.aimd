@@ -1,0 +1,13 @@
+# PCR Sample QC
+
+Measure DNA concentration and A260/A280 purity ratio for incoming PCR templates.
+
+- Sample ID: {{var|sample_id: str, label="Sample ID"}}
+- Batch ID: {{var|batch_id: str, label="Batch ID"}}
+
+## Measure 1 uL sample on NanoDrop {#step:measure_nanodrop required}
+
+- {{check|blank_calibrated, title="Blank buffer baseline calibrated before reading", required=true}}
+- Concentration: {{var|conc_ng_ul: decimal, label="DNA Concentration (ng/uL)"}}
+- Purity: {{var|a260_a280_ratio: decimal, label="A260/A280 Ratio"}}
+- QC Pass: {{var|qc_pass: bool, label="QC Pass"}}

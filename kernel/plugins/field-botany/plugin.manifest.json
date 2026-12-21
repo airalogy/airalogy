@@ -1,0 +1,140 @@
+{
+  "manifest_version": 1,
+  "id": "airalogy.field-botany",
+  "version": "1.0.0",
+  "name": "Field Botany & Phenotyping Vocabulary",
+  "description": "Zero-code L3 declarative vocabulary pack for controlled botanical, breeding, and field-observation protocols (extending airalogy.core/enum).",
+  "kind": "type",
+  "layer": "pack",
+  "trust_tier": "official_isolated",
+  "engine": {
+    "host": ">=2.0.0,<3.0.0",
+    "spec": "1.0"
+  },
+  "dependencies": {
+    "plugins": [
+      {
+        "id": "airalogy.core",
+        "version_range": "^1.0.0"
+      },
+      {
+        "id": "airalogy.inventory",
+        "version_range": "^1.0.0",
+        "optional": true
+      }
+    ],
+    "ts_runtime": {
+      "execution_mode": "in_process_pure"
+    }
+  },
+  "permissions": {
+    "host_adapter": []
+  },
+  "contributes": {
+    "extensions": [
+      {
+        "point": "airalogy.inventory/item-profiles",
+        "id": "seed_lots",
+        "data": {
+          "title": "Seed lot",
+          "category": "seed_lot",
+          "default_unit": "seeds",
+          "features": ["harvest", "living_control"]
+        }
+      }
+    ],
+    "types": [
+      {
+        "type_uri": "airalogy.field-botany/epistemic-status",
+        "type_version": 1,
+        "title": "Epistemic Status",
+        "description": "Separates direct empirical observations from suspended hypotheses, pending re-tests, and refuted claims.",
+        "extends": "airalogy.core/enum",
+        "preset_params": {
+          "values": [
+            "empirical_fact",
+            "suspended_hypothesis",
+            "pending_retest",
+            "refuted",
+            "protocol_rule"
+          ]
+        },
+        "density": "compact"
+      },
+      {
+        "type_uri": "airalogy.field-botany/phenology-stage",
+        "type_version": 1,
+        "title": "Phenology Stage",
+        "description": "Standard growth stage checkpoints from sowing through dry harvest.",
+        "extends": "airalogy.core/enum",
+        "preset_params": {
+          "values": [
+            "sown",
+            "emerged",
+            "vegetative",
+            "bud_pre_anthesis",
+            "flowering",
+            "pod_green",
+            "pod_dry",
+            "harvested"
+          ]
+        },
+        "density": "compact"
+      },
+      {
+        "type_uri": "airalogy.field-botany/pollination-mode",
+        "type_version": 1,
+        "title": "Pollination Mode",
+        "description": "Controlled pollination or isolation context for a plant, flower, or seed lot.",
+        "extends": "airalogy.core/enum",
+        "preset_params": {
+          "values": [
+            "self_open",
+            "self_greenhouse",
+            "emasculated_cross",
+            "reciprocal_cross",
+            "backcross",
+            "open_suspect"
+          ]
+        },
+        "density": "compact"
+      },
+      {
+        "type_uri": "airalogy.field-botany/trait-verdict",
+        "type_version": 1,
+        "title": "Character Stability Verdict",
+        "description": "Trial verdict classifying whether an observed character is constant, ambiguous, segregated, admixed, or identity-compromised.",
+        "extends": "airalogy.core/enum",
+        "preset_params": {
+          "values": [
+            "distinct_constant",
+            "continuous_ambiguous",
+            "segregated",
+            "admixed",
+            "identity_compromised"
+          ]
+        },
+        "density": "compact"
+      },
+      {
+        "type_uri": "airalogy.field-botany/ambiguity-flag",
+        "type_version": 1,
+        "title": "Scoring Ambiguity Flag",
+        "description": "Explicit quality flag isolating borderline, weathered, pest-damaged, or rejected specimens from clean scoring totals.",
+        "extends": "airalogy.core/enum",
+        "preset_params": {
+          "values": [
+            "unambiguous",
+            "drought_dimple_suspect",
+            "bleached_suspect",
+            "weevil_damaged",
+            "style_protruded",
+            "mold_rejected",
+            "label_lost"
+          ]
+        },
+        "density": "compact"
+      }
+    ]
+  }
+}
