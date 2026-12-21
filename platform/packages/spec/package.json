@@ -1,0 +1,42 @@
+{
+  "name": "@airalogy/spec",
+  "version": "2.0.0-alpha.1",
+  "type": "module",
+  "description": "Canonical JSON Schema Draft 2020-12 contracts, RFC 8785 JCS SHA-256 hashing, and invariant validators for Airalogy 2.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./expr": {
+      "types": "./dist/expr.d.ts",
+      "import": "./dist/expr.js"
+    },
+    "./jcs": {
+      "types": "./dist/jcs.d.ts",
+      "import": "./dist/jcs.js"
+    },
+    "./language": {
+      "types": "./dist/language.d.ts",
+      "import": "./dist/language.js"
+    },
+    "./types": {
+      "types": "./dist/types.d.ts",
+      "import": "./dist/types.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

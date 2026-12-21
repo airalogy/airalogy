@@ -1,0 +1,39 @@
+{
+  "name": "airalogy-platform-2.1",
+  "version": "2.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.15.0",
+  "engines": {
+    "node": ">=22.12.0 <23.0.0"
+  },
+  "scripts": {
+    "sync:schemas": "node scripts/sync-spec-schemas.mjs",
+    "build:spec": "pnpm sync:schemas && pnpm --filter @airalogy/spec build && pnpm --filter @airalogy/plugin-sdk-web build",
+    "build:core": "pnpm build:spec && pnpm --filter @airalogy/protocol-kernel build && pnpm --filter @airalogy/plugin-sdk build && pnpm --filter @airalogy/sandbox build && pnpm --filter @airalogy/extension-host build",
+    "build:plugins": "pnpm --filter \"./plugins/*\" build",
+    "build:server": "pnpm --filter @airalogy/server build && pnpm --filter @airalogy/cli build",
+    "build:web": "pnpm --filter @airalogy/web-shell build",
+    "build:all": "pnpm build:core && pnpm build:plugins && pnpm build:server && pnpm build:web",
+    "build:binary": "bash scripts/build-binary.sh",
+    "dev:server": "bun run apps/server/src/main.ts",
+    "dev:server:watch": "bun --watch apps/server/src/main.ts",
+    "dev:web": "pnpm --filter @airalogy/web-shell dev",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test:design": "pnpm --filter @airalogy/web-shell exec vitest run tests/designContract.test.ts",
+    "test:kernel": "pnpm --filter @airalogy/protocol-kernel test",
+    "test:sandbox": "pnpm --filter @airalogy/sandbox test",
+    "test:host": "pnpm --filter @airalogy/extension-host test",
+    "test:server": "pnpm --filter @airalogy/server test",
+    "test:contracts": "pnpm --filter @airalogy/contract-tests-ts test",
+    "test:guards": "pnpm --filter @airalogy/guard-tests test",
+    "test:web": "pnpm --filter @airalogy/web-shell test",
+    "eval:self": "bun scripts/self-eval-pr04-biopharma.ts",
+    "test:all": "pnpm build:all && pnpm typecheck && pnpm test:contracts && pnpm test:guards && pnpm test:kernel && pnpm test:sandbox && pnpm test:host && pnpm test:server && pnpm test:web"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

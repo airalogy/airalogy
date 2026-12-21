@@ -1,0 +1,205 @@
+[protocol]
+id = "pea.study-09-locus"
+version = "1.0.0"
+aimd_version = "2.0"
+title = "关联结果的性状、环境与坐标复核"
+description = "从一行关联结果回查表型列，在同一套参考组装中核对标记与区间。"
+
+[fields.kind]
+type = "enum"
+label = "资料性质"
+role = "context"
+ui.span = 6
+params.values = ["现场观察","原表复读","教学模拟"]
+
+[fields.at]
+type = "datetime"
+label = "复核时间"
+role = "context"
+ui.span = 6
+
+[fields.locator]
+type = "string"
+label = "来源表及行号"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.build]
+type = "enum"
+label = "结果参考组装"
+role = "context"
+ui.span = 6
+params.values = ["ZW6","Caméor","待确认"]
+
+[fields.code_version]
+type = "string"
+label = "代码版本与执行状态"
+role = "observation"
+ui.span = 12
+params.min_length = 2
+params.max_length = 800
+params.pattern = "[\\s\\S]*\\S[\\s\\S]*"
+
+[fields.result]
+type = "file-ref"
+label = "结果表原件"
+role = "lineage"
+
+[fields.archive]
+type = "record-ref"
+label = "结果行档案（可选）"
+role = "lineage"
+required = false
+
+[fields.code]
+type = "record-ref"
+label = "代码目录记录（可选）"
+role = "lineage"
+required = false
+
+[fields.trait]
+type = "string"
+label = "结果表缩写"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.dictionary]
+type = "string"
+label = "字典缩写"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.env]
+type = "string"
+label = "地点、年份及分项"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.found]
+type = "enum"
+label = "环境定位"
+role = "input"
+params.values = ["已对应","不确定","未找到"]
+
+[fields.column]
+type = "record-ref"
+label = "原始观测记录（可选）"
+role = "lineage"
+required = false
+
+[fields.chrom]
+type = "string"
+label = "区间染色体"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.start]
+type = "integer"
+label = "起点（bp）"
+role = "input"
+params.min = 1
+
+[fields.end]
+type = "integer"
+label = "终点（bp）"
+role = "input"
+params.min = 1
+
+[fields.target_build]
+type = "enum"
+label = "待核图表组装"
+role = "input"
+params.values = ["ZW6","Caméor","待确认"]
+
+[fields.marker]
+type = "enum"
+label = "标记状态"
+role = "observation"
+params.values = ["有标记","原表空白"]
+
+[fields.prob]
+type = "string"
+label = "报告 P 值原文"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.marker_chr]
+type = "string"
+label = "标记染色体（有值时填）"
+role = "input"
+required = false
+ui.span = 6
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.position]
+type = "integer"
+label = "标记位置（bp，有值时填）"
+role = "input"
+required = false
+ui.span = 6
+params.min = 1
+
+[fields.width]
+type = "integer"
+label = "闭区间长度（bp）"
+role = "verdict"
+ui.span = 6
+
+[fields.review]
+type = "string"
+label = "对照范围"
+role = "verdict"
+ui.span = 12
+
+[fields.location]
+type = "enum"
+label = "标记位置核对"
+role = "observation"
+params.values = ["组装待核","无标记","染色体不符","区间外","区间内"]
+
+[fields.result_note]
+type = "string"
+label = "位置复核、例外和后续责任人"
+role = "observation"
+ui.span = 12
+params.min_length = 2
+params.max_length = 800
+params.pattern = "[\\s\\S]*\\S[\\s\\S]*"
+
+[[assigners]]
+id = "calc_width"
+scope = "record"
+trigger_mode = "auto_readonly"
+outputs = ["width"]
+runtime = "expr-v1"
+expr = "end - start + 1"
+
+[[assigners]]
+id = "calc_review"
+scope = "record"
+trigger_mode = "auto_readonly"
+outputs = ["review"]
+runtime = "expr-v1"
+expr = "build != target_build or build == '待确认' ? '参考组装待统一，停止比较' : (trait != dictionary or found != '已对应' ? '性状或环境待核' : (marker == '原表空白' ? '仅保留区间，不补标记' : '可以核对同组装坐标'))"
+
+[checks.evidence]
+condition = "end >= start and (marker == '有标记' ? (marker_chr != null and position > 0 and prob != '原表空白') : (marker_chr == null and position == null))"
+message = "核对区间上下界。有标记时应填写染色体、坐标和报告值，标记缺失时请保留空坐标。"
+
+[checks.position_check]
+condition = "build != target_build or build == '待确认' ? location == '组装待核' : (marker == '原表空白' ? location == '无标记' : (marker_chr != chrom ? location == '染色体不符' : (position < start or position > end ? location == '区间外' : location == '区间内')))"
+message = "位置判断与原值不符。先比较组装，再核对标记、染色体和两端坐标。"

@@ -1,0 +1,37 @@
+[protocol]
+id = "demo.pcr-sample-qc"
+version = "1.0.0"
+kind = "airalogy.core/experiment"
+title = "PCR Sample QC (Scalar + Inline expr-v1)"
+description = "Source protocol compiled statically by Airalogy 2.0 Protocol Kernel."
+license = "Apache-2.0"
+
+[[protocol.authors]]
+name = "Airalogy Lab"
+
+[requires]
+engine = ">=2.0.0,<3.0.0"
+capabilities = []
+
+[fields.sample_id.params]
+pattern = "^QC-[0-9]{4}-[0-9]{3}$"
+
+[fields.batch_id.params]
+min_length = 1
+max_length = 64
+
+[fields.conc_ng_ul.params]
+min = 0
+unit = "ng/uL"
+
+[fields.a260_a280_ratio.params]
+min = 0
+max = 4
+
+[[assigners]]
+id = "evaluate_qc_pass"
+scope = "record"
+trigger_mode = "auto_readonly"
+outputs = ["qc_pass"]
+runtime = "expr-v1"
+expr = "conc_ng_ul >= 20 and (a260_a280_ratio >= 1.8 and a260_a280_ratio <= 2.0)"

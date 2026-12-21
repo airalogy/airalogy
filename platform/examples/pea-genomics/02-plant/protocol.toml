@@ -1,0 +1,138 @@
+[protocol]
+id = "pea.study-02-plant"
+version = "1.0.0"
+aimd_version = "2.0"
+title = "单株花色、着花位置与株高测读"
+description = "一株一次，分开判读花色与着花部位，保留两次株高读数和缺测原因。"
+
+[fields.kind]
+type = "enum"
+label = "观察方式"
+role = "context"
+ui.span = 6
+params.values = ["现场观察","原表复读","教学模拟"]
+
+[fields.at]
+type = "datetime"
+label = "观察时间"
+role = "context"
+ui.span = 6
+
+[fields.site]
+type = "string"
+label = "试验地"
+role = "context"
+ui.span = 6
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.plot]
+type = "string"
+label = "小区与行列"
+role = "lineage"
+ui.span = 6
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.plant]
+type = "string"
+label = "单株号"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.phase]
+type = "enum"
+label = "当前物候"
+role = "context"
+params.values = ["始花","盛花","花荚并存","花期已过"]
+
+[fields.parent]
+type = "record-ref"
+label = "种质核验记录（可选）"
+role = "lineage"
+required = false
+
+[fields.colour]
+type = "enum"
+label = "花瓣主色"
+role = "observation"
+params.values = ["白","粉","紫","其他或混色","未见开放花","光照不清"]
+
+[fields.position]
+type = "enum"
+label = "着花分布"
+role = "observation"
+params.values = ["叶腋分散","顶端簇生","不确定"]
+
+[fields.apex]
+type = "enum"
+label = "茎顶状态"
+role = "observation"
+params.values = ["完整","受损","被遮挡"]
+
+[fields.image]
+type = "file-ref"
+label = "株签与花位近照（可选）"
+role = "lineage"
+required = false
+
+[fields.condition]
+type = "enum"
+label = "测量条件"
+role = "observation"
+params.values = ["直立可测","倒伏","顶端折断","缺少标尺"]
+
+[fields.height_a]
+type = "decimal"
+label = "首读（cm，可缺测）"
+role = "observation"
+required = false
+params.min = 0.1
+
+[fields.height_b]
+type = "decimal"
+label = "复读（cm，可缺测）"
+role = "observation"
+required = false
+params.min = 0.1
+
+[fields.follow]
+type = "string"
+label = "花部判读"
+role = "verdict"
+ui.span = 12
+
+[fields.agreement]
+type = "enum"
+label = "读尺复核"
+role = "observation"
+params.values = ["保留两读","安排复测","本次缺测"]
+
+[fields.memo]
+type = "string"
+label = "读尺差异、缺测原因或下次观察位置"
+role = "observation"
+ui.span = 12
+params.min_length = 2
+params.max_length = 800
+params.pattern = "[\\s\\S]*\\S[\\s\\S]*"
+
+[[assigners]]
+id = "calc_follow"
+scope = "record"
+trigger_mode = "auto_readonly"
+outputs = ["follow"]
+runtime = "expr-v1"
+expr = "position == '不确定' or apex != '完整' or colour == '未见开放花' or colour == '光照不清' or colour == '其他或混色' ? '花部待复访' : '花色与花位已判读'"
+
+[checks.units]
+condition = "condition == '直立可测' ? (height_a > 0 and height_b > 0) : (height_a == null and height_b == null)"
+message = "直立可测时请填写两次正数读数。倒伏、顶端折断或没有标尺时，两格均留空，原因记在备注里。"
+
+[checks.repeat_height]
+condition = "condition == '直立可测' ? (height_a != null and height_b != null and (abs(height_a - height_b) > 1 ? agreement == '安排复测' : agreement == '保留两读')) : agreement == '本次缺测'"
+message = "差值超过 1 cm 时选安排复测，其他有效读数选保留两读。没有读数时选本次缺测。"

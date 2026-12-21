@@ -1,0 +1,135 @@
+name: airalogy-platform-2
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-airalogy2}
+      POSTGRES_USER: ${POSTGRES_USER:-airalogy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-in-production}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-airalogy} -d ${POSTGRES_DB:-airalogy2}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build:
+      context: ../..
+      dockerfile: deploy/single-lab/Dockerfile.server
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AIRALOGY_HOST: 0.0.0.0
+      AIRALOGY_PORT: 8000
+      AIRALOGY_DATABASE_URL: postgresql://${POSTGRES_USER:-airalogy}:${POSTGRES_PASSWORD:-change-me-in-production}@postgres:5432/${POSTGRES_DB:-airalogy2}
+      AIRALOGY_DATA_DIR: /data/airalogy
+      AIRALOGY_AUTH_REQUIRED: ${AIRALOGY_AUTH_REQUIRED:-true}
+      AIRALOGY_SECRET_KEY: ${AIRALOGY_SECRET_KEY:-}
+      AIRALOGY_PUBLIC_URL: ${AIRALOGY_PUBLIC_URL:-http://127.0.0.1:8000}
+      AIRALOGY_MAGPIE_URL: ${AIRALOGY_MAGPIE_URL:-}
+      AIRALOGY_MAGPIE_PUBLIC_URL: ${AIRALOGY_MAGPIE_PUBLIC_URL:-}
+      AIRALOGY_MAGPIE_ADMIN_KEY: ${AIRALOGY_MAGPIE_ADMIN_KEY:-}
+      AIRALOGY_MAGPIE_ISSUER_KEY: ${AIRALOGY_MAGPIE_ISSUER_KEY:-}
+      AIRALOGY_MAGPIE_DEFAULT_MODEL: ${AIRALOGY_MAGPIE_DEFAULT_MODEL:-}
+      AIRALOGY_MAGPIE_WEB_URL: ${AIRALOGY_MAGPIE_WEB_URL:-}
+      AIRALOGY_MAGPIE_WEB_KEY: ${AIRALOGY_MAGPIE_WEB_KEY:-${MAGPIE_WEB_KEY:-}}
+      AIRALOGY_NEW_API_URL: ${AIRALOGY_NEW_API_URL:-}
+      AIRALOGY_NEW_API_PUBLIC_URL: ${AIRALOGY_NEW_API_PUBLIC_URL:-}
+      AIRALOGY_NEW_API_WEB_URL: ${AIRALOGY_NEW_API_WEB_URL:-}
+      AIRALOGY_NEW_API_ACCESS_TOKEN: ${AIRALOGY_NEW_API_ACCESS_TOKEN:-}
+      AIRALOGY_NEW_API_USER_ID: ${AIRALOGY_NEW_API_USER_ID:-}
+      AIRALOGY_NEW_API_DEFAULT_MODEL: ${AIRALOGY_NEW_API_DEFAULT_MODEL:-}
+      AIRALOGY_DSH_WEB_URL: ${AIRALOGY_DSH_WEB_URL:-}
+      AIRALOGY_DSH_BIN: ${AIRALOGY_DSH_BIN:-}
+      AIRALOGY_CLAUDE_BIN: ${AIRALOGY_CLAUDE_BIN:-}
+      AIRALOGY_CODEX_BIN: ${AIRALOGY_CODEX_BIN:-}
+      AIRALOGY_GEMINI_BIN: ${AIRALOGY_GEMINI_BIN:-}
+      AIRALOGY_OPENCODE_BIN: ${AIRALOGY_OPENCODE_BIN:-}
+    ports:
+      - "${SERVER_PORT:-8000}:8000"
+    volumes:
+      - storage:/data/airalogy
+    healthcheck:
+      test: ["CMD-SHELL", "bun -e \"fetch('http://127.0.0.1:8000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  maintenance:
+    profiles: ["maintenance"]
+    build:
+      context: ../..
+      dockerfile: deploy/single-lab/Dockerfile.server
+      target: maintenance
+    environment:
+      AIRALOGY_DATABASE_URL: postgresql://${POSTGRES_USER:-airalogy}:${POSTGRES_PASSWORD:-change-me-in-production}@postgres:5432/${POSTGRES_DB:-airalogy2}
+      AIRALOGY_DATA_DIR: /data/airalogy
+      AIRALOGY_SECRET_KEY: ${AIRALOGY_SECRET_KEY:-}
+    volumes:
+      - storage:/data/airalogy
+
+  web:
+    profiles: ["nginx"]
+    build:
+      context: ../..
+      dockerfile: deploy/single-lab/Dockerfile.web
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+  magpie:
+    profiles: ["magpie"]
+    image: ${MAGPIE_IMAGE:-ghcr.io/yetone/magpie:latest}
+    restart: unless-stopped
+    command: ["serve", "--web=0.0.0.0:3430"]
+    environment:
+      MAGPIE_ADDR: 0.0.0.0:3425
+      MAGPIE_PUBLIC_URL: ${AIRALOGY_MAGPIE_PUBLIC_URL:-http://127.0.0.1:3425}
+      MAGPIE_WEB_KEY: ${MAGPIE_WEB_KEY:-}
+      MAGPIE_WEB_URL: ${AIRALOGY_PUBLIC_URL:-http://127.0.0.1:8000}/_plugin_proxy/airalogy.magpie
+      DO_NOT_TRACK: "1"
+    ports:
+      - "${MAGPIE_PORT:-3425}:3425"
+      - "${MAGPIE_WEB_PORT:-3430}:3430"
+    volumes:
+      - magpie_config:/config
+    healthcheck:
+      test: ["CMD", "/magpie", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+  new-api:
+    profiles: ["new-api"]
+    image: ${NEW_API_IMAGE:-calciumion/new-api:latest}
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      SESSION_SECRET: ${NEW_API_SESSION_SECRET:-replace-with-random-session-secret}
+      CRYPTO_SECRET: ${NEW_API_CRYPTO_SECRET:-replace-with-random-crypto-secret}
+    ports:
+      - "${NEW_API_PORT:-3000}:3000"
+    volumes:
+      - new_api_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:3000/api/status | grep -q '\"success\":true'"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+volumes:
+  pgdata:
+  storage:
+  magpie_config:
+  new_api_data:

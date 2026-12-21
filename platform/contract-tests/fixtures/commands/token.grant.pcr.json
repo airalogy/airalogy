@@ -1,0 +1,18 @@
+{
+  "grant_version": 1,
+  "token_id": "tok_01jfk7a8b9c0d1e2f3g4h5j6k7",
+  "organization_id": "org_demo_lab",
+  "organization_access": "write_direct",
+  "project_scope": {
+    "mode": "selected",
+    "project_ids": ["proj_demo_pcr_sandbox"]
+  },
+  "domain_grants": {
+    "org": "write_direct",
+    "protocols": "write_direct",
+    "records": "write_direct",
+    "analysis": "write_review"
+  },
+  "direct_risk_ceiling": "medium",
+  "expires_at": "2027-01-11T00:00:00Z"
+}

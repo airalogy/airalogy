@@ -1,0 +1,25 @@
+{
+  "name": "@airalogy/plugin-sdk",
+  "version": "2.1.0-alpha.1",
+  "type": "module",
+  "description": "Unified TypeScript Plugin SDK for Airalogy (types, commands, Prepare/Commit, storage, jobs, extensions, and helpers)",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@airalogy/protocol-kernel": "workspace:*",
+    "@airalogy/spec": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

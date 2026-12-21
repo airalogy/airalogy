@@ -1,0 +1,124 @@
+[protocol]
+id = "pea.study-03-pod"
+version = "1.0.0"
+aimd_version = "2.0"
+title = "未熟荚色与成熟荚形的配对观察"
+description = "以原号配对两期记录，分别判断未熟荚颜色与成熟荚的粒间轮廓。"
+
+[fields.kind]
+type = "enum"
+label = "资料来源"
+role = "context"
+ui.span = 6
+params.values = ["现场观察","原表复读","教学模拟"]
+
+[fields.at]
+type = "datetime"
+label = "复核时间"
+role = "context"
+ui.span = 6
+
+[fields.young_id]
+type = "string"
+label = "未熟期样本号"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.plant_record]
+type = "record-ref"
+label = "未熟荚对应的单株记录（可选）"
+role = "lineage"
+required = false
+
+[fields.young_view]
+type = "string"
+label = "未熟期影像号或页码"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.stage]
+type = "enum"
+label = "未熟期证据"
+role = "input"
+ui.span = 6
+params.values = ["仍未成熟","已开始转熟","时期不明"]
+
+[fields.colour]
+type = "enum"
+label = "荚面主色"
+role = "observation"
+ui.span = 6
+params.values = ["绿色","黄色","混色","无法判断"]
+
+[fields.young]
+type = "file-ref"
+label = "未熟期原件（可选）"
+role = "lineage"
+required = false
+
+[fields.ripe_id]
+type = "string"
+label = "成熟期样本号"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.ripe_view]
+type = "string"
+label = "成熟期影像号或页码"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.shape]
+type = "enum"
+label = "成熟荚轮廓"
+role = "observation"
+ui.span = 6
+params.values = ["平滑外鼓","粒间缢缩","局部不一致","无法判断"]
+
+[fields.wall]
+type = "enum"
+label = "荚壁内层的独立证据"
+role = "observation"
+ui.span = 6
+params.values = ["有完整内层","局部内层","未见内层","无资料"]
+
+[fields.ripe]
+type = "file-ref"
+label = "成熟期原件（可选）"
+role = "lineage"
+required = false
+
+[fields.pair]
+type = "string"
+label = "两期处理意见"
+role = "verdict"
+ui.span = 12
+
+[fields.action]
+type = "string"
+label = "配对依据及未判原因"
+role = "observation"
+ui.span = 12
+params.min_length = 2
+params.max_length = 800
+params.pattern = "[\\s\\S]*\\S[\\s\\S]*"
+
+[[assigners]]
+id = "calc_pair"
+scope = "record"
+trigger_mode = "auto_readonly"
+outputs = ["pair"]
+runtime = "expr-v1"
+expr = "young_id != ripe_id ? '编号不符，分开归档' : (stage != '仍未成熟' or colour == '无法判断' or colour == '混色' ? '荚色待复核' : (shape == '局部不一致' or shape == '无法判断' ? '荚形待复核' : '两期可配对'))"
+
+[checks.surface]
+condition = "stage == '仍未成熟' or colour == '无法判断'"
+message = "样本已转熟或时期不明时，请把未熟期荚色记为无法判断。"

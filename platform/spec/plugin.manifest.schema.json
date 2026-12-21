@@ -1,0 +1,643 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spec.airalogy.org/v2/plugin.manifest.schema.json",
+  "title": "Airalogy Plugin Manifest (v2)",
+  "description": "Unified manifest for official and third-party Type Plugins, Benchtop Utility Plugins (pinnable tool pool), and Domain Plugins (isolated PostgreSQL schema, routes, menus, commands, jobs).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_version",
+    "id",
+    "version",
+    "name",
+    "kind",
+    "trust_tier",
+    "engine",
+    "permissions",
+    "contributes"
+  ],
+  "properties": {
+    "manifest_version": {
+      "enum": [1, 2]
+    },
+    "id": {
+      "$ref": "#/$defs/plugin_id"
+    },
+    "version": {
+      "$ref": "#/$defs/semver"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "icon": {
+      "type": "string",
+      "pattern": "^data:image/(?:svg\\+xml|png|webp);base64,[A-Za-z0-9+/=]+$",
+      "maxLength": 65536,
+      "description": "Optional self-contained plugin brand avatar/logo data URI rendered inside <img> (zero inline HTML/SVG XSS surface)."
+    },
+    "kind": {
+      "enum": ["type", "utility", "domain", "hybrid", "compat"]
+    },
+    "layer": {
+      "enum": ["core", "foundation", "domain", "pack", "compat"],
+      "description": "Optional architectural ecosystem layer: core (L0), foundation (L1), domain (L2), pack (L3 zero-code preset), or compat."
+    },
+    "trust_tier": {
+      "enum": ["official_core", "official_isolated", "third_party_worker"]
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "spec"],
+      "properties": {
+        "host": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "spec": { "enum": ["1.0", "2.0"] }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "plugins": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "version_range"],
+            "properties": {
+              "id": { "$ref": "#/$defs/plugin_id" },
+              "version_range": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "optional": { "type": "boolean" }
+            }
+          }
+        },
+        "python_env": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["requires_python", "execution_mode"],
+          "properties": {
+            "requires_python": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "execution_mode": {
+              "enum": ["in_process_pure", "uv_worker", "container_worker"]
+            },
+            "lockfile": {
+              "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 256 }, { "type": "null" }]
+            },
+            "lock_sha256": {
+              "anyOf": [{ "$ref": "#/$defs/sha256_digest" }, { "type": "null" }]
+            }
+          }
+        },
+        "ts_runtime": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["execution_mode"],
+          "properties": {
+            "execution_mode": {
+              "enum": ["in_process_pure", "quickjs_sandbox", "bun_worker", "container_worker"]
+            },
+            "entry_shared": {
+              "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 256 }, { "type": "null" }]
+            },
+            "entry_server": {
+              "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 256 }, { "type": "null" }]
+            },
+            "entry_web": {
+              "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 256 }, { "type": "null" }]
+            }
+          }
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host_adapter"],
+      "properties": {
+        "host_adapter": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/capability_id" }
+        },
+        "contributed_domains": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["domain_id", "title", "description"],
+            "properties": {
+              "domain_id": {
+                "type": "string",
+                "pattern": "^plugin:[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)+$"
+              },
+              "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "description": { "type": "string", "maxLength": 400 }
+            }
+          }
+        }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["postgres_schema", "migrations_dir", "isolation"],
+      "properties": {
+        "postgres_schema": {
+          "type": "string",
+          "pattern": "^plugin_[a-z][a-z0-9_]{1,55}$",
+          "description": "Dedicated PostgreSQL schema. public and core are forbidden."
+        },
+        "migrations_dir": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_./-]+$",
+          "maxLength": 200
+        },
+        "isolation": {
+          "const": "schema_strict",
+          "description": "Dedicated alembic_version table inside postgres_schema; cross-schema foreign keys are forbidden."
+        }
+      }
+    },
+    "extension_points": {
+      "type": "array",
+      "description": "Declarative extension points owned by this plugin that dependent/integrating plugins may contribute to.",
+      "items": { "$ref": "#/$defs/extension_point_declaration" }
+    },
+    "contributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "types": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/type_contribution" }
+        },
+        "utilities": {
+          "type": "array",
+          "description": "Ephemeral benchtop utility widgets exposed in the global Utility Pool, pinnable to the bench dock/topbar, and embeddable in protocol steps without polluting record.data.",
+          "items": { "$ref": "#/$defs/utility_contribution" }
+        },
+        "aimd_blocks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/aimd_block_contribution" }
+        },
+        "extensions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/extension_contribution" }
+        },
+        "routes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "api_prefix": {
+              "type": "string",
+              "pattern": "^/api/plugins/[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)+$"
+            },
+            "api_entrypoint": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_.]+:[a-zA-Z_][a-zA-Z0-9_]*$"
+            },
+            "web_routes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path", "entry_esm", "contract"],
+                "properties": {
+                  "path": { "type": "string", "pattern": "^/(?:[a-z0-9_-]+|:[a-zA-Z][a-zA-Z0-9_]*)(?:/(?:[a-z0-9_-]+|:[a-zA-Z][a-zA-Z0-9_]*))*$" },
+                  "entry_esm": { "type": "string", "minLength": 1, "maxLength": 256 },
+                  "contract": { "const": "dom-mount-v1" },
+                  "sandbox_mode": { "enum": ["shadow-dom", "csp-iframe"] },
+                  "required_domain": { "type": "string", "maxLength": 128 }
+                }
+              }
+            }
+          }
+        },
+        "menus": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "slot", "label", "route_path", "order"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$" },
+              "slot": { "enum": ["project.sidebar", "org.sidebar", "settings.nav"] },
+              "group": { "type": "string", "maxLength": 64 },
+              "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "icon": { "type": "string", "maxLength": 64 },
+              "route_path": { "type": "string", "pattern": "^/(?:[a-z0-9_-]+|:[a-zA-Z][a-zA-Z0-9_]*)(?:/(?:[a-z0-9_-]+|:[a-zA-Z][a-zA-Z0-9_]*))*$" },
+              "order": { "type": "integer", "minimum": 0, "maximum": 10000 }
+            }
+          }
+        },
+        "commands": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_./-]+\\.json$",
+            "maxLength": 256
+          }
+        },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "entrypoint", "timeout_ms"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+              "entrypoint": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_./@-]+:[a-zA-Z_][a-zA-Z0-9_]*$"
+              },
+              "schedule_cron": {
+                "anyOf": [{ "type": "string", "maxLength": 64 }, { "type": "null" }]
+              },
+              "timeout_ms": { "type": "integer", "minimum": 1000, "maximum": 86400000 }
+            }
+          }
+        },
+        "agent_skills": {
+          "type": "array",
+          "maxItems": 16,
+          "description": "Structured domain guidance, AIMD authoring snippets, and recommended operations exposed dynamically to external & in-container AI agents.",
+          "items": { "$ref": "#/$defs/agent_skill_contribution" }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "trust_tier": { "const": "third_party_worker" }
+        },
+        "required": ["trust_tier"]
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "type": "object",
+            "properties": {
+              "host_adapter": {
+                "type": "array",
+                "items": {
+                  "not": {
+                    "enum": ["tokens:ephemeral:issue", "secrets:project:read"]
+                  }
+                }
+              }
+            }
+          },
+          "dependencies": {
+            "type": "object",
+            "properties": {
+              "python_env": {
+                "type": "object",
+                "properties": {
+                  "execution_mode": {
+                    "enum": ["uv_worker", "container_worker"]
+                  }
+                }
+              },
+              "ts_runtime": {
+                "type": "object",
+                "properties": {
+                  "execution_mode": {
+                    "enum": ["quickjs_sandbox", "bun_worker", "container_worker"]
+                  }
+                }
+              }
+            }
+          },
+          "contributes": {
+            "type": "object",
+            "properties": {
+              "types": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "validator": {
+                      "type": "object",
+                      "properties": {
+                        "execution_mode": {
+                          "enum": ["quickjs_sandbox", "bun_worker", "uv_worker", "container_worker"]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "plugin_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)+$",
+      "maxLength": 128
+    },
+    "namespaced_uri": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)+/[a-z][a-z0-9-]*$",
+      "maxLength": 160
+    },
+    "capability_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(?::[a-z][a-z0-9_-]*)+$",
+      "maxLength": 128
+    },
+    "type_contribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type_uri",
+        "type_version",
+        "title"
+      ],
+      "properties": {
+        "type_uri": { "$ref": "#/$defs/namespaced_uri" },
+        "type_version": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "extends": {
+          "$ref": "#/$defs/namespaced_uri",
+          "description": "Optional parent type_uri to derive from. Inherits wire_value_schema, validator, serializers, widgets, and fallback unless explicitly overridden."
+        },
+        "preset_params": {
+          "type": "object",
+          "description": "Fixed/bound base-type parameters applied automatically to this derived type."
+        },
+        "density": {
+          "enum": ["inline", "compact", "panel"],
+          "description": "Optional layout density override when inheriting a parent widget without declaring a custom widgets block."
+        },
+        "default_role": {
+          "enum": ["context", "lineage", "input", "observation", "verdict"],
+          "description": "Optional default semantic field role inferred by the v2.0 protocol compiler."
+        },
+        "param_schema": { "type": "object" },
+        "wire_value_schema": { "type": "object" },
+        "validator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["entrypoint", "execution_mode"],
+          "properties": {
+            "entrypoint": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_./@-]+:[a-zA-Z_][a-zA-Z0-9_]*$"
+            },
+            "execution_mode": {
+              "enum": ["in_process_pure", "quickjs_sandbox", "bun_worker", "uv_worker", "container_worker"]
+            }
+          }
+        },
+        "serializers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mcp_policy", "tabular_codec"],
+          "properties": {
+            "mcp_policy": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["readable", "writable"],
+              "properties": {
+                "readable": { "type": "boolean" },
+                "writable": { "type": "boolean" },
+                "write_wire_schema": { "type": "object" },
+                "max_inline_bytes": { "type": "integer", "minimum": 256, "maximum": 10485760 }
+              }
+            },
+            "tabular_codec": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["supported"],
+              "properties": {
+                "supported": { "type": "boolean" },
+                "cell_format": {
+                  "anyOf": [{ "type": "string", "maxLength": 128 }, { "type": "null" }]
+                }
+              }
+            }
+          }
+        },
+        "widgets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["entry_esm", "contract", "modes", "css_isolation"],
+          "properties": {
+            "entry_esm": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "contract": { "enum": ["dom-mount-v1", "dom-mount-v2"] },
+            "modes": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "uniqueItems": true,
+              "items": { "enum": ["editor", "compact", "readonly", "diff"] }
+            },
+            "css_isolation": { "enum": ["scoped", "shadow-dom"] },
+            "density": {
+              "enum": ["inline", "compact", "panel"],
+              "description": "Optional layout density hint for responsive 12-column notebook composition."
+            },
+            "supported_densities": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "enum": ["cell", "inline", "panel"] },
+              "description": "Supported orthogonal densities for dom-mount-v2 widgets."
+            },
+            "footprint": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "default_span": { "enum": [3, 4, 6, 8, 12] },
+                "min_span": { "enum": [3, 4, 6, 12] },
+                "single_line_edit": { "type": "boolean" }
+              }
+            }
+          }
+        },
+        "fallback": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["strategy"],
+          "properties": {
+            "strategy": {
+              "enum": ["text_template", "file_card", "json_tree", "table_summary"]
+            },
+            "template": {
+              "anyOf": [{ "type": "string", "maxLength": 512 }, { "type": "null" }]
+            }
+          }
+        }
+      },
+      "if": {
+        "type": "object",
+        "properties": {
+          "extends": { "type": "string" }
+        },
+        "required": ["extends"]
+      },
+      "then": {
+        "type": "object"
+      },
+      "else": {
+        "type": "object",
+        "properties": {
+          "param_schema": { "type": "object" },
+          "wire_value_schema": { "type": "object" },
+          "validator": { "type": "object" },
+          "serializers": { "type": "object" },
+          "widgets": { "type": "object" },
+          "fallback": { "type": "object" }
+        },
+        "required": [
+          "param_schema",
+          "wire_value_schema",
+          "validator",
+          "serializers",
+          "widgets",
+          "fallback"
+        ]
+      }
+    },
+    "utility_contribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "utility_uri",
+        "utility_version",
+        "title",
+        "category",
+        "entry_esm",
+        "contract",
+        "css_isolation",
+        "config_schema",
+        "pinnable",
+        "multi_instance",
+        "topbar_pill_capable"
+      ],
+      "properties": {
+        "utility_uri": { "$ref": "#/$defs/namespaced_uri" },
+        "utility_version": { "type": "integer", "minimum": 1 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 500 },
+        "icon": { "type": "string", "maxLength": 64 },
+        "category": { "enum": ["timing", "calculation", "conversion", "training", "reference"] },
+        "entry_esm": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "contract": { "const": "utility-mount-v1" },
+        "css_isolation": { "enum": ["scoped", "shadow-dom"] },
+        "config_schema": { "type": "object" },
+        "telemetry_schema": { "type": "object" },
+        "pinnable": { "type": "boolean" },
+        "multi_instance": { "type": "boolean" },
+        "topbar_pill_capable": { "type": "boolean" }
+      }
+    },
+    "extension_point_declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "schema"],
+      "properties": {
+        "id": { "$ref": "#/$defs/namespaced_uri" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "schema": { "type": "object" }
+      }
+    },
+    "extension_contribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["point", "id", "data"],
+      "properties": {
+        "point": { "$ref": "#/$defs/namespaced_uri" },
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$" },
+        "data": { "type": "object" }
+      }
+    },
+    "aimd_block_contribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["block_uri", "block_version", "payload_schema", "validator_entrypoint", "fallback"],
+      "properties": {
+        "block_uri": { "$ref": "#/$defs/namespaced_uri" },
+        "block_version": { "type": "integer", "minimum": 1 },
+        "payload_schema": { "type": "object" },
+        "validator_entrypoint": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_./@-]+:[a-zA-Z_][a-zA-Z0-9_]*$"
+        },
+        "widget_entry_esm": {
+          "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 256 }, { "type": "null" }]
+        },
+        "fallback": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["strategy"],
+          "properties": {
+            "strategy": { "enum": ["text_template", "json_tree", "table_summary"] },
+            "template": {
+              "anyOf": [{ "type": "string", "maxLength": 512 }, { "type": "null" }]
+            }
+          }
+        }
+      }
+    },
+    "agent_skill_contribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "summary", "guidance_markdown"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{0,63}$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "when_to_use": { "type": "string", "maxLength": 600 },
+        "recommended_operations": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)+$",
+            "maxLength": 160
+          }
+        },
+        "aimd_snippets": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "aimd": { "type": "string", "maxLength": 2048 },
+              "toml": { "type": "string", "maxLength": 2048 }
+            }
+          }
+        },
+        "guidance_markdown": { "type": "string", "minLength": 1, "maxLength": 8192 }
+      }
+    }
+  }
+}

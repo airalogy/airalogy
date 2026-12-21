@@ -1,0 +1,31 @@
+{
+  "name": "@airalogy/plugin-llm-reports",
+  "version": "2.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "description": "Official Airalogy 2.0 L1 multimodal AI remote-job foundation plugin",
+  "airalogy": {
+    "pluginId": "airalogy.llm",
+    "contributes": []
+  },
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@airalogy/plugin-sdk": "workspace:*",
+    "@airalogy/protocol-kernel": "workspace:*",
+    "@airalogy/spec": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}

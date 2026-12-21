@@ -1,0 +1,20 @@
+{
+  "name": "@airalogy/guard-tests",
+  "version": "2.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@airalogy/extension-host": "workspace:*",
+    "@airalogy/server": "workspace:*",
+    "@airalogy/spec": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.2.7"
+  }
+}

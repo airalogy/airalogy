@@ -1,0 +1,105 @@
+name: Airalogy 2.1 TS-Native CI Gate
+
+on:
+  push:
+    branches: [main, feat/ts-native]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fullstack-ts-and-postgres:
+    name: Full-Stack TS, Guardrails, Sandbox, Web Shell & Live PG16 MCP E2E
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: airalogy
+          POSTGRES_PASSWORD: airalogy_ci_password
+          POSTGRES_DB: airalogy2
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U airalogy -d airalogy2"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.9"
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install the Linux worker dependency and PostgreSQL 16 clients
+        run: |
+          if [ ! -x /usr/lib/postgresql/16/bin/pg_dump ] || ! dpkg -s libseccomp2 >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client-16 libseccomp2
+          fi
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
+
+      - name: Build and test the workspace, production web startup and command transactions
+        env:
+          AIRALOGY_TEST_PG_URL: postgresql://airalogy:airalogy_ci_password@127.0.0.1:5432/airalogy2
+          AIRALOGY_TEST_PG_BACKUP: "1"
+        run: pnpm test:all
+
+      - name: Run live Bun server against PostgreSQL 16 + external 7-stage MCP E2E smoke (including find_tools & QuickJS run_code)
+        env:
+          AIRALOGY_DATABASE_URL: postgresql://airalogy:airalogy_ci_password@127.0.0.1:5432/airalogy2
+          AIRALOGY_DATA_DIR: /tmp/airalogy2-ci-data
+          AIRALOGY_AUTH_REQUIRED: "true"
+          AIRALOGY_PORT: "8000"
+        run: |
+          bun apps/server/dist/main.js &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/api/health && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/api/health >/dev/null
+          bun scripts/mcp-e2e-smoke.ts --base-url http://127.0.0.1:8000 --new-lab
+
+      - name: Build & smoke-test single-binary executable (bun build --compile)
+        run: |
+          bash scripts/build-binary.sh ./dist/airalogy
+          bash scripts/smoke-binary.sh ./dist/airalogy
+
+  docker-single-lab-build:
+    name: Single-Lab Docker Compose & Production Image Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.9"
+      - name: Validate Docker Compose configuration
+        run: docker compose -f deploy/single-lab/docker-compose.yml --profile maintenance config -q
+      - name: Build production TS/Bun Server image
+        run: docker build -f deploy/single-lab/Dockerfile.server -t airalogy-server:ci-test .
+      - name: Build offline lab maintenance tools
+        run: docker build -f deploy/single-lab/Dockerfile.server --target maintenance -t airalogy-maintenance:ci-test .
+      - name: Build optional Nginx Web Shell image
+        run: docker build -f deploy/single-lab/Dockerfile.web -t airalogy-web:ci-test .
+      - name: Start, seed, recreate and restore an isolated lab
+        run: bash scripts/smoke-single-lab.sh ci-test
+      - name: Check two replicas, failover and Linux worker isolation
+        run: bash scripts/smoke-multi-instance.sh ci-test

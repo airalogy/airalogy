@@ -1,0 +1,722 @@
+/* The actual app and the time controls are siblings. Only the canvas contracts.
+   No transform on the workspace: fixed dialogs and plugin overlays keep their viewport. */
+.time-scene,
+.shell-layout.is-traveling {
+  --time-left: clamp(58px, 4.5vw, 88px);
+  --time-right: clamp(128px, 9vw, 172px);
+  --time-top: clamp(min(36dvh, 292px), 27dvh, 300px);
+  --time-foot: clamp(62px, 7.6dvh, 78px);
+  --time-light: var(--paper-anodized);
+}
+.shell-layout.is-traveling {
+  position: fixed;
+  inset: var(--time-top) var(--time-right) var(--time-foot) var(--time-left);
+  z-index: 2;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-canvas);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.36),
+    0 2px 5px rgba(0, 0, 0, 0.18),
+    0 14px 45px rgba(0, 0, 0, 0.38);
+}
+.shell-layout.is-time-window {
+  height: 100dvh;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+.shell-layout.is-time-window:not(.mobile-mode) > .sidebar,
+.shell-layout.is-traveling:not(.mobile-mode) > .sidebar {
+  height: 100%;
+  min-height: 0;
+}
+.shell-layout.is-time-window > .main-area,
+.shell-layout.is-traveling > .main-area {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.shell-layout.is-traveling.mobile-mode.drawer-open {
+  z-index: 4;
+}
+.shell-layout.is-time-window.mobile-mode:not(.drawer-open) .sidebar {
+  visibility: hidden;
+}
+.shell-layout.is-time-window.mobile-mode:not(.drawer-open) .sidebar,
+.shell-layout.is-traveling.mobile-mode:not(.drawer-open) .sidebar {
+  box-shadow: none;
+}
+.time-scene {
+  color: var(--bg-surface);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.time-sky {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-canvas);
+}
+/* Keep a warm pool of light behind the receding pages. A loading document
+   shares the canvas color, so previews never flash dark on their way in. */
+.time-sky:has(+ .time-scene) {
+  background:
+    radial-gradient(
+      ellipse 78% 80% at 42% -10%,
+      color-mix(in srgb, var(--accent-soft) 24%, transparent),
+      transparent 92%
+    ),
+    radial-gradient(
+      ellipse 60% 88% at 100% 72%,
+      color-mix(in srgb, var(--paper-anodized) 7%, transparent),
+      transparent
+    ),
+    linear-gradient(155deg, var(--accent-hover), var(--text-primary) 74%);
+}
+.time-sky::before,
+.time-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='331' height='299'%3E%3Cg fill='white'%3E%3Ccircle cx='5' cy='23' r='.75'/%3E%3Ccircle cx='95' cy='144' r='.55'/%3E%3Ccircle cx='244' cy='103' r='1'/%3E%3Ccircle cx='118' cy='206' r='.6'/%3E%3Ccircle cx='311' cy='92' r='.6'/%3E%3Ccircle cx='249' cy='113' r='.4'/%3E%3Ccircle cx='48' cy='282' r='.6'/%3E%3Ccircle cx='171' cy='247' r='.7'/%3E%3Ccircle cx='205' cy='18' r='.55'/%3E%3Ccircle cx='59' cy='184' r='.9'/%3E%3Ccircle cx='136' cy='84' r='.55'/%3E%3Ccircle cx='304' cy='277' r='.6'/%3E%3C/g%3E%3C/svg%3E");
+  opacity: 0.48;
+}
+.time-sky::after {
+  background-size: 227px 203px;
+  background-position: 40px 20px;
+  transform: scaleX(-1);
+  opacity: 0.24;
+}
+.time-brand,
+.time-state,
+.time-exit,
+.time-enter,
+.time-date,
+.time-stepper button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.time-brand {
+  position: fixed;
+  top: 26px;
+  left: 30px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.15);
+}
+.time-scene button:is(.time-date, .time-exit, .time-enter),
+.time-ribbon button,
+.time-stepper button {
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  border: 0;
+  transition:
+    background-color 0.18s,
+    transform 0.28s var(--ease-out-expo),
+    opacity 0.2s;
+}
+.time-scene button:focus-visible:not(dialog button) {
+  outline: 2px solid var(--time-light);
+  outline-offset: 3px;
+}
+.time-stack {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.time-live-cover,
+.time-window {
+  position: absolute;
+  inset: var(--time-top) var(--time-right) var(--time-foot) var(--time-left);
+  border-radius: var(--radius-lg);
+  pointer-events: auto;
+}
+.time-window {
+  background: var(--bg-canvas);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 38%),
+    0 15px 44px rgb(0 0 0 / 35%),
+    0 -3px 15px rgb(0 0 0 / 18%);
+  transform-origin: center top;
+  overflow: hidden;
+  transition:
+    transform 420ms var(--ease-out-expo),
+    opacity 300ms,
+    filter 360ms,
+    clip-path 420ms var(--ease-out-expo),
+    inset 420ms var(--ease-out-expo),
+    border-radius 360ms var(--ease-out-expo);
+}
+.time-window iframe {
+  border: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.time-live-cover,
+.time-window[data-depth="0"] {
+  z-index: 3;
+  clip-path: inset(0 round var(--radius-lg));
+}
+@media (hover: hover) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  /* Expose more of the real page without reflowing or scrolling its contents. */
+  .time-live-cover,
+  .shell-layout.is-traveling {
+    clip-path: inset(0 round var(--radius-lg));
+    transition:
+      transform 420ms var(--ease-out-expo),
+      clip-path 420ms var(--ease-out-expo);
+  }
+  .time-scene:has(.time-select:hover) ~ .shell-layout.is-traveling,
+  .time-scene:not(.is-open)
+    .time-stack:has(.time-select:hover)
+    :is(.time-live-cover, .time-window[data-depth="0"]) {
+    transform: translateY(18dvh);
+    clip-path: inset(0 0 18dvh round var(--radius-lg));
+    transition-delay: 220ms;
+  }
+  .time-scene:not(.is-open) .time-stack:has([data-depth="2"] .time-select:hover) .time-window[data-depth="1"] {
+    transform: translateY(calc(-0.57 * var(--time-top) + 18dvh)) scale(0.82);
+    transition-delay: 220ms;
+  }
+}
+.time-window[data-depth="-1"] {
+  z-index: 4;
+  transform: translateY(74dvh) scale(1.14);
+  opacity: 0;
+  pointer-events: none;
+}
+.time-window[data-depth="1"] {
+  z-index: 2;
+  transform: translateY(calc(-0.57 * var(--time-top))) scale(0.82);
+  filter: brightness(0.9);
+}
+.time-window[data-depth="2"] {
+  z-index: 1;
+  transform: translateY(calc(12px - var(--time-top))) scale(0.61);
+  filter: brightness(0.77);
+}
+.time-window:not([data-depth="0"]) iframe {
+  pointer-events: none;
+}
+.time-scene button.time-select {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 48px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  cursor: pointer;
+  padding: 9px 20px;
+  background: linear-gradient(90deg, transparent 70%, var(--bg-canvas)) top / 100% 48px no-repeat;
+  border: 0;
+  font: inherit;
+}
+/* Keep the focus target in the exposed title bar. Extend pointer clicks to
+   the rest of the preview, clipped by its own window and any nearer page. */
+.time-select::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100dvh;
+}
+.time-select span {
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: var(--radius-control);
+  background: var(--paper-anodized);
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.time-scene button.time-select:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--accent-teal);
+}
+.time-window:has(.time-select:is(:hover, :focus-visible)) {
+  filter: brightness(1);
+}
+.time-select:is(:hover, :focus-visible) span {
+  color: var(--bg-surface);
+  background: var(--accent-teal);
+}
+.time-brand,
+.time-stepper,
+.time-footer {
+  z-index: 3;
+}
+.time-gesture {
+  position: fixed;
+  top: 23px;
+  right: 28px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--time-light);
+  font-size: 13px;
+}
+.time-stepper {
+  position: fixed;
+  left: 0;
+  width: var(--time-left);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.time-stepper button {
+  width: clamp(38px, 3.2vw, 50px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.12), transparent), rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+    inset 0 1px rgba(255, 255, 255, 0.31),
+    0 4px 16px rgba(0, 0, 0, 0.12);
+}
+.time-stepper button:hover:not(:disabled),
+.time-scene button.time-date:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+.time-stepper button:disabled {
+  cursor: default;
+  opacity: 0.3;
+}
+.time-stepper button:active:not(:disabled),
+.time-scene button:is(.time-enter, .time-exit):active {
+  transform: scale(0.94);
+}
+.time-footer {
+  position: fixed;
+  inset: auto 30px 0;
+  height: var(--time-foot);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+}
+.time-inspect {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  border: 0;
+  padding: 10px 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.time-inspect:hover {
+  color: var(--time-light);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.time-state {
+  justify-self: start;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+  gap: 7px;
+}
+.time-state span {
+  opacity: 0.65;
+}
+.time-scene button.time-date {
+  grid-column: 2;
+  letter-spacing: -0.025em;
+  font-size: clamp(18px, 1.5vw, 24px);
+  border-radius: var(--radius-md);
+  padding: 9px 15px;
+  gap: 12px;
+  background-color: transparent;
+  font-weight: 560;
+}
+.time-date small {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+  font-weight: 450;
+  letter-spacing: 0.01em;
+}
+.time-date svg {
+  opacity: 0.7;
+}
+.time-date small span,
+.time-enter-short {
+  display: none;
+}
+.time-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 6px;
+  white-space: nowrap;
+}
+.time-scene button:is(.time-enter, .time-exit) {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-radius: 100px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  font-size: 14px;
+  padding: 10px 18px;
+  font-weight: 600;
+}
+.time-scene button:is(.time-enter, .time-exit):hover {
+  background-color: var(--time-light);
+}
+.time-actions:has(.time-enter) button.time-exit {
+  color: var(--bg-surface);
+  background-color: transparent;
+  box-shadow: none;
+  font-weight: 500;
+  padding-inline: 12px;
+}
+.time-actions:has(.time-enter) button.time-exit:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+@media (max-width: 900px), (max-height: 540px) {
+  .time-scene,
+  .shell-layout.is-traveling {
+    --time-left: 14px;
+    --time-right: 14px;
+    --time-foot: calc(112px + env(safe-area-inset-bottom));
+    --time-top: clamp(128px, 30dvh, 260px);
+  }
+  .time-gesture {
+    display: none;
+  }
+  .time-window[data-depth="2"] {
+    transform: translateY(calc(12px - var(--time-top))) scale(0.69);
+  }
+  .time-inspect {
+    z-index: 4;
+  }
+  .time-scene button.time-select {
+    padding-inline: 10px;
+  }
+  .time-select span {
+    font-size: 14px;
+  }
+  .time-brand {
+    top: 10px;
+    left: 18px;
+    font-size: 13px;
+  }
+  .time-brand svg {
+    width: 16px;
+  }
+  .time-stepper {
+    top: auto;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: 18px;
+    width: auto;
+    flex-direction: row;
+    transform: none;
+    gap: 7px;
+  }
+  .time-stepper svg {
+    transform: rotate(-90deg);
+    width: 18px;
+  }
+  .time-state {
+    display: none;
+  }
+  .time-inspect {
+    position: fixed;
+    right: 10px;
+    top: 3px;
+    padding: 10px;
+  }
+  .time-inspect span {
+    display: none;
+  }
+  .time-date small span {
+    display: inline;
+  }
+  .time-footer {
+    inset: auto 18px env(safe-area-inset-bottom);
+    height: 62px;
+    pointer-events: none;
+  }
+  .time-footer button {
+    pointer-events: auto;
+  }
+  .time-scene button.time-date {
+    grid-column: 2;
+    gap: 6px;
+    font-size: 17px;
+    padding: 4px;
+    flex-wrap: wrap;
+  }
+  .time-actions:has(.time-enter) .time-exit span {
+    display: none;
+  }
+  .time-actions:has(.time-enter) button.time-exit {
+    position: fixed;
+    top: 4px;
+    right: 8px;
+    padding-inline: 10px;
+  }
+  .time-scene button:is(.time-enter, .time-exit) {
+    font-size: 13px;
+    padding: 10px 14px;
+  }
+}
+@media (max-width: 640px) {
+  .time-scene,
+  .shell-layout.is-traveling {
+    --time-left: 8px;
+    --time-right: 8px;
+  }
+  .time-scene button.time-select {
+    background: linear-gradient(90deg, transparent 42%, var(--bg-canvas) 60%) top / 100% 48px no-repeat;
+  }
+  .time-brand {
+    font-size: 0;
+    left: 12px;
+  }
+  .time-stepper {
+    left: 10px;
+    gap: 4px;
+  }
+  .time-stepper button {
+    width: 36px;
+  }
+  .time-footer {
+    inset-inline: 10px;
+    gap: 0;
+  }
+  .time-scene button.time-date {
+    font-size: 15px;
+    flex-direction: column;
+    gap: 1px;
+    flex-wrap: nowrap;
+  }
+  .time-date small {
+    font-size: 11px;
+  }
+  .time-date svg,
+  .time-enter svg,
+  .time-actions:not(:has(.time-enter)) .time-exit svg {
+    display: none;
+  }
+  .time-scene button:is(.time-enter, .time-exit) {
+    font-size: 12px;
+    padding: 10px 12px;
+  }
+}
+@media (max-width: 440px) {
+  .time-enter span:not(.time-enter-short) {
+    display: none;
+  }
+  .time-enter .time-enter-short,
+  .time-enter svg {
+    display: block;
+  }
+  .time-scene button.time-enter {
+    gap: 5px;
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 380px) {
+  .time-footer {
+    inset-inline: 6px;
+  }
+  .time-stepper {
+    left: 6px;
+    gap: 2px;
+  }
+  .time-date small {
+    font-size: 10.5px;
+  }
+  .time-scene button.time-date {
+    font-size: 14px;
+  }
+}
+@media (max-height: 540px) {
+  .time-scene,
+  .shell-layout.is-traveling {
+    --time-top: 22dvh;
+    --time-foot: 98px;
+  }
+  .time-window[data-depth="2"] {
+    visibility: hidden;
+  }
+  .time-window[data-depth="1"] {
+    transform: translateY(calc(8px - var(--time-top))) scale(0.78);
+  }
+  .time-brand {
+    display: none;
+  }
+  .time-inspect {
+    top: 0;
+    right: 0;
+  }
+  .time-footer {
+    height: 56px;
+  }
+}
+/* Once a page fills the screen, its time controls share the paper and ink
+   of the workspace. Keep them outside the scroll and plugin overlays. */
+.time-scene.is-open {
+  --time-strip: 40px;
+}
+.time-scene.is-open .time-window[data-depth="0"]:not(.time-preview-leave-active) {
+  inset: var(--time-strip) 0 0;
+  border-radius: 0;
+  clip-path: inset(0);
+  box-shadow: none;
+}
+.time-scene.is-open .time-window.time-preview-leave-active {
+  transition: opacity 200ms;
+  pointer-events: none;
+  z-index: 1;
+}
+.time-scene.is-open .time-preview-leave-to {
+  opacity: 0;
+}
+.time-ribbon {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 4px;
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--time-strip);
+  padding-inline: 12px;
+  z-index: 3;
+  color: var(--text-primary);
+  background: var(--paper-anodized);
+  border-bottom: 1px solid var(--border-default);
+  font-size: 13px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.time-ribbon button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  padding: 0 10px;
+  min-height: 32px;
+  font-size: inherit;
+  font-weight: inherit;
+  border-radius: var(--radius-control);
+  background: transparent;
+}
+.time-ribbon button:hover {
+  background: var(--bg-sidebar-hover);
+}
+.time-scene .time-ribbon button:focus-visible {
+  outline-color: var(--accent-teal);
+  outline-offset: -1px;
+}
+.time-ribbon button:last-child {
+  justify-self: end;
+}
+.time-ribbon kbd {
+  color: var(--text-secondary);
+  background: var(--paper-warm);
+  font: 11px var(--font-sans);
+  line-height: 1.5;
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  padding-inline: 4px;
+}
+.time-ribbon .time-instant {
+  font-weight: 450;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.time-ribbon .time-instant > svg:first-child {
+  color: var(--accent-teal);
+}
+.time-ribbon time {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  padding-left: 12px;
+  margin-left: 5px;
+  border-left: 1px solid var(--border-strong);
+}
+.time-ribbon time span {
+  margin-right: 4px;
+}
+.time-ribbon .time-short {
+  display: none;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .time-scene.is-open {
+    --time-strip: 44px;
+  }
+  .time-ribbon kbd {
+    display: none;
+  }
+  .time-ribbon button {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+@media (max-width: 640px) {
+  .time-ribbon {
+    padding-inline: 4px;
+    gap: 0;
+  }
+  .time-ribbon button:not(.time-instant) span,
+  .time-ribbon .time-basis,
+  .time-ribbon .time-long {
+    display: none;
+  }
+  .time-ribbon .time-short {
+    display: inline;
+  }
+  .time-ribbon .time-instant {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  .time-ribbon time {
+    font-size: 12px;
+    margin-left: 2px;
+    padding-left: 6px;
+  }
+}
+@media (max-width: 380px) {
+  .time-ribbon .time-short {
+    display: block;
+    margin: 0;
+  }
+  .time-ribbon .time-instant > svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shell-layout.is-traveling {
+    animation: time-arrive 390ms var(--ease-out-expo);
+  }
+  .time-scene:not(.is-open) .time-stack {
+    animation: time-arrive 390ms var(--ease-out-expo);
+  }
+}
+@keyframes time-arrive {
+  from {
+    transform: translateY(-12px) scale(0.974);
+    opacity: 0.75;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .time-scene.is-open .time-window.time-preview-leave-active,
+  .time-window {
+    transition: none;
+  }
+}

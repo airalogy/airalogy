@@ -1,0 +1,331 @@
+{
+  "lab": {
+    "entries": [
+      {
+        "field": "lab",
+        "source": "Mendel Genetics Lab",
+        "from": "en",
+        "translations": {
+          "zh-CN": "孟德尔遗传学实验室"
+        }
+      },
+      {
+        "field": "project",
+        "source": "孟德尔豌豆实验（1854–1856）",
+        "from": "zh-CN",
+        "translations": {
+          "en": "Mendel’s Pea Experiments (1854–1856)"
+        }
+      },
+      {
+        "field": "description",
+        "source": "从 34 个豌豆品种中筛出 22 个稳定品系，追踪 1856 年的 42 次杂交和首批收获。",
+        "from": "zh-CN",
+        "translations": {
+          "en": "Follow the selection of 22 stable lines from 34 pea varieties, the 42 crosses of 1856 and their first harvest."
+        }
+      },
+      {
+        "field": "description",
+        "source": "布尔诺圣托马斯修道院的豌豆实验教学模拟。打开 Knowledge 中的置顶导读，从纯系筛选读到首批杂交与收获。",
+        "from": "zh-CN",
+        "translations": {
+          "en": "A teaching simulation of the pea experiments at St Thomas’s Abbey in Brno. Open the pinned guide in Knowledge to follow pure-line selection, the first crosses and the harvest."
+        }
+      },
+      {
+        "field": "member",
+        "source": "Gregor Mendel（格雷戈尔·孟德尔）",
+        "translations": {
+          "en": "Gregor Mendel",
+          "zh-CN": "格雷戈尔·孟德尔"
+        }
+      },
+      {
+        "field": "member",
+        "source": "Cyrill Napp（西里尔·纳普院长）",
+        "translations": {
+          "en": "Cyrill Napp (Abbot)",
+          "zh-CN": "西里尔·纳普院长"
+        }
+      },
+      {
+        "field": "member",
+        "source": "Joseph Maresch（园丁约瑟夫·马雷施）",
+        "translations": {
+          "en": "Joseph Maresch (Gardener)",
+          "zh-CN": "园丁约瑟夫·马雷施"
+        }
+      },
+      {
+        "field": "member",
+        "source": "Joseph Lindenthal（约瑟夫·林登塔尔修士）",
+        "translations": {
+          "en": "Joseph Lindenthal (Friar)",
+          "zh-CN": "约瑟夫·林登塔尔修士"
+        }
+      }
+    ]
+  },
+  "projects": {
+    "pisum_study": {
+      "entries": [
+        {
+          "field": "title",
+          "source": "Observation on Bruchus pisi inside intact stored peas (28 Jan 1854)",
+          "from": "en",
+          "translations": {
+            "zh-CN": "完整贮藏豌豆中的豌豆象观察（1854 年 1 月 28 日）"
+          }
+        },
+        {
+          "field": "title",
+          "source": "Dispatch Advice: 14 Pisum Packets — Invoice INV-DC-1854-BEN01",
+          "from": "en",
+          "translations": {
+            "zh-CN": "发货通知 · 14 包豌豆种子（发票 INV-DC-1854-BEN01）"
+          }
+        },
+        {
+          "field": "title",
+          "source": "Delivery Note: 11 Pisum Varieties — INV-DC-1854-BRN02",
+          "from": "en",
+          "translations": {
+            "zh-CN": "送货单 · 11 个豌豆品种（INV-DC-1854-BRN02）"
+          }
+        },
+        {
+          "field": "title",
+          "source": "Dispatch Note: 9 Pisum Varieties — INV-DC-1854-VIE03",
+          "from": "en",
+          "translations": {
+            "zh-CN": "发货单 · 9 个豌豆品种（INV-DC-1854-VIE03）"
+          }
+        },
+        {
+          "field": "title",
+          "source": "Urgent Garden Watch: Pollen-dusted Bruchus pisi on Bed B-07 (V11)",
+          "from": "en",
+          "translations": {
+            "zh-CN": "花园急报 · B-07 花床的豌豆象沾有花粉（V11）"
+          }
+        },
+        {
+          "field": "title",
+          "source": "Extraordinary find in Bed C-06 (V14) — spontaneous variation?!",
+          "from": "en",
+          "translations": {
+            "zh-CN": "C-06 花床（V14）的意外发现，难道是自发变异？"
+          }
+        },
+        {
+          "field": "title",
+          "source": "Note left at glasshouse door — last night's gale & V05 sowing",
+          "from": "en",
+          "translations": {
+            "zh-CN": "温室门口的便条 · 昨夜大风与 V05 播种"
+          }
+        },
+        {
+          "field": "title",
+          "source": "Progress of the new glasshouse & practical pea lines for 1856",
+          "from": "en",
+          "translations": {
+            "zh-CN": "新温室进展和 1856 年可用的豌豆品系"
+          }
+        },
+        {
+          "field": "title",
+          "source": "Must we truly discard 10 characters we measured for two years?",
+          "from": "en",
+          "translations": {
+            "zh-CN": "两年间测量的 10 项性状，真的都要舍弃吗？"
+          }
+        },
+        {
+          "field": "title",
+          "source": "Vorladung Z. 412/1856 — Closed Written Examination on 5 May 1856",
+          "from": "en",
+          "translations": {
+            "zh-CN": "传票 Z. 412/1856 · 1856 年 5 月 5 日闭卷笔试"
+          }
+        },
+        {
+          "field": "title",
+          "source": "Vienna Watch Report (28 Apr - 2 May 1856): First 18 buds emasculated",
+          "from": "en",
+          "translations": {
+            "zh-CN": "赴维也纳期间的看护报告（1856 年 4 月 28 日至 5 月 2 日）首批 18 个花蕾已去雄"
+          }
+        },
+        {
+          "field": "title",
+          "source": "Blind check batch BLIND-01..03 (anonymized)",
+          "from": "en",
+          "translations": {
+            "zh-CN": "盲检批次 BLIND-01 · V03 干旱导致的浅凹种子"
+          }
+        },
+        {
+          "field": "title",
+          "source": "Follow-up reminder — sealed packet BLIND-03",
+          "from": "en",
+          "translations": {
+            "zh-CN": "提醒 · 密封样包 BLIND-03"
+          }
+        },
+        {
+          "field": "title",
+          "source": "1854-01-28 Bruchus pisi Dissection (20 Intact Stored Peas)",
+          "from": "en",
+          "translations": {
+            "zh-CN": "1854-01-28 豌豆象解剖观察（20 粒外观完整的贮藏豌豆）"
+          }
+        },
+        {
+          "field": "title",
+          "source": "1854-06-14 14:20 — Pollen-Dusted Bruchus pisi & Protocol v1.1.0 Upgrade",
+          "from": "en",
+          "translations": {
+            "zh-CN": "1854-06-14 14:20 沾有花粉的豌豆象与筛选方案 v1.1.0 升级"
+          }
+        },
+        {
+          "field": "title",
+          "source": "V14 Off-Type Triage (3 of 46 Plants) — Three Competing Hypotheses",
+          "from": "en",
+          "translations": {
+            "zh-CN": "V14 异型株排查（46 株中有 3 株）与三种假说"
+          }
+        },
+        {
+          "field": "title",
+          "source": "1855-11-08 — Trimming 18 Candidate Characters to 7 Core + 1 Side-Branch (TH-07 Closed)",
+          "from": "en",
+          "translations": {
+            "zh-CN": "1855-11-08 将 18 项候选性状精简为 7 项核心性状与 1 项旁支（TH-07 结案）"
+          }
+        },
+        {
+          "field": "title",
+          "source": "1856-05-12 — Return from Vienna, Exam Withdrawal & 40-Bud Handoff Audit (TH-01 Closed)",
+          "from": "en",
+          "translations": {
+            "zh-CN": "1856-05-12 维也纳归来、退出考试与 40 个花蕾的交接复核（TH-01 结案）"
+          }
+        },
+        {
+          "field": "title",
+          "source": "暂停实验二并表：1856 首季正反交开荚核验与 1857 备播裁决 (6 Aug 1856)",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Hold the combined table for experiment two · Reviewing the 1856 reciprocal crosses and preparing for 1857 (6 Aug 1856)"
+          }
+        },
+        {
+          "field": "title",
+          "source": "导读 · 孟德尔豌豆实验（1854–1856）",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Reading guide · Mendel’s Pea Experiments (1854–1856)"
+          }
+        },
+        {
+          "field": "title",
+          "source": "Selection Criteria for Experimental Plants (Three Rules)",
+          "from": "en",
+          "translations": {
+            "zh-CN": "试验植物的三项选择标准"
+          }
+        },
+        {
+          "field": "title",
+          "source": "Bouche 47-Variety Framework & 34-Variety Screening Plan",
+          "from": "en",
+          "translations": {
+            "zh-CN": "Bouche 的 47 个品种框架与 34 个品种筛选计划"
+          }
+        },
+        {
+          "field": "title",
+          "source": "Field Pest Watch: Bruchus pisi (Pea Weevil)",
+          "from": "en",
+          "translations": {
+            "zh-CN": "田间害虫观察 · 豌豆象（Bruchus pisi）"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:02ae48a9a732bfbf65c58eb9fb8109281de4e7b627e6b895cec963c9048426c8",
+          "from": "en",
+          "translations": {
+            "zh-CN": "格雷戈尔修士：\n\n今晨真是不同寻常！矮生白花的 V14 花床（C-06）里竟有三株长到了 6 英尺以上，开着鲜艳的紫花，叶腋泛红。其余 43 株却只有约 1.1 英尺高，开的全是白花！\n\n这难道还不能证明眼前自发出现了新品种吗？该不该在账册中把它记作已证实的突变？就连 Gartner 也会惊叹吧！\n\n激动不已的林登塔尔"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:0124673bc112f09285b0d85216d1d8e7788fbf3343d62d39c216a5808fbd2f6e",
+          "from": "en",
+          "translations": {
+            "zh-CN": "格雷戈尔修士：\n\n祝您在维也纳一切平安，周一考试顺利。温室和围墙内的花床一切如常。我使用您授予的受限凭证，已为首批 18 个金黄色花蕾去雄并套袋。花瓣超出花萼约 1 mm，每次都移除全部 9+1 枚雄蕊并擦净镊子。天气依旧凉爽干燥。\n\n林登塔尔"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:957674a74620a4b745efdffbbe50e76a4aed718d923b01aa79a8536564a7b6b8",
+          "from": "en",
+          "translations": {
+            "zh-CN": "格雷戈尔修士：\n\n愿您 5 月 5 日的笔试顺利。周二天气转暖，几个花蕾比预计开得快。本周约有 4 朵花的花药已经裂开，柱头上可见散落的花粉。我在这批记录中单独做了标记，如实记下了情况。EXP-01 和 EXP-02 还有几组正反交没来得及完成。\n\n祈愿您平安归来。\n林登塔尔"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:eb3beb9ef26fd23a83faec16041d868498febf22d565afbae075005f87179022",
+          "from": "en",
+          "translations": {
+            "zh-CN": "格雷戈尔修士：\n\n修道院得知您明早就要回来了。受托看护的 40 个花蕾都已通过受限凭证封存提交，没有超过 45 次的上限。正常批次和标有花粉异常的批次都在等待您复核。每张标签仍系在原来的茎上。\n\n愿您在回程的马车上好好休息。\n林登塔尔"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:15350c58b6ecb365f88a9809281a75b20b934105182bbb1962811fb9004e8d49",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Why screen before crossing?\n\nStart in Knowledge with Three Rules, Screening Plan and Field Pest Watch. Which traits remain stable? How can foreign pollen be excluded? Do the offspring remain fertile?\n\nWhy keep 22 of the 34 varieties?\n\nIn Analysis, open the two-season screening report and follow its snapshot to Records. Find the unusual V14 observations, compare C-06 with Q-01 on the Spatial Map and look for the added observation in the two versions of the screening form in Protocols.\n\nHow were the 42 crosses recorded?\n\nUse Pedigree to examine reciprocal crosses, compare the drawings in Files, then read the second progress report. Review the crossing and harvest records and distinguish observations from ideas that still need testing.\n\nThis is a historical teaching simulation. Dates, characters and data illustrate research record keeping. Do not cite them as original historical documents."
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:bbfb155cd09aad08adaaf29fe29ce176ef60da8429da776cdcf88f7a2ca3e6b5",
+          "from": "en",
+          "translations": {
+            "zh-CN": "拿起镊子之前，试验植物必须符合三项严格条件。（1）具有稳定的区别性状（constante differirende Merkmale）。（2）开花时，杂种必须能隔绝外来花粉，或易于采取防护。（3）杂种及后代的育性在各代间没有明显下降。豌豆属（Pisum）的龙骨瓣闭合紧密，在露地和温室盆栽中都易于种植，因而很适合这项研究。\n\n已确认豌豆属（Pisum）适合开展为期两年的稳定类型（constante Formen）筛选。"
+          }
+        }
+      ],
+      "protectedTerms": ["Pisum", "Bruchus pisi", "V14"],
+      "glossary": {
+        "botany.pisum": {
+          "labels": {
+            "en": "Pisum",
+            "zh-CN": "豌豆属"
+          },
+          "teaching": {
+            "en": "The botanical genus name. The original Latin name remains in the source.",
+            "zh-CN": "Pisum 是豌豆属的拉丁学名。"
+          }
+        },
+        "genetics.reciprocal": {
+          "labels": {
+            "en": "reciprocal crosses",
+            "zh-CN": "正反交"
+          },
+          "teaching": {
+            "en": "The two parental lines exchange roles.",
+            "zh-CN": "两组杂交中，亲本互换父母本角色。"
+          }
+        }
+      }
+    }
+  }
+}

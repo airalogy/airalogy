@@ -1,0 +1,599 @@
+{
+  "lab": {
+    "entries": [
+      {
+        "field": "lab",
+        "source": "豌豆基因组实验室",
+        "from": "zh-CN",
+        "translations": {
+          "en": "Pea Genomics Lab"
+        }
+      },
+      {
+        "field": "project",
+        "source": "给孟德尔的回信（1865–2025）",
+        "from": "zh-CN",
+        "translations": {
+          "en": "Letters to Mendel (1865–2025)"
+        }
+      },
+      {
+        "field": "description",
+        "source": "397 株豌豆中，有 32 株让研究员停下了笔。先读 Mail 里的来信，在 Records 对照两代人的计数，再到 Protocols 写下你的回信。人物通信为教学虚构。",
+        "from": "zh-CN",
+        "translations": {
+          "en": "Of 397 peas, 32 made the researcher pause. Start with Mail, compare the counts from the two eras in Records, then write your reply in Protocols. The letters are fictional teaching material."
+        }
+      },
+      {
+        "field": "description",
+        "source": "深圳，2025 年。打开 Mail，读《那 32 株，您会记在哪一栏？》。这是一次虚构的跨时空通信，计数取自两篇公开论文。",
+        "from": "zh-CN",
+        "translations": {
+          "en": "Shenzhen, 2025. Open Mail and read “Which column would you put those 32 plants in?” These letters across time are fictional. The counts come from two published papers."
+        }
+      },
+      {
+        "field": "member",
+        "source": "Gregor Mendel（格雷戈尔·孟德尔）",
+        "translations": {
+          "en": "Gregor Mendel",
+          "zh-CN": "格雷戈尔·孟德尔"
+        }
+      },
+      {
+        "field": "member",
+        "source": "沈知遥（遗传学教师）",
+        "translations": {
+          "en": "Shen Zhiyao (Genetics instructor)",
+          "zh-CN": "沈知遥（遗传学教师）"
+        }
+      },
+      {
+        "field": "member",
+        "source": "林砚（统计遗传学研究员）",
+        "translations": {
+          "en": "Lin Yan (Statistical geneticist)",
+          "zh-CN": "林砚（统计遗传学研究员）"
+        }
+      },
+      {
+        "field": "member",
+        "source": "杜若（种质档案员）",
+        "translations": {
+          "en": "Du Ruo (Germplasm archivist)",
+          "zh-CN": "杜若（种质档案员）"
+        }
+      },
+      {
+        "field": "project",
+        "source": "孟德尔的七对性状 · 从种质库到基因组（2019–2025）",
+        "from": "zh-CN",
+        "translations": {
+          "en": "Mendel’s Seven Trait Pairs · From Seed Bank to Genome (2019–2025)"
+        }
+      },
+      {
+        "field": "description",
+        "source": "一袋种子带着两个编号来到深圳。六年后，32 株看上去普通的豌豆改变了我们写下的结论。从 Knowledge 置顶的《第一袋种子》读起。依据 Feng 等的 Nature 论文和公开数据进行教学复原，日记、会议和往来为虚构。",
+        "from": "zh-CN",
+        "translations": {
+          "en": "A bag of seeds arrived in Shenzhen with two identifiers. Six years later, 32 ordinary-looking peas changed our conclusions. Start with “The First Bag of Seeds”, pinned in Knowledge. This teaching reconstruction draws on the Nature paper by Feng et al. and public data. Diaries, meetings and letters are fictional."
+        }
+      }
+    ]
+  },
+  "projects": {
+    "letters_to_mendel": {
+      "entries": [
+        {
+          "field": "title",
+          "source": "那 32 株，您会记在哪一栏？",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Which column would you put those 32 plants in?"
+          }
+        },
+        {
+          "field": "title",
+          "source": "同样缢缩的豆荚，标签能写成一样吗？",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Both pods are constricted. Should their labels match?"
+          }
+        },
+        {
+          "field": "title",
+          "source": "从 C-06 寄来的三个问号",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Three question marks from C-06"
+          }
+        },
+        {
+          "field": "title",
+          "source": "论文与数据出处",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Paper and data sources"
+          }
+        },
+        {
+          "field": "title",
+          "source": "C-06 的三株与论文里的 32 株",
+          "from": "zh-CN",
+          "translations": {
+            "en": "The three plants in C-06 and the 32 in the paper"
+          }
+        },
+        {
+          "field": "title",
+          "source": "七对性状对照表 · 荚色、荚形与花的位置",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Seven trait pairs · Pod colour, pod shape and flower position"
+          }
+        },
+        {
+          "field": "title",
+          "source": "从这里开始 · 给孟德尔的回信",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Start here · Letters to Mendel"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:06990b42e67da2beeb56fd19a17be226a8ef38215814a02efa44d37fdf46462d",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Dear Mr Mendel,\n\nLast night I copied the figures from your sixth experiment onto a sheet of paper. There were 651 plants with axillary flowers and 207 with terminal flowers. On the back I wrote another set of figures I had just read.\n\nOf 397 pea plants, 32 looked quite ordinary by flower position, yet carried a recessive change associated with broadening of the stem tip. I have drawn two columns. Which would you put them in?\n\nLin Yan, Shenzhen\n\n[Teaching fiction · Imagined correspondence across time. Dates follow the classroom narrative.]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:97d2f6cadb36bbf21b8d3f267862d1dc91248d0e750927c5f2ed217eaedd37bb",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Dear Mr Lin,\n\nThank you for sending the two tables. I turned the second sheet over twice and still could not find the headings of those two columns.\n\nIf you ask where the flowers grow, I shall record where I see them. If you ask what this plant will pass to its offspring, I must ask you for the next page.\n\nOne more thing. Were those three hundred and ninety-seven all the plants examined in the garden, or only the ones carrying the change you describe? Until that is clear, I dare not calculate.\n\nGregor Mendel, Brno, 1866\n\n[Teaching fiction · Imagined correspondence across time. Dates follow the classroom narrative.]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:bf5d7dcbee6c3087a12aa303e414cabbb447b63b68fe2a2d7129919407307887",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Dear Sir,\n\nWe assessed 397 plants in all. Your question made me cross out “penetrance” in my report. Dividing 32 by 397 gives about 8.06%. That tells us only what fraction of the plants were exceptions of this kind.\n\nI found the next page you requested. Extended Data Fig. 7 and the records for the next generation support a role for another genetic difference. For now it goes by Mfa. I shall leave the box for its precise identity blank.\n\nLin Yan\n\n[Teaching fiction · Imagined correspondence across time. Dates follow the classroom narrative.]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:3e7fe94ce1d24b2ad61de51e312a529d36212ac83494bbf732069048d00dfe39",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Dear Ms Shen,\n\nIt was a pleasure to hear from you. Please also print the back of Mr Lin’s sheet for the students. If the two tables are cut apart, someone might think I counted those three hundred and ninety-seven plants in Brno myself.\n\nI still owe the students a question. When flowers grow on the side of a branch and the stem tip is somewhat flat and broad, who will write a sentence about this pea that says neither too much nor too little?\n\nGregor Mendel\n\n[Teaching fiction · Imagined correspondence across time. Dates follow the classroom narrative.]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:e0568419115293186338c16e1ea57ed4d24f2b2246fa9fbe3887abdf88423bcb",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Zhiyao,\n\nI made two cards for the fourth experiment. I drew pods on the first and wrote 882 and 299 underneath. On the second I wrote P and V. Only when I put them together did I realise I could not answer the question on the back of the second card. Which did Mendel have?\n\nDu Ruo\n\n[Teaching fiction · Imagined correspondence across time. Dates follow the classroom narrative.]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:1fa54320c1bb6a0e1eb1bff0c417109382b0afb4f3736bde2dfccb99354ffa57",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Du Ruo,\n\nPrint the question mark too. The paper says both pathways may affect the pod wall. The earlier text gives us pod shape. Please put the green and yellow pods from the fifth experiment on a separate page so the students do not confuse immature pod colour with the colour inside mature seeds again.\n\nShen Zhiyao\n\n[Teaching fiction · Imagined correspondence across time. Dates follow the classroom narrative.]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:e130da3c83488847e0da2089bf8eda0801a16104c8b2c4f5b5df3f83642551ad",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Dear Mr Mendel,\n\nIt is past eleven at night in Shenzhen. In the old garden archive I found a slip for C-06. Three plants in the V14 bed were taller than their neighbours, with violet flowers crowded at the stem tip.\n\nTonight I read a study of peas with similarly crowded flowers. I nearly changed the labels on those three plants.\n\nDu Ruo\n\n[Teaching fiction · Imagined correspondence across time. Dates follow the classroom narrative.]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:0934dbd981c34ba367942beb5dc14add53c8c2ed18962e4971cd6e989c51aa28",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Dear Ms Du,\n\nThank you for leaving the labels alone. That year I first went looking for another packet of seeds sent by the same merchant. It took quite some time. Please give what we saw in the garden and what you read in the new paper a line each.\n\nTwo lines close together need not describe the same pea.\n\nGregor Mendel\n\n[Teaching fiction · Imagined correspondence across time. Dates follow the classroom narrative.]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:8d6ebc840f378c8f105471a24d0c56719766c2ccd6bce09add15aeb259a3395c",
+          "from": "zh-CN",
+          "translations": {
+            "en": "The three plants of 1854\n\nIn the teaching simulation at Mendel Genetics Lab, three V14 plants in bed C-06 were off-types. The old notes list V08 from the same supplier for comparison and leave an open question at Q-01. Separate what was seen at the time from the explanation proposed later.\n\nThe 32 plants of 2025\n\nThe 32 plants in the modern paper belong to the JI2822 × JI0816 family. They were scored as wild type by appearance yet carried a recessive variant.\n\nOn both pages, the researchers paused. The archive asks about the identity of the material. The modern study asks how genotype relates to visible traits. V14, V08 and the bed numbers belong to the teaching story. There is no evidence linking them to the accessions in the paper. Keep both sets of identifiers separate.\n\nCheck the modern study\nhttps://pmc.ncbi.nlm.nih.gov/articles/PMC12221995/#Fig11"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:85b730c3ecf853ff0a60e414f562361711e25894d74264559fc5d3609730fbd5",
+          "from": "zh-CN",
+          "translations": {
+            "en": "A reply 160 years later\n\nIn 1865 Mendel presented his research on pea hybrids in Brno. His paper appeared the following year. On 23 April 2025, a new pea study appeared online. Our class brings the two moments together.\n\nStart with Mail. Open “Which column would you put those 32 plants in?” Read Lin Yan’s letter and consider your answer before you see which page Mendel asks him for.\n\nFind two tables in Records. Look for row 06 in the old table and row 05 in the modern evidence cards. Tell your neighbour what 858 and 397 each count. Analysis contains two reviews with data snapshots.\n\nReturn to the old garden. Switch to Mendel Genetics Lab and search Knowledge for V14 or Mail for C-06. After reading about the three plants, return here for Du Ruo’s letter. Do not assign modern genotypes to plants in the old garden.\n\nYour turn to write. Form 03 in Protocols saves only the classroom reply. Workflows shows a complete evidence review.\n\nPeople in the story\n\nShen Zhiyao leads the seminar, Du Ruo checks the archive and Lin Yan handles statistics. All three are fictional. Mendel shares the same account across labs. His imagined replies draw on his published work. They cannot be cited as historical sources. See “Paper and data sources” for the actual research credits."
+          }
+        }
+      ],
+      "protectedTerms": ["Mfa", "Fa", "fa", "PsCIK2/3", "V14", "F₂", "F₃"],
+      "glossary": {
+        "genetics.penetrance": {
+          "labels": {
+            "en": "penetrance",
+            "zh-CN": "外显率"
+          },
+          "teaching": {
+            "en": "Among individuals with the genotype, what proportion show the trait? The 397 include every plant assessed.",
+            "zh-CN": "带有特定基因型的个体中，有多少表现出相应性状？这封信里的 397 株包含全部受评个体。"
+          }
+        },
+        "genetics.wild_type": {
+          "labels": {
+            "en": "wild type",
+            "zh-CN": "野生型"
+          },
+          "teaching": {
+            "en": "Here the score describes appearance. It cannot establish the genotype alone.",
+            "zh-CN": "这里按外观评定，单凭这一项无法确定基因型。"
+          }
+        }
+      }
+    },
+    "mendel_pea_g2p": {
+      "entries": [
+        {
+          "field": "title",
+          "source": "第一袋种子，能不能只留一个名字？",
+          "from": "zh-CN",
+          "translations": {
+            "en": "The first bag of seeds. Could we keep just one name?"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:2ddf69abc2c5ce00c582b0168db1e8f99c55e7ded31ae11632af646ec73dacee",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Du Ruo, one small request before the project starts. The compartments in the drawer are narrow. Could we put just the name on each label? The first batch of cards goes to print tomorrow.\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:7caabe9178a3f45aeacf3ae0228a4e93c8a9192719c0d9e2f67c2cd483a4a7be",
+          "from": "zh-CN",
+          "translations": {
+            "en": "I left a sample card on your desk. Look at the back. Even a single accession can have several old names. I’d go down a font size to keep both the Norwich and Shenzhen numbers. If someone sends back half a label one day, we’ll still have a chance of finding the other half.\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:3be4d1010b5f8ca676eebdaffafc90edf91a785547645762c353d5c73397acfe",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Agreed. Print the two identifiers in columns on the front and the names on the back. Please include where the old collection came from. Someday the person reading that card will care even more about its origins than we do.\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "title",
+          "source": "“黄色”这一栏，究竟在看哪里？",
+          "from": "zh-CN",
+          "translations": {
+            "en": "What exactly were we looking at in the “yellow” column?"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:cd5de3104a9121c67a081353879739d5acf8222acf188ceb36167e741b75a994",
+          "from": "zh-CN",
+          "translations": {
+            "en": "The old sheet says yellow, another year says green. I nearly flagged a contradiction. Then I turned the page over and realised that people might have filled in the two sheets in different seasons. Do you still have the headings?\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:5a76ed21984334b0aff7e8a384f0e06b5c59aacd0ba17a53d81010891c04427c",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Yes. The first asks about the colour inside a seed when you split it open. The other asks about an immature pod. When you see the same word twice, first ask yourself what you are holding.\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:81fff38b0dd983d603af8bbc02d5dd3405adc2f1d1dbd02f308efbcb33f9c63a",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Starting this season, I’m recording the organ, site and year together. If a box was left blank in Shenzhen, we can’t fill in a zero for it in Harbin.\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "title",
+          "source": "SZPS0003 和 SZPS0004，先把这两行留下",
+          "from": "zh-CN",
+          "translations": {
+            "en": "SZPS0003 and SZPS0004 — keep both rows for now"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:3a9b62575628dfb4b5d483afdea46e08da4e22a614dc62d16ed518e0b83ac3c0",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Both tables have 697 accessions. When I sort by the Shenzhen labels, just two have their UK numbers crossed. One reads 30.3 and the other 27.7. If I swap the names back now, how will anyone know I touched them?\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:a5d42c20c2803fb1f47f0b4b0431b5a3595edabd275c677db819bc27a5f96bd1",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Leave both rows alone. Keep the original row numbers and hold off attaching these two heights to the passport records. Send me both original tables and spell out which comparisons are on hold in the report.\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:736de9afb07692733561198065958772b3f16dd874c89df2b740cc0258c31cf7",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Let the analysis of each table continue separately. We’ll decide whether to merge once we have independent evidence from the labels. Please add this to the handover log.\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "title",
+          "source": "JI1713 看起来很普通",
+          "from": "zh-CN",
+          "translations": {
+            "en": "JI1713 looks quite ordinary"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:40c49f4dab6f18dc7145deebef496e49e265730de4314793cd317aed8d2b8d37",
+          "from": "zh-CN",
+          "translations": {
+            "en": "I found the one you asked for. JI1713, ordinary axillary flowers. I went back twice and still couldn’t see the cluster of flowers you drew beside the figure.\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:ba1826d0f61b22d21412f78e82b2a440e2b88d170758fd31fe080fb303fd2099",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Please take down the single-gene explanation I drew yesterday. There are 32 plants in one family that would make my drawing wrong. What worries me most is that with a different denominator, this number tells a completely different story.\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:a30060ba9ec131075a6d4e765db1b76ffed717f2af8321a956e3bf91fc000a7c",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Keep two columns on the slide, one for observed flower position and one for the genetic marker. Leave room for the plants in the next generation that show only faint signs, too.\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "title",
+          "source": "原稿边上那个问号，能删了吗？",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Can we erase that question mark in the margin yet?"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:306ece51912f044825df6f10e0922e4dde5ea7d3edd20a9e421b5c069b65f2b3",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Someone in the review class asked why only seven pairs of traits take centre stage. Can you find a story among the other observations that stands on its own?\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:ba1b11caeffc53caa79013234f6044e89d2be4e8453df7db64fb674f40b3ae8f",
+          "from": "zh-CN",
+          "translations": {
+            "en": "I chose pod width and hundred-seed weight. They point to the same interval, yet we are clearly measuring different things. I’ll include both the material and the growing conditions in the figure caption.\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:aa069e3eef6ea505a014e8ea7aeee0748e36a54ef5fc39984ca65d62ea0b0ab3",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Please leave that question mark for now. Someone asked what a mature pod looks like in the end. We answered with a plot of expression levels. My row for V still says “candidate”.\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "title",
+          "source": "给布尔诺 · 这一回，您会把哪一笔圈出来？",
+          "from": "zh-CN",
+          "translations": {
+            "en": "To Brno · Which entry would you circle this time?"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:e61bdbbeaf649cb289ea6c9c8b46305b1cdf8a1c21a7b20fbe9dc1f23294ad5a",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Tomorrow we plan to put two tables side by side. One shows your counts of flower positions. In the other, some plants look ordinary, but their markers made us pause. Which entry would you circle first?\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:527351fb56759942df99f6192fbaecfa628b6d1bd40a3f433d59233215274a30",
+          "from": "zh-CN",
+          "translations": {
+            "en": "I would circle the column heading first. If you ask where the flowers grow, I can walk into the garden and tell you. If you ask what their offspring will look like next year, I shall have to leave another page beside it.\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:52cc4b152d02db987e8f029e18bdc3fff0f74bb2c798ceb984c9365e6687e22d",
+          "from": "zh-CN",
+          "translations": {
+            "en": "The page is ready. Put the letter with those 32 plants. That page is where the next reply will begin.\n\n[Teaching fiction · Internal lab correspondence]"
+          }
+        },
+        {
+          "field": "title",
+          "source": "改稿簿 · 395 和 397 之间的两株",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Revision log · The two plants between 395 and 397"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:95a51e79bbc45d140965756b22aa622493f9e1718f0c920fc8227ea96f88218f",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Turn to page 13 on bioRxiv or page 16 on Research Square. Line 312 of both public versions says 32/395. In the Flower position section of the Nature paper, the figure becomes 32/397.\n\nCompare the 405 rows in Research Square S19 and final S20 in order, column by column. The labels and four phenotype values match. The two tables alone cannot explain why the totals assessed differ by two plants. The revision history of notebook 08, “32 plants · Which denominator?”, preserves both versions.\n\nLine 328 on the same page mentions 74 additional agronomic traits. Preprint S27 lists 81 traits, final S37 lists 79 and the text now refers to 72 additional traits. The names and abbreviations vary between tables. Subtraction alone cannot tell us which two were removed.\n\nThe preprints became public on 3 June 2024 and 12 June 2024 respectively. No public table maps them one to one to the version numbers in the peer review file.\n\nhttps://doi.org/10.1101/2024.05.31.596837\nhttps://doi.org/10.21203/rs.3.rs-4509291/v1\n\nTeaching reconstruction · Public sources from Feng et al. (Nature, 2025). The platform entries, dialogue and unpublished work dates are simulated."
+          }
+        },
+        {
+          "field": "title",
+          "source": "七对性状，为什么 S46 写了八行",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Seven pairs of traits. Why does S46 have eight rows?"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:cf2cd39614a11f613132719d5658aa0acbe19ba121bf474ea01d2e9400763cf1",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Arrange the seven pairs by the part of the plant observed. The page on pod shape needs space for two loci.\n\n1. Round or wrinkled seed · R, starch branching enzyme.\n2. Yellow or green cotyledons · I, magnesium dechelatase involved in chlorophyll breakdown.\n3. Seed coat and flower colour · A, anthocyanin regulation.\n4. Stem length · Le, gibberellin metabolism.\n5. Immature pod colour · Gp, chlorophyll synthase ChlG.\n6. Mature pod shape · P and V, see the candidate evidence for PsCLE41 and PsMYB26 respectively.\n7. Flower position · Fa, PsCIK2/3, with a modifying effect from Mfa.\n\nMapping in modern material cannot identify with certainty the accession Mendel used. S46 summarises the main findings. Use the paper and peer review file to judge the strength of each conclusion.\n\nTeaching reconstruction · Public sources from Feng et al. (Nature, 2025). The platform entries, dialogue and unpublished work dates are simulated."
+          }
+        },
+        {
+          "field": "title",
+          "source": "交接簿 · 哪几行暂时不能合并",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Handover log · Which rows must stay separate for now?"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:ffc60fcc72adbd12b8b4dd87e399885f08714d745d84c5ce0625dbf619743861",
+          "from": "zh-CN",
+          "translations": {
+            "en": "① S1 rows 78 and 79 and S7 rows 9 and 24. Keep both pairings pending independent evidence for the identifiers.\n② S20 rows 74 and 75 and rows 302 and 303. Transcribe repeated labels as they appear. Removing duplicates cannot replace family selection.\n③ S37 and S38. Eight abbreviations on each side lack exact matches. We made no fuzzy substitutions.\n\n④ The authors reported 32 plants in the family they assessed. S20 alone does not identify all of them.\n⑤ The full mechanism of PsMYB26, the precise identity of Mfa and the correspondence with the original historical material still need evidence.\n\nWe retained the source files for every open item. Completing the workflow means only that the material has been organised.\n\nTeaching reconstruction · Public sources from Feng et al. (Nature, 2025). The platform entries, dialogue and unpublished work dates are simulated."
+          }
+        },
+        {
+          "field": "title",
+          "source": "评审文件怎么读 · 第 1 页和第 29 页之间",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Reading the peer review file · From page 1 to page 29"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:decf8b8c9c39e07b2ba10d13c7f7af71713954dcb94b7549c301845f5c131538",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Read the two sets of comments on pages 1–5 of the original, noting the printed version numbers. The authors’ long response begins on page 6. The next set of point-by-point replies begins on page 28. Use the PDF page numbers, which differ from the numbers in the footers.\n\nTry one question. Pages 4–5 ask whether PsCLE41 and PsCLE42 are two genes. On pages 29–30 the authors specify the reference assembly they used. Now check the P row of S46.\n\nNotebook 11 in Records is organised by question. The discussions in Mail belong to classroom characters and cannot be quoted as reviewers’ words. We did not invent missing versions or editorial decision letters.\n\nTeaching reconstruction · Public sources from Feng et al. (Nature, 2025). The platform entries, dialogue and unpublished work dates are simulated."
+          }
+        },
+        {
+          "field": "title",
+          "source": "资料室 · 从论文到 1,959 个测序文件",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Archive · From the paper to 1,959 sequencing files"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:dfb8e2b69b79ea0b24c45aee546c7b787660a57ef09af6f9765ee7eb10c857e6",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Feng, C. et al. Genomic and genetic insights into Mendel’s pea genes. Nature 642, 980–989 (2025).\n\nhttps://doi.org/10.1038/s41586-025-08891-6\nhttps://pmc.ncbi.nlm.nih.gov/articles/PMC12221995/\n\nFiles contains the full paper, supplementary notes, 44 supplementary figures, 47 supplementary tables, the reporting summary, peer review file, source data for figures and separate images. worksheets.csv indexes 76 worksheets. Original files retain their respective licences.\n\nBioProject PRJCA023166 lists 924 BioSample entries. Across the three GSA datasets, the download directories list 1,034 runs and 1,959 compressed read files totalling 62,859,828,884,181 bytes. We saved the summary XML and individual file URLs without mirroring the reads locally. Run and sample counts cannot be equated directly with the 697 accessions.\n\nhttps://ngdc.cncb.ac.cn/bioproject/browse/PRJCA023166\nhttps://www.seedstor.ac.uk/\n\nTeaching reconstruction · Public sources from Feng et al. (Nature, 2025). The platform entries, dialogue and unpublished work dates are simulated."
+          }
+        },
+        {
+          "field": "title",
+          "source": "代码与门户 · 给下一位复核者",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Code and portal · For the next reviewer"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:4b1ff09c81fe663a3402602bd7d7e6810f9d1bf16b99f9143386f1c4809795f9",
+          "from": "zh-CN",
+          "translations": {
+            "en": "The authors’ repository has 4 commits. We kept the Git bundle, source archive and timeline. The 9 directories cover variant quality control, haplotypes, population structure, association, visualisation, copy number, haplotype association, families and transcriptomes. We archived the downloaded programs without running them.\n\nhttps://github.com/ShifengCHENG-Laboratory/MendelPeaG2P/tree/a5e902e42ccfce54af47eb76fe70403826547bd2\n\ntoolkits.csv lists 12 online tools. downloads.csv covers 20 files across five directories on the portal. Other_Supplementary_files returned an empty directory this time. Live searches depend on the authors’ site.\n\nhttps://mendelpea.com/toolkits\nhttps://mendelpea.com/dataAvailable\n\nLarge matrices and indexes retain their directory structure under .airalogy-data/archives/mendel-pea-2025/portal in the main workspace. The platform keeps the catalogue and original phenotype workbook.\n\nTeaching reconstruction · Public sources from Feng et al. (Nature, 2025). The platform entries, dialogue and unpublished work dates are simulated."
+          }
+        },
+        {
+          "field": "title",
+          "source": "第一袋种子 · 从这里开始",
+          "from": "zh-CN",
+          "translations": {
+            "en": "The First Bag of Seeds · Start here"
+          }
+        },
+        {
+          "field": "prose",
+          "source": "sha256:7e610a0f3f12fa4ab19369d1aaf7797093226e66989a286ce950c6d16a451a49",
+          "from": "zh-CN",
+          "translations": {
+            "en": "Shenzhen, 2019. Du Ruo lays a narrow label on the table. JI1713 on one side, SZPS0415 on the other. A few years later, this ordinary-looking pea will make the team erase half the explanation on the blackboard.\n\nAct I · Recognising an accession\nRead “The first bag of seeds” in Mail, then turn to the passport in notebook 02. Can two identifiers point to the same accession? Next, look at the observations from three sites and see why “yellow” needs more than a column of its own.\n\nAct II · Keeping the exceptions\nRead about the seven trait pairs in notebooks 05 and 06, then open 07 and 08. Look at the 405 rows of S20 first. Who are the 397, and who are the 32? Find the main family in Pedigree and keep the other JI2822 family separate.\n\nAct III · Handing your conclusions to a stranger\nRead the traits and associations in notebooks 09 and 10, then the reviewers’ questions and authors’ replies in 11. Each report in Analysis leads back to its attachments. The letter dated 23 April 2025 takes us to “Letters to Mendel” in the same lab.\n\nWorking days, dialogue and meetings are fictional. Submission, acceptance, publication, data release and commit dates come from public records. Row numbers refer to the original Excel sheets and page numbers to the physical pages of the PDFs.\n\nTeaching reconstruction · Public sources from Feng et al. (Nature, 2025). The platform entries, dialogue and unpublished work dates are simulated."
+          }
+        }
+      ],
+      "protectedTerms": [
+        "PsCLE41",
+        "PsCLE42",
+        "PsMYB26",
+        "Mfa",
+        "ChlG",
+        "PsCIK2/3"
+      ],
+      "glossary": {
+        "archive.accession": {
+          "labels": {
+            "en": "accession",
+            "zh-CN": "种质"
+          },
+          "teaching": {
+            "en": "An accession is a sample held in a collection. Different collections may assign it different identifiers.",
+            "zh-CN": "种质库保存的一份材料可以在不同机构拥有不同的编号。"
+          }
+        },
+        "genetics.marker": {
+          "labels": {
+            "en": "genetic marker",
+            "zh-CN": "遗传标记"
+          },
+          "teaching": {
+            "en": "Record the marker separately from the trait observed on the plant.",
+            "zh-CN": "遗传标记和植株上实际观察到的性状需要分栏记录。"
+          }
+        },
+        "genetics.family": {
+          "labels": {
+            "en": "family",
+            "zh-CN": "家系"
+          },
+          "teaching": {
+            "en": "Check both parents before combining counts from plants that share one parent.",
+            "zh-CN": "核对双亲后再合并计数，仅有一个亲本相同的植株可能来自不同家系。"
+          }
+        }
+      }
+    }
+  }
+}

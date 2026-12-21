@@ -1,0 +1,224 @@
+{
+  "manifest_version": 1,
+  "plugin_id": "airalogy.core",
+  "operations": [
+    {
+      "id": "records.list",
+      "kind": "query",
+      "title": "List Protocol Records",
+      "description": "Query committed or draft records belonging to a project protocol.",
+      "target_level": "project",
+      "resource_domain": "records",
+      "minimum_access": "read",
+      "dynamic_protocol_binding": {
+        "enabled": true,
+        "bind_param": "protocol_id",
+        "supported_formats": ["json", "jsonl"]
+      },
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["project_id", "protocol_id"],
+        "properties": {
+          "project_id": { "type": "string" },
+          "protocol_id": { "type": "string" },
+          "lifecycle_state": { "enum": ["draft", "committed", "voided"] },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 200 }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["items", "next_cursor"],
+        "properties": {
+          "items": { "type": "array" },
+          "next_cursor": { "type": ["string", "null"] }
+        }
+      },
+      "audit": {
+        "event_type": "records.queried",
+        "record_payload_digest": false
+      },
+      "error_codes": [
+        "insufficient_scope",
+        "project_not_found",
+        "protocol_not_found"
+      ]
+    },
+    {
+      "id": "protocols.publish",
+      "kind": "command",
+      "title": "Publish Immutable Protocol Version",
+      "description": "Compile, statically verify, and publish a versioned Protocol IR bound by canonical ir_digest.",
+      "target_level": "project",
+      "resource_domain": "protocols",
+      "minimum_access": "write_review",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["request_key", "project_id", "archive_sha256"],
+        "properties": {
+          "request_key": { "type": "string", "minLength": 8, "maxLength": 128 },
+          "project_id": { "type": "string" },
+          "archive_sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "dry_run": { "type": "boolean" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["protocol_id", "version", "ir_digest"],
+        "properties": {
+          "protocol_id": { "type": "string" },
+          "version": { "type": "string" },
+          "ir_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+        }
+      },
+      "mutation_policy": {
+        "risk_level": "medium",
+        "idempotency": {
+          "required": true,
+          "key_field": "request_key",
+          "ttl_seconds": 86400
+        },
+        "preview": {
+          "supported": true,
+          "produces_diff": true,
+          "bind_digest_kind": "ir_digest",
+          "ttl_seconds": 900
+        },
+        "direct_execution_allowed": true,
+        "approval_inbox_routing": "global_approval_inbox"
+      },
+      "audit": {
+        "event_type": "protocols.published",
+        "record_payload_digest": true
+      },
+      "error_codes": [
+        "approval_required",
+        "insufficient_scope",
+        "ir_digest_mismatch",
+        "missing_required_plugin",
+        "preview_expired",
+        "schema_validation_failed"
+      ]
+    },
+    {
+      "id": "records.import_batch",
+      "kind": "command",
+      "title": "Batch Import Protocol Records",
+      "description": "Import structured records via CSV (for tabular-compatible protocols), JSONL, or .aira archives.",
+      "target_level": "project",
+      "resource_domain": "records",
+      "minimum_access": "write_review",
+      "dynamic_protocol_binding": {
+        "enabled": true,
+        "bind_param": "protocol_id",
+        "supported_formats": ["csv", "jsonl", "aira"]
+      },
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["request_key", "project_id", "protocol_id", "format", "payload_artifact_id"],
+        "properties": {
+          "request_key": { "type": "string", "minLength": 8, "maxLength": 128 },
+          "project_id": { "type": "string" },
+          "protocol_id": { "type": "string" },
+          "format": { "enum": ["csv", "jsonl", "aira"] },
+          "payload_artifact_id": { "type": "string" },
+          "dry_run": { "type": "boolean" }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["imported_count", "record_ids"],
+        "properties": {
+          "imported_count": { "type": "integer", "minimum": 0 },
+          "record_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "mutation_policy": {
+        "risk_level": "medium",
+        "idempotency": {
+          "required": true,
+          "key_field": "request_key",
+          "ttl_seconds": 86400
+        },
+        "preview": {
+          "supported": true,
+          "produces_diff": true,
+          "bind_digest_kind": "content_digest",
+          "ttl_seconds": 900
+        },
+        "direct_execution_allowed": true,
+        "approval_inbox_routing": "global_approval_inbox"
+      },
+      "audit": {
+        "event_type": "records.batch_imported",
+        "redact_input_paths": ["payload_inline"],
+        "record_payload_digest": true
+      },
+      "error_codes": [
+        "approval_required",
+        "insufficient_scope",
+        "preview_digest_mismatch",
+        "schema_validation_failed",
+        "tabular_codec_unsupported"
+      ]
+    },
+    {
+      "id": "analysis.save_report",
+      "kind": "command",
+      "title": "Save External Analysis Report",
+      "description": "Persist an external analysis report linked to an immutable snapshot and verified artifact digests.",
+      "target_level": "project",
+      "resource_domain": "analysis",
+      "minimum_access": "write_review",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["request_key", "project_id", "snapshot_id", "title", "markdown"],
+        "properties": {
+          "request_key": { "type": "string", "minLength": 8, "maxLength": 128 },
+          "project_id": { "type": "string" },
+          "snapshot_id": { "type": "string" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "markdown": { "type": "string" },
+          "artifact_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["analysis_run_id", "content_digest"],
+        "properties": {
+          "analysis_run_id": { "type": "string" },
+          "content_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+        }
+      },
+      "mutation_policy": {
+        "risk_level": "low",
+        "idempotency": {
+          "required": true,
+          "key_field": "request_key",
+          "ttl_seconds": 86400
+        },
+        "preview": {
+          "supported": true,
+          "produces_diff": false,
+          "bind_digest_kind": "payload_jcs_digest",
+          "ttl_seconds": 900
+        },
+        "direct_execution_allowed": true,
+        "approval_inbox_routing": "global_approval_inbox"
+      },
+      "audit": {
+        "event_type": "analysis.report_saved",
+        "record_payload_digest": true
+      },
+      "error_codes": [
+        "approval_required",
+        "dangling_artifact",
+        "insufficient_scope",
+        "snapshot_not_found"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+[protocol]
+id = "pea.study-05-reading"
+version = "1.0.0"
+aimd_version = "2.0"
+title = "跨地点表型读数的录入与复读"
+description = "按工作表、格号和原列名复读一个观测值，分清空白、NA 与零。"
+
+[fields.kind]
+type = "enum"
+label = "来源类别"
+role = "context"
+ui.span = 6
+params.values = ["现场观察","原表复读","教学模拟"]
+
+[fields.at]
+type = "datetime"
+label = "录入时间"
+role = "context"
+ui.span = 6
+
+[fields.sample]
+type = "string"
+label = "材料号"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.sheet]
+type = "string"
+label = "工作表"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.address]
+type = "string"
+label = "单元格"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = "[A-Z]{1,3}[1-9][0-9]*"
+
+[fields.raw]
+type = "file-ref"
+label = "原始工作簿"
+role = "lineage"
+
+[fields.row]
+type = "record-ref"
+label = "同行资料记录（可选）"
+role = "lineage"
+required = false
+
+[fields.abbrev]
+type = "string"
+label = "第一行缩写"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.heading]
+type = "string"
+label = "第二行完整表头"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.unit]
+type = "string"
+label = "单位或码表"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.matched]
+type = "enum"
+label = "环境与字典"
+role = "context"
+ui.span = 6
+params.values = ["逐项相符","缺少年份","名称待核"]
+
+[fields.value_type]
+type = "enum"
+label = "原格状态"
+role = "input"
+ui.span = 6
+params.values = ["数值","等级码","NA","空白"]
+
+[fields.original]
+type = "string"
+label = "原文或空格标记"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.reading]
+type = "decimal"
+label = "数值型读数（仅数值格）"
+role = "observation"
+required = false
+ui.span = 6
+
+[fields.definition]
+type = "record-ref"
+label = "对照的字典条目（可选）"
+role = "lineage"
+required = false
+
+[fields.repeat]
+type = "string"
+label = "复读原文"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.reader]
+type = "string"
+label = "复读人"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.status]
+type = "string"
+label = "转录处理"
+role = "verdict"
+ui.span = 12
+
+[fields.memo]
+type = "string"
+label = "单位依据、异常或复读说明"
+role = "observation"
+ui.span = 12
+params.min_length = 2
+params.max_length = 800
+params.pattern = "[\\s\\S]*\\S[\\s\\S]*"
+
+[[assigners]]
+id = "calc_status"
+scope = "record"
+trigger_mode = "auto_readonly"
+outputs = ["status"]
+runtime = "expr-v1"
+expr = "original != repeat ? '读数不同，暂缓入表' : (matched != '逐项相符' ? '环境待核，保留原列' : (value_type == '空白' or value_type == 'NA' ? '保留缺失类别，排除于数值统计' : '原文一致，核实单位再汇总'))"
+
+[checks.missing]
+condition = "value_type == '数值' ? (reading != null and original != 'NA' and original != '〔空白〕') : (reading == null and (value_type == 'NA' ? original == 'NA' : (value_type == '空白' ? original == '〔空白〕' : (original != 'NA' and original != '〔空白〕'))))"
+message = "请核对原格状态。数值格需要读数，等级码、NA 和空白的数值栏应留空。NA 与〔空白〕必须按原状记录。"

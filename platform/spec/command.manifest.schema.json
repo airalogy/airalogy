@@ -1,0 +1,375 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spec.airalogy.org/v1/command.manifest.schema.json",
+  "title": "Airalogy Command & Query Manifest (v1)",
+  "description": "Unified operation manifest driving Web actions, CLI commands, and MCP tools, alongside the hierarchical fine-grained token grant envelope.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["manifest_version", "plugin_id", "operations"],
+  "properties": {
+    "manifest_version": {
+      "const": 1
+    },
+    "plugin_id": {
+      "$ref": "#/$defs/plugin_id"
+    },
+    "operations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/operation"
+      }
+    }
+  },
+  "$defs": {
+    "plugin_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)+$",
+      "maxLength": 128
+    },
+    "operation_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)+$",
+      "maxLength": 160
+    },
+    "resource_domain": {
+      "type": "string",
+      "pattern": "^(?:org|protocols|records|analysis|plugin:[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)+)$",
+      "maxLength": 140
+    },
+    "access_level": {
+      "enum": ["none", "read", "write_review", "write_verified", "write_direct"]
+    },
+    "risk_level": {
+      "enum": ["low", "medium", "high", "critical"]
+    },
+    "dynamic_protocol_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "bind_param", "supported_formats"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "bind_param": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "supported_formats": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["json", "jsonl", "csv", "aira"] }
+        }
+      }
+    },
+    "audit_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_type", "record_payload_digest"],
+      "properties": {
+        "event_type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)+$",
+          "maxLength": 160
+        },
+        "redact_input_paths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 160 }
+        },
+        "record_payload_digest": { "type": "boolean" }
+      }
+    },
+    "mutation_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "risk_level",
+        "idempotency",
+        "preview",
+        "direct_execution_allowed",
+        "approval_inbox_routing"
+      ],
+      "properties": {
+        "risk_level": { "$ref": "#/$defs/risk_level" },
+        "idempotency": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["required", "key_field", "ttl_seconds"],
+          "properties": {
+            "required": { "const": true },
+            "key_field": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "ttl_seconds": { "type": "integer", "minimum": 60, "maximum": 604800 }
+          }
+        },
+        "preview": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["supported", "produces_diff", "bind_digest_kind", "ttl_seconds"],
+          "properties": {
+            "supported": { "type": "boolean" },
+            "produces_diff": { "type": "boolean" },
+            "bind_digest_kind": {
+              "enum": ["none", "ir_digest", "content_digest", "payload_jcs_digest"]
+            },
+            "ttl_seconds": { "type": "integer", "minimum": 60, "maximum": 86400 }
+          }
+        },
+        "direct_execution_allowed": {
+          "type": "boolean",
+          "description": "True if Host may permit direct execution when token access and project policy permit this risk_level."
+        },
+        "commit_obligations": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Actor-neutral factual obligations required before Phase 2 Commit (ADR-009).",
+          "properties": {
+            "requires_independent_attestation": {
+              "type": "boolean",
+              "description": "Requires an orthogonal causal lineage principal (human or independent agent) to submit a FactAttestation before Commit."
+            },
+            "attestation_scope": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "required_fact_checks": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+            },
+            "require_evidence_refs": { "type": "boolean" }
+          }
+        },
+        "approval_inbox_routing": {
+          "const": "global_approval_inbox"
+        }
+      }
+    },
+    "operation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "title",
+            "description",
+            "target_level",
+            "resource_domain",
+            "minimum_access",
+            "input_schema",
+            "output_schema",
+            "audit",
+            "error_codes"
+          ],
+          "properties": {
+            "id": { "$ref": "#/$defs/operation_id" },
+            "kind": { "const": "query" },
+            "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+            "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+            "target_level": { "enum": ["organization", "project", "system"] },
+            "resource_domain": { "$ref": "#/$defs/resource_domain" },
+            "minimum_access": { "const": "read" },
+            "required_domain_reads": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/resource_domain" }
+            },
+            "dynamic_protocol_binding": { "$ref": "#/$defs/dynamic_protocol_binding" },
+            "input_schema": { "type": "object" },
+            "output_schema": { "type": "object" },
+            "audit": { "$ref": "#/$defs/audit_spec" },
+            "error_codes": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "title",
+            "description",
+            "target_level",
+            "resource_domain",
+            "minimum_access",
+            "input_schema",
+            "output_schema",
+            "mutation_policy",
+            "audit",
+            "error_codes"
+          ],
+          "properties": {
+            "id": { "$ref": "#/$defs/operation_id" },
+            "kind": { "const": "command" },
+            "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+            "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+            "target_level": { "enum": ["organization", "project", "system"] },
+            "resource_domain": { "$ref": "#/$defs/resource_domain" },
+            "minimum_access": { "enum": ["write_review", "write_verified", "write_direct"] },
+            "required_domain_reads": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/resource_domain" }
+            },
+            "dynamic_protocol_binding": { "$ref": "#/$defs/dynamic_protocol_binding" },
+            "input_schema": { "type": "object" },
+            "output_schema": { "type": "object" },
+            "mutation_policy": { "$ref": "#/$defs/mutation_policy" },
+            "audit": { "$ref": "#/$defs/audit_spec" },
+            "error_codes": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" }
+            }
+          }
+        }
+      ]
+    },
+    "token_grant_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grant_version",
+        "token_id",
+        "organization_id",
+        "organization_access",
+        "project_scope",
+        "domain_grants",
+        "direct_risk_ceiling",
+        "expires_at"
+      ],
+      "properties": {
+        "grant_version": { "enum": [1, 2] },
+        "token_id": { "type": "string", "pattern": "^(?:tok|cap)_[0-9a-hjkmnp-tv-z]{26}$" },
+        "organization_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "organization_access": { "$ref": "#/$defs/access_level" },
+        "principal_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Actor-neutral principal identifier (human usr_*, independent agent agt_*, instrument inst_*, or guest)."
+        },
+        "lineage_root": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Causal lineage root inherited monotonically by attenuated sub-vouchers for causal-independence verification."
+        },
+        "issued_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "parent_token_id": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 128 },
+            { "type": "null" }
+          ]
+        },
+        "can_attest_facts": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "description": "Fact attestation scopes this principal may independently verify to unlock pending_approval commits (e.g. '*', 'records', 'protocols', 'qc_review')."
+        },
+        "resource_constraints": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "protocol_ids": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+            },
+            "operation_allowlist": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1, "maxLength": 160 }
+            },
+            "isolation_mode": {
+              "enum": ["none", "self_submitted_only"]
+            },
+            "pinned_batch_id": {
+              "anyOf": [
+                { "type": "string", "minLength": 1, "maxLength": 128 },
+                { "type": "null" }
+              ]
+            }
+          }
+        },
+        "lifecycle": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_commits": { "type": "integer", "minimum": 1, "maximum": 100000 },
+            "auto_revoke_on_exhaustion": { "type": "boolean" }
+          }
+        },
+        "project_scope": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["mode"],
+              "properties": {
+                "mode": { "enum": ["none", "all_in_org"] }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["mode", "project_ids"],
+              "properties": {
+                "mode": { "const": "selected" },
+                "project_ids": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "type": "string", "minLength": 1, "maxLength": 128 }
+                }
+              }
+            }
+          ]
+        },
+        "domain_grants": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/resource_domain" },
+          "additionalProperties": { "$ref": "#/$defs/access_level" }
+        },
+        "direct_risk_ceiling": {
+          "enum": ["none", "low", "medium", "high"]
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ephemeral": {
+          "type": "boolean",
+          "description": "True for short-lived loopback tokens issued to in-container agent runs and auto-revoked on exit."
+        },
+        "hop_depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Recursive agent delegation depth (0 = external human/agent caller; incremented on every in-container agent loopback hop)."
+        },
+        "parent_run_id": {
+          "anyOf": [
+            { "type": "string", "minLength": 1, "maxLength": 128 },
+            { "type": "null" }
+          ]
+        },
+        "actor_kind": {
+          "enum": ["human", "handoff_guest", "instrument", "external_agent", "in_container_agent", "system"]
+        }
+      }
+    }
+  }
+}

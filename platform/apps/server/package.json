@@ -1,0 +1,39 @@
+{
+  "name": "@airalogy/server",
+  "version": "2.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "bun run src/main.ts",
+    "start": "bun run dist/main.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@airalogy/extension-host": "workspace:*",
+    "@airalogy/plugin-sdk": "workspace:*",
+    "@airalogy/protocol-kernel": "workspace:*",
+    "@airalogy/sandbox": "workspace:*",
+    "@airalogy/spec": "workspace:*",
+    "@hono/node-server": "^1.14.1",
+    "fflate": "^0.8.2",
+    "hono": "^4.7.6",
+    "pg": "^8.14.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "@types/pg": "^8.11.11",
+    "playwright-core": "1.66.1",
+    "typescript": "^5.8.2",
+    "vitest": "^3.2.7"
+  }
+}

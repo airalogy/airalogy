@@ -1,0 +1,191 @@
+[protocol]
+id = "pea.study-07-denominator"
+version = "1.0.0"
+aimd_version = "2.0"
+title = "花位计数、有效分母与版本复核"
+description = "复点花位评分，对照该版正文中的受评人数，保留未解释的差额。"
+
+[fields.kind]
+type = "enum"
+label = "核算方式"
+role = "context"
+ui.span = 6
+params.values = ["现场观察","原表复读","教学模拟"]
+
+[fields.at]
+type = "datetime"
+label = "核算时间"
+role = "context"
+ui.span = 6
+
+[fields.cohort]
+type = "string"
+label = "家系与行范围"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.edition]
+type = "string"
+label = "版本与表号"
+role = "lineage"
+params.min_length = 1
+params.max_length = 96
+params.pattern = ".*\\S.*"
+
+[fields.table]
+type = "file-ref"
+label = "原始表或补充材料"
+role = "lineage"
+
+[fields.specimen]
+type = "record-ref"
+label = "抽查的一条个体记录（可选）"
+role = "lineage"
+required = false
+
+[fields.rows]
+type = "integer"
+label = "原表数据行数"
+role = "input"
+params.min = 1
+
+[fields.d]
+type = "integer"
+label = "D 行数"
+role = "observation"
+params.min = 0
+
+[fields.y]
+type = "integer"
+label = "Y 行数"
+role = "observation"
+params.min = 0
+
+[fields.missing]
+type = "integer"
+label = "缺测行数"
+role = "observation"
+params.min = 0
+
+[fields.valid]
+type = "integer"
+label = "有花位评分的行数"
+role = "verdict"
+ui.span = 6
+params.min = 0
+
+[fields.balance]
+type = "integer"
+label = "已分行数减原行数"
+role = "verdict"
+ui.span = 6
+
+[fields.locator]
+type = "string"
+label = "文字位置与纳入口径"
+role = "observation"
+ui.span = 12
+params.min_length = 2
+params.max_length = 800
+params.pattern = "[\\s\\S]*\\S[\\s\\S]*"
+
+[fields.cases]
+type = "integer"
+label = "目标个体数"
+role = "observation"
+params.min = 0
+
+[fields.assessed]
+type = "integer"
+label = "受评总数"
+role = "input"
+params.min = 1
+
+[fields.paper]
+type = "file-ref"
+label = "对应版本原文"
+role = "lineage"
+
+[fields.previous]
+type = "record-ref"
+label = "另一版本的核算记录（可选）"
+role = "lineage"
+required = false
+
+[fields.pct]
+type = "decimal"
+label = "报告占比（%）"
+role = "verdict"
+ui.span = 6
+params.min = 0
+
+[fields.gap]
+type = "integer"
+label = "有值行数减受评数"
+role = "verdict"
+ui.span = 6
+
+[fields.decision]
+type = "string"
+label = "核算结论"
+role = "verdict"
+ui.span = 12
+
+[fields.reason]
+type = "string"
+label = "差异解释、证据边界与待索取资料"
+role = "observation"
+ui.span = 12
+params.min_length = 2
+params.max_length = 800
+params.pattern = "[\\s\\S]*\\S[\\s\\S]*"
+
+[[assigners]]
+id = "calc_valid"
+scope = "record"
+trigger_mode = "auto_readonly"
+outputs = ["valid"]
+runtime = "expr-v1"
+expr = "d + y"
+
+[[assigners]]
+id = "calc_balance"
+scope = "record"
+trigger_mode = "auto_readonly"
+outputs = ["balance"]
+runtime = "expr-v1"
+expr = "valid + missing - rows"
+
+[[assigners]]
+id = "calc_pct"
+scope = "record"
+trigger_mode = "auto_readonly"
+outputs = ["pct"]
+runtime = "expr-v1"
+expr = "round(100 * cases / assessed, 2)"
+
+[[assigners]]
+id = "calc_gap"
+scope = "record"
+trigger_mode = "auto_readonly"
+outputs = ["gap"]
+runtime = "expr-v1"
+expr = "valid - assessed"
+
+[[assigners]]
+id = "calc_decision"
+scope = "record"
+trigger_mode = "auto_readonly"
+outputs = ["decision"]
+runtime = "expr-v1"
+expr = "balance != 0 ? '原表行数不平，需重数' : (gap != 0 ? '计数范围不同，待查受评名单' : '数目相等，仍需逐株核对')"
+
+[checks.row_total]
+condition = "d + y + missing == rows"
+message = "D、Y 和缺测三类之和必须等于原表行数。请回查范围，保留重名行。"
+
+[checks.denominator]
+condition = "cases <= assessed and assessed > 0"
+message = "受评总数必须为正数，目标个体数不能超过受评总数。"

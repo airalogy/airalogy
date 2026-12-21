@@ -1,0 +1,77 @@
+[protocol]
+id = "demo.pcr-reaction-setup"
+version = "1.0.0"
+kind = "airalogy.core/experiment"
+title = "PCR Reaction Setup (5-Dependency Row Worker + FileRef + Overridable Initial)"
+description = "Regression source fixture for v0.6.0 BUG-001 compiled statically with zero Python exec."
+license = "Apache-2.0"
+
+[[protocol.authors]]
+name = "Airalogy Lab"
+
+[requires]
+engine = ">=2.0.0,<3.0.0"
+capabilities = ["artifacts:write", "artifacts:read"]
+
+[requires.runtime_profiles.default]
+kind = "uv"
+requires_python = ">=3.13,<3.14"
+dependencies = []
+network = "none"
+
+[fields.total_reaction_volume_ul.params]
+min = 5
+max = 100
+unit = "uL"
+
+[fields.master_mix_2x_ul.params]
+min = 0
+unit = "uL"
+
+[fields.primer_tm_c.params]
+min = 40
+max = 85
+unit = "C"
+
+[fields.annealing_temp_c.params]
+min = 40
+max = 80
+unit = "C"
+
+[fields.gel_image.params]
+accept = ["image/png", "image/jpeg"]
+max_bytes = 10485760
+
+[fields.reactions.columns.water_ul.params]
+min = 0
+unit = "uL"
+
+[[assigners]]
+id = "suggest_annealing_temp"
+scope = "record"
+trigger_mode = "auto_initial"
+allow_override = true
+outputs = ["annealing_temp_c"]
+runtime = "expr-v1"
+expr = "primer_tm_c - 5"
+
+[[assigners]]
+id = "calc_nuclease_free_water"
+scope = "row"
+table_id = "reactions"
+trigger_mode = "auto_readonly"
+inputs = [
+  "total_reaction_volume_ul",
+  "row.template_dna_ul",
+  "master_mix_2x_ul",
+  "row.primer_rev_ul",
+  "row.primer_fwd_ul",
+]
+outputs = ["row.water_ul"]
+runtime = "python-worker"
+entrypoint = "assigners/pcr.py:calc_water"
+profile = "default"
+timeout_ms = 5000
+memory_mb = 256
+deterministic = true
+cancellable = true

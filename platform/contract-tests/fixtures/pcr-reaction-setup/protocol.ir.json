@@ -1,0 +1,371 @@
+{
+  "ir_version": "1.0",
+  "protocol": {
+    "id": "demo.pcr-reaction-setup",
+    "version": "1.0.0",
+    "kind": "airalogy.core/experiment",
+    "title": "PCR Reaction Setup (5-Dependency Row Worker + FileRef + Overridable Initial)",
+    "description": "Regression source fixture for v0.6.0 BUG-001 compiled statically with zero Python exec.",
+    "authors": [
+      {
+        "name": "Airalogy Lab"
+      }
+    ],
+    "license": "Apache-2.0"
+  },
+  "requires": {
+    "engine": ">=2.0.0,<3.0.0",
+    "types": [
+      {
+        "type_uri": "airalogy.core/decimal",
+        "version_range": "^1"
+      },
+      {
+        "type_uri": "airalogy.core/file-ref",
+        "version_range": "^1"
+      },
+      {
+        "type_uri": "airalogy.core/string",
+        "version_range": "^1"
+      },
+      {
+        "type_uri": "airalogy.core/table",
+        "version_range": "^1"
+      }
+    ],
+    "blocks": [],
+    "capabilities": [
+      "artifacts:read",
+      "artifacts:write"
+    ],
+    "runtime_profiles": {
+      "default": {
+        "kind": "uv",
+        "requires_python": ">=3.13,<3.14",
+        "dependencies": [],
+        "lock_sha256": "sha256:3588ff6cdb9b14a67399ceed21ace403aa8e7f67ef172c1c544829a4dcba8282",
+        "network": "none"
+      }
+    }
+  },
+  "document": {
+    "blocks": [
+      {
+        "kind": "markdown",
+        "markdown": "# PCR Reaction Setup\n\nPrepare 25 uL PCR reactions with deterministic nuclease-free water calculation per tube.\n\n- Total Volume:"
+      },
+      {
+        "kind": "var_slot",
+        "ref_id": "total_reaction_volume_ul"
+      },
+      {
+        "kind": "markdown",
+        "markdown": "- 2X Master Mix:"
+      },
+      {
+        "kind": "var_slot",
+        "ref_id": "master_mix_2x_ul"
+      },
+      {
+        "kind": "markdown",
+        "markdown": "- Primer Tm:"
+      },
+      {
+        "kind": "var_slot",
+        "ref_id": "primer_tm_c"
+      },
+      {
+        "kind": "markdown",
+        "markdown": "- Annealing Temp:"
+      },
+      {
+        "kind": "var_slot",
+        "ref_id": "annealing_temp_c"
+      },
+      {
+        "kind": "var_table_slot",
+        "ref_id": "reactions"
+      },
+      {
+        "kind": "step_slot",
+        "ref_id": "thermal_cycling"
+      },
+      {
+        "kind": "check_slot",
+        "ref_id": "ntc_included"
+      },
+      {
+        "kind": "markdown",
+        "markdown": "Gel electrophoresis image:"
+      },
+      {
+        "kind": "var_slot",
+        "ref_id": "gel_image"
+      }
+    ]
+  },
+  "fields": {
+    "vars": [
+      {
+        "id": "total_reaction_volume_ul",
+        "kind": "scalar",
+        "type_uri": "airalogy.core/decimal",
+        "type_version": 1,
+        "required": true,
+        "nullable": false,
+        "params": {
+          "min": 5,
+          "max": 100,
+          "unit": "uL"
+        },
+        "label": "Total Reaction Volume (uL)",
+        "default": 25
+      },
+      {
+        "id": "master_mix_2x_ul",
+        "kind": "scalar",
+        "type_uri": "airalogy.core/decimal",
+        "type_version": 1,
+        "required": true,
+        "nullable": false,
+        "params": {
+          "min": 0,
+          "unit": "uL"
+        },
+        "label": "2X Master Mix (uL)",
+        "default": 12.5
+      },
+      {
+        "id": "primer_tm_c",
+        "kind": "scalar",
+        "type_uri": "airalogy.core/decimal",
+        "type_version": 1,
+        "required": true,
+        "nullable": false,
+        "params": {
+          "min": 40,
+          "max": 85,
+          "unit": "C"
+        },
+        "label": "Primer Tm (C)"
+      },
+      {
+        "id": "annealing_temp_c",
+        "kind": "scalar",
+        "type_uri": "airalogy.core/decimal",
+        "type_version": 1,
+        "required": true,
+        "nullable": false,
+        "params": {
+          "min": 40,
+          "max": 80,
+          "unit": "C"
+        },
+        "label": "Annealing Temp (C)"
+      },
+      {
+        "id": "reactions",
+        "kind": "table",
+        "type_uri": "airalogy.core/table",
+        "type_version": 1,
+        "required": true,
+        "nullable": false,
+        "row_id_field": "_row_id",
+        "params": {},
+        "columns": [
+          {
+            "id": "sample_id",
+            "type_uri": "airalogy.core/string",
+            "type_version": 1,
+            "required": true,
+            "nullable": false,
+            "params": {}
+          },
+          {
+            "id": "primer_fwd_ul",
+            "type_uri": "airalogy.core/decimal",
+            "type_version": 1,
+            "required": true,
+            "nullable": false,
+            "params": {}
+          },
+          {
+            "id": "primer_rev_ul",
+            "type_uri": "airalogy.core/decimal",
+            "type_version": 1,
+            "required": true,
+            "nullable": false,
+            "params": {}
+          },
+          {
+            "id": "template_dna_ul",
+            "type_uri": "airalogy.core/decimal",
+            "type_version": 1,
+            "required": true,
+            "nullable": false,
+            "params": {}
+          },
+          {
+            "id": "water_ul",
+            "type_uri": "airalogy.core/decimal",
+            "type_version": 1,
+            "required": true,
+            "nullable": false,
+            "params": {
+              "min": 0,
+              "unit": "uL"
+            }
+          }
+        ],
+        "label": "Reaction Tubes",
+        "min_rows": 1,
+        "max_rows": 96
+      },
+      {
+        "id": "gel_image",
+        "kind": "object",
+        "type_uri": "airalogy.core/file-ref",
+        "type_version": 1,
+        "required": false,
+        "nullable": true,
+        "params": {
+          "accept": [
+            "image/png",
+            "image/jpeg"
+          ],
+          "max_bytes": 10485760
+        },
+        "label": "Agarose Gel Image"
+      }
+    ],
+    "steps": [
+      {
+        "id": "thermal_cycling",
+        "parent_id": null,
+        "ordinal": 1,
+        "title": "Run 30 cycles in thermal cycler",
+        "checkable": true,
+        "required_check": true,
+        "allow_annotation": true,
+        "heading_level": 2,
+        "source_syntax": "heading"
+      }
+    ],
+    "checks": [
+      {
+        "id": "ntc_included",
+        "title": "No-template negative control (NTC) included",
+        "required": true,
+        "allow_annotation": true
+      }
+    ],
+    "extension_blocks": []
+  },
+  "assigners": {
+    "nodes": [
+      {
+        "id": "calc_nuclease_free_water",
+        "scope": "row",
+        "trigger_mode": "auto_readonly",
+        "inputs": [
+          "master_mix_2x_ul",
+          "row.primer_fwd_ul",
+          "row.primer_rev_ul",
+          "row.template_dna_ul",
+          "total_reaction_volume_ul"
+        ],
+        "outputs": [
+          "row.water_ul"
+        ],
+        "runtime": {
+          "kind": "python-worker",
+          "entrypoint": "assigners/pcr.py:calc_water",
+          "profile": "default",
+          "timeout_ms": 5000,
+          "memory_mb": 256,
+          "deterministic": true,
+          "cancellable": true
+        },
+        "table_id": "reactions"
+      },
+      {
+        "id": "suggest_annealing_temp",
+        "scope": "record",
+        "trigger_mode": "auto_initial",
+        "inputs": [
+          "primer_tm_c"
+        ],
+        "outputs": [
+          "annealing_temp_c"
+        ],
+        "runtime": {
+          "kind": "expr-v1",
+          "deterministic": true,
+          "outputs_ast": {
+            "annealing_temp_c": {
+              "op": "binary",
+              "operator": "sub",
+              "left": {
+                "op": "ref",
+                "path": "primer_tm_c"
+              },
+              "right": {
+                "op": "literal",
+                "value": 5
+              }
+            }
+          }
+        },
+        "allow_override": true
+      }
+    ],
+    "edges": [
+      {
+        "assigner_id": "calc_nuclease_free_water",
+        "source": "master_mix_2x_ul",
+        "target": "reactions[*].water_ul"
+      },
+      {
+        "assigner_id": "suggest_annealing_temp",
+        "source": "primer_tm_c",
+        "target": "annealing_temp_c"
+      },
+      {
+        "assigner_id": "calc_nuclease_free_water",
+        "source": "reactions[*].primer_fwd_ul",
+        "target": "reactions[*].water_ul"
+      },
+      {
+        "assigner_id": "calc_nuclease_free_water",
+        "source": "reactions[*].primer_rev_ul",
+        "target": "reactions[*].water_ul"
+      },
+      {
+        "assigner_id": "calc_nuclease_free_water",
+        "source": "reactions[*].template_dna_ul",
+        "target": "reactions[*].water_ul"
+      },
+      {
+        "assigner_id": "calc_nuclease_free_water",
+        "source": "total_reaction_volume_ul",
+        "target": "reactions[*].water_ul"
+      }
+    ],
+    "topological_order": [
+      "calc_nuclease_free_water",
+      "suggest_annealing_temp"
+    ]
+  },
+  "exports": {
+    "json_schema_digest": "sha256:1576385b078e3be6553587793111cd80f1eb499ae94be86ed6aa359f2d8cf7e5",
+    "tabular_contract": {
+      "csv_compatible": false,
+      "columns": [],
+      "unsupported_fields": [
+        "reactions"
+      ],
+      "jsonl_required_reason": "Protocol contains non-tabular fields ['reactions']; use JSONL or .aira archive for lossless batch import."
+    }
+  },
+  "ir_digest": "sha256:c52860185d50c9c894fc4e54aef761c61495eaef9ec71ce314b985fab65341f8"
+}

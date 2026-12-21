@@ -1,0 +1,146 @@
+{
+  "manifest_version": 1,
+  "id": "airalogy.shipments",
+  "version": "1.0.0",
+  "name": "Shipments",
+  "description": "Custody transfers, dispatch, holds, returns and delivery receipts.",
+  "kind": "domain",
+  "layer": "pack",
+  "trust_tier": "official_isolated",
+  "engine": {
+    "host": ">=2.0.0,<3.0.0",
+    "spec": "1.0"
+  },
+  "dependencies": {
+    "plugins": [
+      {
+        "id": "airalogy.facilities",
+        "version_range": "^1.0.0"
+      }
+    ],
+    "ts_runtime": {
+      "execution_mode": "in_process_pure"
+    }
+  },
+  "permissions": {
+    "host_adapter": []
+  },
+  "contributes": {
+    "extensions": [
+      {
+        "point": "airalogy.facilities/registers",
+        "id": "shipments",
+        "data": {
+          "version": 1,
+          "slug": "shipments",
+          "label": "Shipments",
+          "label_zh": "物流交接",
+          "icon": "truck",
+          "order": 213,
+          "types": [
+            {
+              "kind": "shipment",
+              "label": "Shipment",
+              "zh": "运单",
+              "identity": "tracking",
+              "distinct": [
+                "origin_id",
+                "destination_id"
+              ],
+              "fields": [
+                {
+                  "key": "origin_id",
+                  "label": "From",
+                  "zh": "发件地",
+                  "type": "ref",
+                  "rel": "origin",
+                  "accept": "room",
+                  "fallback": "origin_text"
+                },
+                {
+                  "key": "destination_id",
+                  "label": "To",
+                  "zh": "收件地",
+                  "type": "ref",
+                  "rel": "destination",
+                  "accept": "room",
+                  "fallback": "destination_text"
+                },
+                {
+                  "key": "tracking",
+                  "label": "Tracking number",
+                  "zh": "运单号",
+                  "type": "text"
+                },
+                {
+                  "key": "carrier",
+                  "label": "Carrier",
+                  "zh": "承运方",
+                  "type": "text"
+                }
+              ],
+              "states": [
+                {
+                  "id": "prepared",
+                  "label": "Packed",
+                  "zh": "待发出",
+                  "next": [
+                    "in_transit",
+                    "cancelled"
+                  ]
+                },
+                {
+                  "id": "in_transit",
+                  "label": "In transit",
+                  "zh": "运输中",
+                  "next": [
+                    "held",
+                    "received"
+                  ],
+                  "action": "Dispatch",
+                  "action_zh": "发出"
+                },
+                {
+                  "id": "held",
+                  "label": "On hold",
+                  "zh": "暂扣",
+                  "next": [
+                    "in_transit",
+                    "returned"
+                  ],
+                  "action": "Hold",
+                  "action_zh": "暂扣",
+                  "attention": true
+                },
+                {
+                  "id": "received",
+                  "label": "Received",
+                  "zh": "已签收",
+                  "next": [],
+                  "action": "Sign for delivery",
+                  "action_zh": "签收"
+                },
+                {
+                  "id": "returned",
+                  "label": "Returned",
+                  "zh": "已退回",
+                  "next": [],
+                  "action": "Return",
+                  "action_zh": "退回"
+                },
+                {
+                  "id": "cancelled",
+                  "label": "Cancelled",
+                  "zh": "已取消",
+                  "next": [],
+                  "action": "Cancel shipment",
+                  "action_zh": "取消运单"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+# Overlay for a single PostgreSQL primary and one shared storage volume.
+# Only the nginx service publishes a port.
+services:
+  server:
+    deploy:
+      replicas: 2
+    ports: !override []
+    environment:
+      AIRALOGY_MULTI_INSTANCE: "1"
+      AIRALOGY_SECRET_KEY: ${AIRALOGY_SECRET_KEY:?set the shared master key}
+      AIRALOGY_SANDBOX_HMAC_SECRET: ${AIRALOGY_SANDBOX_HMAC_SECRET:?set the shared sandbox secret}
+  web:
+    profiles: !override []

@@ -1,0 +1,178 @@
+{
+  "manifest_version": 1,
+  "id": "airalogy.equipment",
+  "version": "1.0.0",
+  "name": "Equipment",
+  "description": "Local and partner equipment with booking and service history.",
+  "kind": "domain",
+  "layer": "pack",
+  "trust_tier": "official_isolated",
+  "engine": {
+    "host": ">=2.0.0,<3.0.0",
+    "spec": "1.0"
+  },
+  "dependencies": {
+    "plugins": [
+      {
+        "id": "airalogy.facilities",
+        "version_range": "^1.0.0"
+      }
+    ],
+    "ts_runtime": {
+      "execution_mode": "in_process_pure"
+    }
+  },
+  "permissions": {
+    "host_adapter": []
+  },
+  "contributes": {
+    "extensions": [
+      {
+        "point": "airalogy.facilities/registers",
+        "id": "equipment",
+        "data": {
+          "version": 1,
+          "slug": "equipment",
+          "label": "Equipment",
+          "label_zh": "设备与外协",
+          "icon": "microscope",
+          "order": 212,
+          "types": [
+            {
+              "kind": "equipment",
+              "label": "Instrument",
+              "zh": "设备",
+              "identity": "serial",
+              "share": [
+                "serial",
+                "mode"
+              ],
+              "fields": [
+                {
+                  "key": "room_id",
+                  "label": "Location",
+                  "zh": "存放位置",
+                  "type": "ref",
+                  "rel": "parent",
+                  "accept": "room",
+                  "fallback": "room_text"
+                },
+                {
+                  "key": "mode",
+                  "label": "Access",
+                  "zh": "使用方式",
+                  "type": "choice",
+                  "options": [
+                    {
+                      "id": "local",
+                      "label": "In-house",
+                      "zh": "本地"
+                    },
+                    {
+                      "id": "partner",
+                      "label": "Partner",
+                      "zh": "合作单位"
+                    },
+                    {
+                      "id": "service",
+                      "label": "External service",
+                      "zh": "外协服务"
+                    }
+                  ]
+                },
+                {
+                  "key": "serial",
+                  "label": "Asset or serial number",
+                  "zh": "资产号或序列号",
+                  "type": "text",
+                  "anchor": "serial"
+                },
+                {
+                  "key": "contact",
+                  "label": "Contact",
+                  "zh": "联系人",
+                  "type": "text"
+                }
+              ],
+              "states": [
+                {
+                  "id": "available",
+                  "label": "Available",
+                  "zh": "可用",
+                  "next": [
+                    "booked",
+                    "service",
+                    "retired"
+                  ],
+                  "action": "Return to use",
+                  "action_zh": "恢复可用"
+                },
+                {
+                  "id": "booked",
+                  "label": "Booked",
+                  "zh": "已预约",
+                  "next": [
+                    "available",
+                    "service"
+                  ],
+                  "action": "Book",
+                  "action_zh": "预约"
+                },
+                {
+                  "id": "service",
+                  "label": "Maintenance",
+                  "zh": "检修中",
+                  "next": [
+                    "available",
+                    "retired"
+                  ],
+                  "action": "Start service",
+                  "action_zh": "送修",
+                  "attention": true
+                },
+                {
+                  "id": "retired",
+                  "label": "Retired",
+                  "zh": "已退役",
+                  "next": [],
+                  "action": "Retire",
+                  "action_zh": "退役"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "point": "airalogy.core/project-pulse",
+        "id": "equipment_pulse",
+        "data": {
+          "pulse_id": "equipment",
+          "title": "Equipment",
+          "unit_label": "instruments",
+          "list_operation": "facilities.list",
+          "items_path": "equipment",
+          "title_field": "name",
+          "meta_field": "state",
+          "menu_id": "project_equipment",
+          "org_scoped": false,
+          "order": 17
+        }
+      },
+      {
+        "point": "airalogy.core/entity-providers",
+        "id": "equipment_register",
+        "data": {
+          "entity_type": "facilities.equipment",
+          "title": "Equipment",
+          "list_operation": "facilities.list",
+          "items_path": "equipment",
+          "id_field": "entity_id",
+          "label_field": "name",
+          "meta_field": "serial",
+          "org_scoped": false
+        }
+      }
+    ]
+  }
+}

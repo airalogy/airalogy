@@ -1,0 +1,50 @@
+{
+  "envelope_version": 1,
+  "record_id": "rec_01jfk7pcr00000000000000001",
+  "revision": 1,
+  "lifecycle_state": "draft",
+  "protocol_ref": {
+    "id": "demo.pcr-sample-qc",
+    "version": "1.0.0",
+    "ir_digest": "sha256:0ffda40490cb87e8168d7444ede35fb8c58a3646ebb83c369f39f79633fc453d"
+  },
+  "data": {
+    "sample_id": "QC-2026-001",
+    "batch_id": "Batch-A",
+    "conc_ng_ul": 48.5
+  },
+  "steps": {
+    "measure_nanodrop": {
+      "checked": false,
+      "annotation": "Pending A260/A280 replicate measurement",
+      "completed_at": null,
+      "completed_by": null
+    }
+  },
+  "checks": {},
+  "derived": {},
+  "extension_data": {},
+  "provenance": {
+    "qc_pass": {
+      "source": "assigner",
+      "assigner_id": "evaluate_qc_pass",
+      "execution_id": null,
+      "input_digest": null,
+      "stale": true
+    }
+  },
+  "artifacts": [],
+  "audit": {
+    "parent_revision_digest": null,
+    "created_at": "2026-12-11T10:00:00Z",
+    "created_by": "user_researcher_01",
+    "source_channel": "web",
+    "operation_id": null,
+    "comment": "Initial NanoDrop concentration saved mid-experiment"
+  },
+  "integrity": {
+    "canonicalization": "rfc8785-jcs",
+    "content_digest": "sha256:5d4d741911d206e3bbdb5b76506700a855bf9f73858c2e5214454d54ac7647d0",
+    "revision_digest": "sha256:7a34ddcc6a913f2459d810ccbe4575fcf598bc9e87459223a91a6461abb7cdd9"
+  }
+}

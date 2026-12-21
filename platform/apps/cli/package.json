@@ -1,0 +1,30 @@
+{
+  "name": "@airalogy/cli",
+  "version": "2.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "airalogy": "./dist/main.js",
+    "airalogy2": "./dist/main.js"
+  },
+  "main": "./dist/main.js",
+  "types": "./dist/main.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@airalogy/extension-host": "workspace:*",
+    "@airalogy/plugin-sdk": "workspace:*",
+    "@airalogy/protocol-kernel": "workspace:*",
+    "@airalogy/sandbox": "workspace:*",
+    "@airalogy/server": "workspace:*",
+    "@airalogy/spec": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.2.7"
+  }
+}
