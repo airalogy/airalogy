@@ -38,6 +38,7 @@ jobs:
           version: "0.12.4"
           python-version: "3.13"
       - name: Verify the Linux worker runtime before loading any plugins
+        shell: bash
         run: |
           dpkg-query -W libseccomp2
           uname -r
