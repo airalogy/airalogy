@@ -37,6 +37,20 @@ jobs:
         with:
           version: "0.12.4"
           python-version: "3.13"
+      - name: Verify the Linux worker runtime before loading any plugins
+        run: |
+          dpkg-query -W libseccomp2
+          uname -r
+          worker="$(mktemp -d)"
+          trap 'rm -rf "$worker"' EXIT
+          launcher="$PWD/packages/sandbox/src/linuxWorkerLauncher.ts"
+          cp packages/sandbox/src/workerEntry.ts "$worker/runner.ts"
+          cd "$worker"
+          # Only the trusted runner can write diagnostics during this handshake.
+          printf '%s\n' '{"id":"probe","method":"init","params":{"wireLineMax":16777216,"maxRssBytes":268435456}}' |
+            timeout 10s env -i PATH=/usr/bin:/bin HOME="$worker" NODE_ENV=production \
+            "$(command -v bun)" --no-env-file --no-install --smol run "$launcher" "$worker" "$worker/runner.ts" |
+            grep '"ready":true'
       - name: Install kernel workspace dependencies
         run: |
           corepack enable
