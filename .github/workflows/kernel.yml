@@ -37,6 +37,8 @@ jobs:
         with:
           version: "0.12.4"
           python-version: "3.13"
+          # The compute fixture uses only the standard library.
+          enable-cache: false
       - name: Verify the Linux worker runtime before loading any plugins
         shell: bash
         run: |
