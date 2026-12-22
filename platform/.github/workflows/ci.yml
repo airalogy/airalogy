@@ -94,11 +94,11 @@ jobs:
       - name: Validate Docker Compose configuration
         run: docker compose -f deploy/single-lab/docker-compose.yml --profile maintenance config -q
       - name: Build production TS/Bun Server image
-        run: docker build -f deploy/single-lab/Dockerfile.server -t airalogy-server:ci-test .
+        run: docker build -f deploy/single-lab/Dockerfile -t airalogy-server:ci-test ..
       - name: Build offline lab maintenance tools
-        run: docker build -f deploy/single-lab/Dockerfile.server --target maintenance -t airalogy-maintenance:ci-test .
+        run: docker build -f deploy/single-lab/Dockerfile --target maintenance -t airalogy-maintenance:ci-test ..
       - name: Build optional Nginx Web Shell image
-        run: docker build -f deploy/single-lab/Dockerfile.web -t airalogy-web:ci-test .
+        run: docker build -f deploy/single-lab/Dockerfile --target web -t airalogy-web:ci-test ..
       - name: Start, seed, recreate and restore an isolated lab
         run: bash scripts/smoke-single-lab.sh ci-test
       - name: Check two replicas, failover and Linux worker isolation

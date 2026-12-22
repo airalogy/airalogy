@@ -17,12 +17,12 @@ import { join, resolve, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { createApp } from "../apps/server/src/index.js";
 import { Database, type SqlExecutor } from "../apps/server/src/db.js";
-import { newUlidId, utcNowIso } from "../packages/plugin-sdk/src/types.js";
+import { newUlidId, utcNowIso } from "@airalogy/plugin-sdk";
 import {
   computeRecordContentDigest,
   computeRecordRevisionDigest,
   computeProtocolIrDigest,
-} from "../packages/spec/dist/index.js";
+} from "@airalogy/spec";
 import { lab } from "./pea-letters/story.js";
 import { project, protocolId } from "./pea-journey/chapters.js";
 import { crew } from "./pea-team/story.js";

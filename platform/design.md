@@ -5,7 +5,7 @@
 > *"Above all else show the data. Maximize the data-ink ratio, within reason."* — **Edward Tufte**  
 > *"Grid systems are an aid, not a guarantee. Order brings calm."* — **Josef Müller-Brockmann**
 
-This document is the **binding architectural contract** for every Web Shell view (`packages/web-shell`), Plugin SDK primitive (`packages/plugin-sdk-web`), and Domain / Type / Infrastructure Plugin UI (`plugins/*/src/web`) in Airalogy Platform 2.1. Treat it with the same strictness as `spec/*.schema.json`, `docs/adr/`, and `AGENTS.md`.
+This document is the **binding architectural contract** for every Web Shell view (`packages/web-shell`), Plugin SDK primitive (`../kernel/packages/plugin-sdk-web`), and Domain / Type / Infrastructure Plugin UI (`../kernel/plugins/*/src/web`) in Airalogy Platform 2.1. Treat it with the same strictness as `../kernel/spec/*.schema.json`, `docs/adr/`, and `AGENTS.md`.
 
 Automated mechanical guardrails in [`packages/web-shell/tests/designContract.test.ts`](packages/web-shell/tests/designContract.test.ts) enforce key invariants of this constitution inside `pnpm test:all`.
 
@@ -45,7 +45,7 @@ Any new view, component, or plugin PR that violates these 9 rules is considered 
 
 ## 3. Canonical Design Tokens (Vignelli Finite Vocabulary)
 
-All tokens live in `:root` in [`packages/web-shell/src/styles/app.css`](packages/web-shell/src/styles/app.css) and are mirrored inside `AIRALOGY_DESIGN_TOKENS_CSS` in [`packages/plugin-sdk-web/src/controls.ts`](packages/plugin-sdk-web/src/controls.ts) for Shadow DOM isolation.
+All tokens live in `:root` in [`packages/web-shell/src/styles/app.css`](packages/web-shell/src/styles/app.css) and are mirrored inside `AIRALOGY_DESIGN_TOKENS_CSS` in [`../kernel/packages/plugin-sdk-web/src/controls.ts`](../kernel/packages/plugin-sdk-web/src/controls.ts) for Shadow DOM isolation.
 
 ### 3.1 Surface, Ink & Structural Borders
 
@@ -104,7 +104,7 @@ Every view or plugin page MUST declare and conform to one of four Unigrid archet
    - *Applies to*: `ProjectsView`, `ProtocolsView`, `RecordsView`, `PluginsView`, `TokensView`, domain `projectPage()` ledgers.
    - *Anatomy*: Editorial header (max 2 badges / inline count) → optional flat `.telemetry-strip` → flush lightweight filter bar using unified anodized segmented controls → primary ledger rows/table (`tabular-nums` right-aligned numeric columns; card grid strictly optional and secondary).
 3. **Instrument Control Plane (`--measure-workbench` 1240px config / `--measure-matrix` 1480px embedded console)**
-   - *Applies to*: `plugins/ai-gateway`, `plugins/magpie`, `plugins/new-api`, `plugins/measure`, `plugins/example`.
+   - *Applies to*: `../kernel/plugins/ai-gateway`, `../kernel/plugins/magpie`, `../kernel/plugins/new-api`, `../kernel/plugins/measure`, `../kernel/plugins/example`.
    - *Anatomy*: Uses `CONTROL_PLANE_CSS` from `@airalogy/plugin-sdk-web` — editorial serif header + single status indicator + quiet action buttons → flat `.cp-telemetry` hairline strip → single-elevation `.cp-sheet` divided internally by `1px solid var(--border-subtle)` `.cp-section` rules (zero nested cards) → structured `.cp-form-grid` with dedicated `.cp-form-actions` footer row → optional full-width `.cp-frame` for embedded native consoles.
 4. **Spatial Co-Pilot Stage (`AgentCopilotStage`)**
    - *Applies to*: Center full-stage `agent_chat` and right-hand docked Co-Pilot panel.
@@ -135,7 +135,7 @@ Users must be able to distinguish options before selecting, confirm the result a
 2. **Identical Visual Anatomy**:
    - Trigger: `min-height: 36px` (`30px` in `sm`/`compact`), `border: 1px solid var(--border-default)`, `border-radius: 8px`, `font-size: 13px`, `background: var(--bg-surface)`.
    - Menu: `border-radius: var(--radius-popover)` (`10px`), `border: 1px solid rgba(24, 24, 27, 0.14)`, `box-shadow: var(--shadow-md)`, `padding: 4px`, option row `padding: 7px 9px`, hover `var(--paper-anodized)` (`#f4f3ef`), selected `rgba(24, 24, 27, 0.055)` + trailing `14px` check icon.
-3. **Zero Visible Native `<select>` or `<datalist>`**: Hidden `.asdk-sr-only` / `.sr-sel` `<select>` nodes may be kept strictly for `FormData` compatibility; visible native `<select>` and `<datalist>` are forbidden across `packages/web-shell/src`, `packages/plugin-sdk-web/src`, and `plugins/*/src/web`.
+3. **Zero Visible Native `<select>` or `<datalist>`**: Hidden `.asdk-sr-only` / `.sr-sel` `<select>` nodes may be kept strictly for `FormData` compatibility; visible native `<select>` and `<datalist>` are forbidden across `packages/web-shell/src`, `../kernel/packages/plugin-sdk-web/src`, and `../kernel/plugins/*/src/web`.
 4. **Keep distinguishing text visible.** Supply the full name to the component. Put the lot, location, revision or other useful context on a second line. A compact closed trigger may shorten text. In the open menu, wrap names and details, including uninterrupted identifiers. Let the menu grow beyond the trigger and leave an 8px viewport margin.
 5. **Keep rows easy to target.** Give an option its natural height with a minimum of 36px, or 44px on coarse pointers. Scroll the list vertically. Never shrink rows to fit more items. Keep the current selection checked and scroll the keyboard highlight into view.
 6. **Make selection predictable.** Use `canSegmentChoices` and `choiceMenuPresentation` for automatic presentation. Match search terms across names and details with `choiceFilter`. Arrow keys move one enabled option at a time. Enter confirms the highlighted option. Escape cancels and returns focus. Tab continues through the form. Leave composition keystrokes to the input method. Never commit a stale or missing result.
@@ -145,7 +145,7 @@ Users must be able to distinguish options before selecting, confirm the result a
 
 ## 6. Domain & Infrastructure Plugin Page Standard (Shadow DOM Parity)
 
-Every plugin page (`plugins/*/src/web/*.ts`) — whether built with `projectPage()` or custom Shadow DOM with `CONTROL_PLANE_CSS` — MUST obey:
+Every plugin page (`../kernel/plugins/*/src/web/*.ts`) — whether built with `projectPage()` or custom Shadow DOM with `CONTROL_PLANE_CSS` — MUST obey:
 
 1. **Shared Token Foundation**: Always include `AIRALOGY_DESIGN_TOKENS_CSS` (automatically included in `SDK_CONTROLS_CSS`, `CONTROL_PLANE_CSS`, and `projectPage()`). Never hardcode `#2563eb`, `#4f46e5`, `#3b6fd8`, or cool gray `#f4f4f6` surfaces.
 2. **Page Header**: Left editorial serif `h1` (`22px–24px`, `--font-editorial`) + 1-line calm subtitle (`13.5px`, `--text-secondary`); max 1 status pill; right-aligned quiet action buttons.

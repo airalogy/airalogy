@@ -142,7 +142,7 @@ export async function playMethods(ctx: Context, dir: string, root: string, stage
     return link;
   }
   const guides = new Map<Notebook, { digest: string; title: string; steps: string[]; checks: string[] }>();
-  const path = fileURLToPath(new URL("../../examples/pea-genomics/", import.meta.url));
+  const path = fileURLToPath(new URL("../../../kernel/examples/pea-genomics/", import.meta.url));
   // Newest first in the library. Equal timestamps are ordered by protocol ID.
   for (const key of [...notebooks].reverse()) {
     const files = Object.fromEntries(

@@ -548,7 +548,7 @@ console.log(JSON.stringify({
       process.env.AIRALOGY_LLM_API_KEY = "sk-test-copilot-gateway-key";
       process.env.AIRALOGY_LLM_MODEL = "deepseek-chat";
 
-      const { clearProviderDetectionCache } = await import("../../../plugins/agent-runtime/src/server.js");
+      const { clearProviderDetectionCache } = await import("../../../../kernel/plugins/agent-runtime/src/server.js");
       clearProviderDetectionCache();
 
       const options = {
@@ -819,7 +819,7 @@ run().catch((err) => { console.error(err); process.exit(1); });
       process.env.AIRALOGY_LLM_API_KEY = "sk-test-ds-key";
       process.env.AIRALOGY_LLM_MODEL = "deepseek-chat";
 
-      const { clearProviderDetectionCache } = await import("../../../plugins/agent-runtime/src/server.js");
+      const { clearProviderDetectionCache } = await import("../../../../kernel/plugins/agent-runtime/src/server.js");
       clearProviderDetectionCache();
 
       const options = {

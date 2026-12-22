@@ -1,18 +1,23 @@
 # Airalogy Platform 2.1 (`2.1.0-alpha.1`)
 
-Airalogy 2.1 is a **100% strict full-stack TypeScript (Bun + pure ESM)** contract-first scientific protocol, electronic lab notebook (ELN), and AI-agent collaboration platform (see [ADR-008](docs/adr/008-clean-slate-fullstack-typescript-architecture.md)). Python exists **only** as an optional, zero-SDK scientific compute sidecar (`tools/python-worker/runner.py`) for user protocol scripts declaring `runtime = "python-worker"`.
+The workbench lets researchers author protocols, collect records, compare revisions and review proposed agent actions. The server, CLI and Vue web shell all use the [standalone kernel](../kernel/README.md). The kernel compiles AIMD and TOML, validates records and loads extensions. The platform supplies storage, permissions, the review inbox and the user interface.
 
-Built around four language-neutral JSON Schema Draft 2020-12 contracts:
+## How the workspaces fit together
 
-1. `spec/protocol.ir.schema.json` — Deterministic Protocol IR (`protocol.ir.json`) compiled identically in Browser, CLI, and Server via `@airalogy/protocol-kernel`.
-2. `spec/record.envelope.schema.json` — Versioned Record Envelope distinguishing `draft` vs `committed`, keyed `data`/`steps`/`checks`/`derived`/`provenance`, and dual RFC 8785 JCS SHA-256 digests (`content_digest` + `revision_digest`).
-3. `spec/plugin.manifest.schema.json` — Unified single-package TypeScript & zero-code declarative pack manifests (`L1`–`L3`) with multi-tier physical sandboxing (Tier-1 Zero-Code, Tier-2 QuickJS-WASM, Tier-3 Scrubbed Bun Worker IPC, Opaque-Origin CSP Iframe UI).
-4. `spec/command.manifest.schema.json` — Unified `query`/`command` operation contract shared across Web UI, CLI, and Next-Gen Streamable HTTP MCP (`/api/mcp`, `2025-03-26`) with adaptive `find_tools`, sandboxed QuickJS-WASM `run_code` batching, hierarchical scoped tokens, and a Global Approval Inbox.
+| Source | Used by the platform |
+| --- | --- |
+| [Protocol kernel](../kernel/packages/protocol-kernel) and [spec](../kernel/packages/spec) | Compile and validate the same protocols in the browser, server and CLI against the [four schemas](../kernel/spec). |
+| [Plugin SDK](../kernel/packages/plugin-sdk) and [web SDK](../kernel/packages/plugin-sdk-web) | Define operations and mount the matching controls and pages. |
+| [Extension host](../kernel/packages/extension-host) and [sandbox](../kernel/packages/sandbox) | Route commands, prepare changes for approval and run isolated workers. The optional [Python runner](../kernel/tools/python-worker/runner.py) runs compute scripts. |
+| [Plugin catalog](../kernel/plugins) | The server discovers plugins and declarative packs. Vite builds lazy web entries from the same [release inventory](../kernel/plugins/bundled.json). |
+| [Server](apps/server), [CLI](apps/cli) and [web shell](packages/web-shell) | Host the application, expose MCP tools and present notebook and review workflows. |
+
+Keep `kernel/` and `platform/` next to each other in the same checkout. Each has its own pnpm lockfile. The platform links the six shared packages directly with `link:`. Its installation step runs a frozen install in `../kernel`. The kernel can still build and run its tests independently.
 
 ## Documentation & Agent Manuals
 
 - [AGENTS.md](AGENTS.md) — AI Agent Operating Manual & Invariants
-- [Airalogy 2.0 Design System & UI Constitution (`design.md`)](design.md) — Dieter Rams × Edward Tufte UI/UX principles, canonical tokens, 3-tier optical centering, and anti-dashboard guardrails
+- [Airalogy 2.1 Design System & UI Constitution (`design.md`)](design.md) — Dieter Rams × Edward Tufte UI/UX principles, canonical tokens, 3-tier optical centering, and anti-dashboard guardrails
 - [skills/airalogy/SKILL.md](skills/airalogy/SKILL.md) — Official External AI Agent Skill (MCP + CLI + Agent Visual Lens)
 - [docs/subsystems/README.md](docs/subsystems/README.md) — Subsystems Index
 - [LESSONS.md](LESSONS.md) — Hard-Won Engineering & Security Lessons
@@ -20,36 +25,13 @@ Built around four language-neutral JSON Schema Draft 2020-12 contracts:
 - [CHANGELOG.md](CHANGELOG.md)
 - [Docker Compose deployment with one or two application servers](deploy/single-lab/README.md)
 
-## Repository Layout
-
-```text
-airalogy-platform-2.0/
-├── .github/workflows/ci.yml   # Full-Stack TS + PG16 + Guard Tests + MCP E2E + Single Binary + Docker
-├── spec/                      # Canonical JSON Schema Draft 2020-12 contracts
-├── packages/
-│   ├── spec/                  # Zero-I/O isomorphic Ajv validators, expr-v1 evaluator, JCS SHA-256
-│   ├── protocol-kernel/       # Zero-I/O isomorphic AIMD/TOML compiler, RecordEngine, diff, compat, migrator
-│   ├── plugin-sdk/            # Unified TypeScript Plugin SDK (manifests, builders, HostAdapter contracts)
-│   ├── plugin-sdk-web/        # Shadow-DOM dom-mount-v1 + deterministic fallback SDK
-│   ├── sandbox/               # Tier-2 QuickJS-WASM + Tier-3 Bun IPC Worker Host + PythonWorkerBridge
-│   ├── extension-host/        # Topological DAG, Tier-1 zero-code packs, ADR-005 Prepare/Commit, ADR-007 Bridge
-│   ├── web-shell/             # Pure Vue 3 ELN & Workbench (real browser kernel, Error Boundaries, CSP iframe)
-│   └── guard-tests/           # Mechanical architecture, zero-Python-host, zero-coupling & fail-closed guards
-├── plugins/                   # Bundled TypeScript plugins, release inventory and declarative packs
-├── apps/
-│   ├── server/                # Thin Hono + Bun/Node server (PostgreSQL 16 + SQLite, MCP Hub, .aira, embedded Web)
-│   └── cli/                   # Unified `airalogy` CLI + `bun build --compile` single-binary target
-├── tools/python-worker/       # Optional pure-stdlib zero-SDK scientific Python compute runner (`runner.py`)
-├── deploy/single-lab/         # Production PostgreSQL 16 + Bun Server (+ optional Nginx) Docker Compose stack
-├── scripts/                   # `sync-spec-schemas.mjs`, `mcp-e2e-smoke.ts`, `build-binary.sh`
-└── contract-tests/            # Golden cross-language fixtures, determinism, & web bundle budget suites
-```
-
 ## Quick Start & Verification
 
+Use Node 22.12 or later in the 22.x line, pnpm 10.15.0 and Bun 1.3.9. For the full suite, install the [kernel test prerequisites](../kernel/README.md#verify-the-workspace). Start at the repository root.
+
 ```bash
-# Install and run full build + strict typecheck + all 7 test suites
-pnpm install
+cd platform
+pnpm install --frozen-lockfile
 pnpm test:all
 
 # Start single-port server (API + MCP + embedded Web UI) on SQLite
@@ -63,6 +45,8 @@ bun scripts/mcp-e2e-smoke.ts --base-url http://127.0.0.1:8000 --new-lab
 pnpm build:binary
 ```
 
+If you disable install scripts, also run `pnpm --dir ../kernel install --frozen-lockfile` from `platform/`. For development, run `pnpm build:all` first. After editing a shared package or plugin, rebuild it in `../kernel` before testing the production application. The [platform guards](packages/guard-tests/tests/architecture.guard.test.ts) check the resolved package paths and plugin discovery.
+
 ## Choosing a distribution
 
 The single binary compiles protocols, validates records and can serve an authenticated API.
@@ -73,8 +57,7 @@ plugins, Bun workers, Web Shell and maintenance tools, use the
 its own runtime and scientific dependencies.
 
 Run `bash scripts/smoke-binary.sh ./dist/airalogy` to check the binary in an empty directory.
-For a deployment rehearsal, build the three local images as shown in
-[CI](.github/workflows/ci.yml), then run `bash scripts/smoke-single-lab.sh ci-test`.
+For a deployment rehearsal, build the three local images as shown in the [CI template](.github/workflows/ci.yml), then run `bash scripts/smoke-single-lab.sh ci-test`.
 Pass a previous local server image tag as a second argument to exercise an upgrade.
 The script creates two temporary Compose projects and removes their volumes on exit.
 Use [the two-server overlay](deploy/single-lab/README.md#two-application-servers) to run
@@ -84,17 +67,17 @@ writes and event replay, Linux worker isolation and loss of either server.
 
 ### Plugin releases
 
-Only reviewed code packages listed in [plugins/bundled.json](plugins/bundled.json)
+Only reviewed code packages listed in [kernel/plugins/bundled.json](../kernel/plugins/bundled.json)
 can run in process. Keep their manifest IDs and versions in sync with the inventory
-and rebuild both server and Web images together. CI compares bundled contributions
+and rebuild both server and Web images together. The integration suite compares bundled contributions
 with the emitted `plugin-inventory.json`. An incompatible page shows a reload prompt.
 Incompatible widgets use their declared fallback.
 
 `AIRALOGY_PLUGIN_DIRS` replaces the default search path with a comma-separated list.
-Include the absolute release plugin directory to retain bundled plugins. Extra
+Include the absolute path of `../kernel/plugins` to retain bundled plugins. Extra
 directories accept declarative packs or data-only worker registrations. A worker
 needs a valid manifest, matching commands and a local Bun entry point. See the
-[worker registration example](plugins/example/src/worker.registration.json).
+[worker registration example](../kernel/plugins/example/src/worker.registration.json).
 The bundled example includes reviewed migrations and native type metadata, which
 external directories cannot register. Worker UI pages use an opaque CSP iframe.
 

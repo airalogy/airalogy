@@ -5,10 +5,12 @@ Minimal 2-container full-stack TypeScript (Bun) deployment (plus optional `nginx
 - `postgres` (`postgres:16-alpine`): Stores `core_*` tables and isolates each stateful Domain Plugin inside its own physical PostgreSQL schema (`plugin_analysis`, `plugin_inventory`, `plugin_workflows`, `plugin_finance`, `plugin_measure`, `plugin_meetings`, `plugin_knowledge`, `plugin_acme_example`).
 - `server`: Bun 1.3 + Hono TS-Native Server + Extension Host + QuickJS-WASM / Bun Worker Sandbox + `/api/mcp` Streamable HTTP Hub + `/_sandbox/plugin/*` CSP Iframe Host + single-port embedded pure Vue 3 Web Shell.
 - `web` (optional `--profile nginx`): Dedicated Nginx reverse proxy serving static Web Shell assets and proxying `/api/*`, `/api/mcp`, `/_sandbox/*`, `/_plugin_proxy/*`, and `/llm-gateway/*`.
-- `magpie` (optional `--profile magpie`): Dedicated [Magpie](https://github.com/yetone/magpie) LLM Gateway sidecar (`serve --web=0.0.0.0:3430`) managed by the built-in `airalogy.magpie` plugin (`plugins/magpie`), with its native Web UI seamlessly embedded for Org Admins via `/_plugin_proxy/airalogy.magpie/` and automatically discovered by Airalogy's unified `AI Gateway`.
-- `new-api` (optional `--profile new-api`): Dedicated [New API](https://github.com/QuantumNous/new-api) LLM Gateway & Token Hub sidecar managed by the built-in `airalogy.new-api` plugin (`plugins/new-api`), coexisting cleanly alongside Magpie so teams can pick either or both per project.
+- `magpie` (optional `--profile magpie`): Dedicated [Magpie](https://github.com/yetone/magpie) LLM Gateway sidecar (`serve --web=0.0.0.0:3430`) managed by the built-in `airalogy.magpie` plugin (`../kernel/plugins/magpie`), with its native Web UI seamlessly embedded for Org Admins via `/_plugin_proxy/airalogy.magpie/` and automatically discovered by Airalogy's unified `AI Gateway`.
+- `new-api` (optional `--profile new-api`): Dedicated [New API](https://github.com/QuantumNous/new-api) LLM Gateway & Token Hub sidecar managed by the built-in `airalogy.new-api` plugin (`../kernel/plugins/new-api`), coexisting cleanly alongside Magpie so teams can pick either or both per project.
 
 ## Quick Start
+
+Run these commands in `platform/` with the [kernel workspace](../../../kernel/) alongside it. Compose uses the repository root as the build context. The [Dockerfile](Dockerfile) builds the server, maintenance tools and optional web image from the same sources. Its [ignore file](Dockerfile.dockerignore) limits the context to the two workspaces and excludes local dependencies and credentials.
 
 ```bash
 cp deploy/single-lab/.env.example deploy/single-lab/.env

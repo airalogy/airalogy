@@ -5,6 +5,8 @@ import { controls, mountChoiceControl } from "@airalogy/plugin-sdk-web";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../../..");
 
+const KERNEL_ROOT = path.resolve(REPO_ROOT, "../kernel");
+
 function collectFiles(dir: string, exts: string[], out: string[] = []): string[] {
   if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir)) {
@@ -45,8 +47,8 @@ describe("Airalogy 2.1 UI Design Constitution (design.md mechanical guardrails)"
   it("forbids undefined CSS custom properties without fallback across web-shell, SDK, and plugins", () => {
     const roots = [
       path.join(REPO_ROOT, "packages/web-shell/src"),
-      path.join(REPO_ROOT, "packages/plugin-sdk-web/src"),
-      path.join(REPO_ROOT, "plugins"),
+      path.join(KERNEL_ROOT, "packages/plugin-sdk-web/src"),
+      path.join(KERNEL_ROOT, "plugins"),
     ];
     const files = roots.flatMap((r) => collectFiles(r, [".css", ".vue", ".ts"]));
     const defined = new Set<string>();
@@ -121,18 +123,18 @@ describe("Airalogy 2.1 UI Design Constitution (design.md mechanical guardrails)"
 
   it("forbids visible native <select>, <datalist>, foreign SaaS accents, and untokenized Shadow DOM page plugins", () => {
     const coreWidgetsTs = readFileSync(
-      path.join(REPO_ROOT, "packages/plugin-sdk-web/src/coreWidgets.ts"),
+      path.join(KERNEL_ROOT, "packages/plugin-sdk-web/src/coreWidgets.ts"),
       "utf8",
     );
     expect(coreWidgetsTs).not.toContain('domEl(doc, "select"');
 
     const projectPageTs = readFileSync(
-      path.join(REPO_ROOT, "packages/plugin-sdk-web/src/projectPage.ts"),
+      path.join(KERNEL_ROOT, "packages/plugin-sdk-web/src/projectPage.ts"),
       "utf8",
     );
     expect(projectPageTs).toContain(":where(button):not([class^='asdk-'])");
 
-    const pluginWebFiles = collectFiles(path.join(REPO_ROOT, "plugins"), [".ts"]).filter((f) =>
+    const pluginWebFiles = collectFiles(path.join(KERNEL_ROOT, "plugins"), [".ts"]).filter((f) =>
       f.includes(`${path.sep}src${path.sep}web${path.sep}`),
     );
     const nativeViolations: string[] = [];
@@ -164,7 +166,7 @@ describe("Airalogy 2.1 UI Design Constitution (design.md mechanical guardrails)"
       "plugins/meetings/src/web/index.ts",
       "plugins/analysis/src/web/index.ts",
     ]) {
-      const src = readFileSync(path.join(REPO_ROOT, relPath), "utf8");
+      const src = readFileSync(path.join(KERNEL_ROOT, relPath), "utf8");
       expect(src).toContain("mountInShadowDom");
       expect(src).toMatch(/PROJECT_PAGE_CSS|AIRALOGY_DESIGN_TOKENS_CSS/);
       expect(src).not.toContain('"pcr, sop"');
@@ -174,10 +176,10 @@ describe("Airalogy 2.1 UI Design Constitution (design.md mechanical guardrails)"
     const paletteTargets = [
       path.join(REPO_ROOT, "packages/web-shell/src/styles/app.css"),
       path.join(REPO_ROOT, "packages/web-shell/src/styles/copilot.css"),
-      path.join(REPO_ROOT, "plugins/ai-gateway/src/web/index.ts"),
-      path.join(REPO_ROOT, "plugins/deepseek-api/src/web/index.ts"),
-      path.join(REPO_ROOT, "plugins/magpie/src/web/index.ts"),
-      path.join(REPO_ROOT, "plugins/new-api/src/web/index.ts"),
+      path.join(KERNEL_ROOT, "plugins/ai-gateway/src/web/index.ts"),
+      path.join(KERNEL_ROOT, "plugins/deepseek-api/src/web/index.ts"),
+      path.join(KERNEL_ROOT, "plugins/magpie/src/web/index.ts"),
+      path.join(KERNEL_ROOT, "plugins/new-api/src/web/index.ts"),
     ];
     const foreignPaletteHits: string[] = [];
     for (const f of paletteTargets) {
@@ -191,10 +193,10 @@ describe("Airalogy 2.1 UI Design Constitution (design.md mechanical guardrails)"
     const chromeFiles = [
       path.join(REPO_ROOT, "packages/web-shell/src/components/AgentCopilotStage.vue"),
       ...collectFiles(path.join(REPO_ROOT, "packages/web-shell/src/components/copilot"), [".vue", ".ts"]),
-      path.join(REPO_ROOT, "plugins/ai-gateway/src/web/index.ts"),
-      path.join(REPO_ROOT, "plugins/deepseek-api/src/web/index.ts"),
-      path.join(REPO_ROOT, "plugins/magpie/src/web/index.ts"),
-      path.join(REPO_ROOT, "plugins/new-api/src/web/index.ts"),
+      path.join(KERNEL_ROOT, "plugins/ai-gateway/src/web/index.ts"),
+      path.join(KERNEL_ROOT, "plugins/deepseek-api/src/web/index.ts"),
+      path.join(KERNEL_ROOT, "plugins/magpie/src/web/index.ts"),
+      path.join(KERNEL_ROOT, "plugins/new-api/src/web/index.ts"),
     ];
     const mixedLocaleHits: string[] = [];
     for (const f of chromeFiles) {
@@ -329,8 +331,8 @@ describe("Airalogy 2.1 UI Design Constitution (design.md mechanical guardrails)"
   it("forbids native browser confirm/alert/prompt dialogs across web-shell, SDK, and plugin UIs", () => {
     const roots = [
       path.join(REPO_ROOT, "packages/web-shell/src"),
-      path.join(REPO_ROOT, "packages/plugin-sdk-web/src"),
-      path.join(REPO_ROOT, "plugins"),
+      path.join(KERNEL_ROOT, "packages/plugin-sdk-web/src"),
+      path.join(KERNEL_ROOT, "plugins"),
     ];
     const files = roots
       .flatMap((r) => collectFiles(r, [".vue", ".ts"]))
@@ -364,7 +366,7 @@ describe("Airalogy 2.1 UI Design Constitution (design.md mechanical guardrails)"
       path.join(REPO_ROOT, "packages/web-shell/src/components/ApprovalInbox.vue"),
       "utf8",
     );
-    const magpieWeb = readFileSync(path.join(REPO_ROOT, "plugins/magpie/src/web/index.ts"), "utf8");
+    const magpieWeb = readFileSync(path.join(KERNEL_ROOT, "plugins/magpie/src/web/index.ts"), "utf8");
 
     // 1. Canonical AI assistant naming ("Co-Pilot" — zero synonym drift to Ask AIRA / Agent Chat / Agent Live)
     expect(appTemplate).not.toContain(">Agent Chat<");
@@ -401,7 +403,7 @@ describe("Airalogy 2.1 UI Design Constitution (design.md mechanical guardrails)"
       "plugins/finance/src/web/index.ts",
       "plugins/workflows/src/web/index.ts",
     ]) {
-      const src = readFileSync(path.join(REPO_ROOT, rel), "utf8");
+      const src = readFileSync(path.join(KERNEL_ROOT, rel), "utf8");
       expect(src).not.toMatch(/\.(open)\s*=\s*![a-z]+\.length/);
     }
   });

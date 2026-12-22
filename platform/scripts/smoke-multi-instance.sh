@@ -34,7 +34,7 @@ a="http://$(lab_compose port --index 1 server 8000)"
 b="http://$(lab_compose port --index 2 server 8000)"
 proxy="http://$(lab_compose port web 80)"
 echo "PASS two healthy servers on shared PostgreSQL and storage"
-lab_compose exec -T --index 2 --workdir /app/apps server bun - < scripts/worker-isolation-probe.ts
+lab_compose exec -T --index 2 server bun - < scripts/worker-isolation-probe.ts
 
 # A third server must exit on a mismatched mount or secret. Run startup only.
 reject_replica() {

@@ -60,6 +60,9 @@ for (const line of readFileSync("/proc/self/maps", "utf8").split("\n")) {
   if (path && /^\/(?:usr\/)?lib(?:64)?\/[^\s]+\.so(?:\.[\d.]+)?$/.test(path)) libraries.add(path);
 }
 for (const path of libraries) grant(path, READ);
+// Bun on glibc reads the main thread's stack bounds during startup. Resolve
+// the file before exec so Landlock grants only this worker's own map.
+if ([...libraries].some(path => path.endsWith("/libc.so.6"))) grant("/proc/self/maps", READ);
 for (const path of [musl, "/lib64/ld-linux-x86-64.so.2", "/lib/ld-linux-aarch64.so.1"]) {
   if (existsSync(path)) grant(path, READ | EXEC);
 }
@@ -98,6 +101,9 @@ clone.writeBigUInt64LE(0x10000n, 8);
 clone.writeBigUInt64LE(0x10000n, 16);
 rule("clone", ALLOW, clone);
 rule("clone3", ERRNO | 38); // Let libc use the filterable clone ABI.
+// Bun probes nonblocking stdin with preadv2. Keep it denied, but report
+// ENOSYS so Bun falls back to read() for the worker's control pipe.
+rule("preadv2", ERRNO | 38);
 const self = Buffer.alloc(24);
 self.writeUInt32LE(4, 4); // SCMP_CMP_EQ: pid == 0
 rule("prlimit64", ALLOW, self);

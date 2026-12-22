@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { BunPluginWorkerHost } from "../packages/sandbox/dist/index.js";
+import { BunPluginWorkerHost } from "@airalogy/sandbox";
 
 const root = mkdtempSync(join(tmpdir(), "airalogy-isolation-probe-"));
 const host = new BunPluginWorkerHost();

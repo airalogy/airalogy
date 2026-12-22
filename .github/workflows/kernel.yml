@@ -1,0 +1,64 @@
+name: Airalogy kernel
+
+on:
+  pull_request:
+    paths:
+      - "kernel/**"
+      - ".github/workflows/kernel.yml"
+  push:
+    branches: [main]
+    paths:
+      - "kernel/**"
+      - ".github/workflows/kernel.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kernel:
+    name: Kernel and plugin contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: kernel
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: kernel/.node-version
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.9"
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.12.4"
+          python-version: "3.13"
+          # The compute fixture uses only the standard library.
+          enable-cache: false
+      - name: Verify the Linux worker runtime before loading any plugins
+        shell: bash
+        run: |
+          dpkg-query -W libseccomp2
+          uname -r
+          worker="$(mktemp -d)"
+          trap 'rm -rf "$worker"' EXIT
+          launcher="$PWD/packages/sandbox/src/linuxWorkerLauncher.ts"
+          cp packages/sandbox/src/workerEntry.ts "$worker/runner.ts"
+          cd "$worker"
+          # Only the trusted runner can write diagnostics during this handshake.
+          printf '%s\n' '{"id":"probe","method":"init","params":{"wireLineMax":16777216,"maxRssBytes":268435456}}' |
+            timeout 10s env -i PATH=/usr/bin:/bin HOME="$worker" NODE_ENV=production \
+            "$(command -v bun)" --no-env-file --no-install --smol run "$launcher" "$worker" "$worker/runner.ts" |
+            grep '"ready":true'
+      - name: Install kernel workspace dependencies
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+      - name: Build, type-check, test and run the example
+        run: pnpm test:all
+      - name: Check generated schemas
+        run: git diff --exit-code -- packages/spec/src/schemas.generated.ts

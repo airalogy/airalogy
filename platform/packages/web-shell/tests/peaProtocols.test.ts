@@ -28,7 +28,7 @@ describe("Guided protocols and reference data", () => {
     expect(labels.title(rows[2]!.data)).toBe("F1-3 D1 · 原行号 75");
   });
   it("offers real choices and preserves local timestamp precision in the guided grid", async () => {
-    const dir = join(dirname(fileURLToPath(import.meta.url)), "../../../examples/pea-genomics/04-seed");
+    const dir = join(dirname(fileURLToPath(import.meta.url)), "../../../../kernel/examples/pea-genomics/04-seed");
     const ir = compileProtocolSources(
       readFileSync(join(dir, "protocol.aimd"), "utf8"),
       readFileSync(join(dir, "protocol.toml"), "utf8"),
@@ -103,7 +103,7 @@ describe("Guided protocols and reference data", () => {
   it.each(["02-plant", "04-seed", "07-denominator", "09-locus"])(
     "keeps steps and conditional sign-offs after editing %s",
     (folder) => {
-      const dir = join(dirname(fileURLToPath(import.meta.url)), "../../../examples/pea-genomics", folder);
+      const dir = join(dirname(fileURLToPath(import.meta.url)), "../../../../kernel/examples/pea-genomics", folder);
       const files = Object.fromEntries(
         ["protocol.aimd", "protocol.toml"].map((k) => [k, readFileSync(join(dir, k), "utf8")]),
       );

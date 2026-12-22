@@ -327,8 +327,8 @@ describe("Agent Visual Lens — Live Browser Sync, Headless Renderer, Multimodal
   it("runs `airalogy visual inspect` offline on golden protocol & record fixtures producing Markdown, SVG, and PNG", async () => {
     const tmpDir = mkdtempSync(join(tmpdir(), "airalogy-cli-visual-"));
     try {
-      const irFixture = join(REPO_ROOT, "contract-tests", "fixtures", "pcr-sample-qc", "protocol.ir.json");
-      const recFixture = join(REPO_ROOT, "contract-tests", "fixtures", "pcr-sample-qc", "record.committed.json");
+      const irFixture = join(REPO_ROOT, "..", "kernel", "contract-tests", "fixtures", "pcr-sample-qc", "protocol.ir.json");
+      const recFixture = join(REPO_ROOT, "..", "kernel", "contract-tests", "fixtures", "pcr-sample-qc", "record.committed.json");
       const outMd = join(tmpDir, "inspect.md");
       const outSvg = join(tmpDir, "inspect.svg");
       const outPng = join(tmpDir, "inspect.png");

@@ -452,7 +452,7 @@ test("a new non-lab register contributes an addressable page, positions and hist
     const pack = (slug: string, kind = "gallery") => {
       const manifest = JSON.parse(
         readFileSync(
-          new URL("../../../examples/resource-registers/gallery/plugin.manifest.json", import.meta.url),
+          new URL("../../../../kernel/examples/resource-registers/gallery/plugin.manifest.json", import.meta.url),
           "utf8",
         ),
       );

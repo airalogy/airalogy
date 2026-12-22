@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BunPluginWorkerHost } from "@airalogy/sandbox";
 import { discoverWorkspacePlugins } from "../src/pluginDiscovery.js";
 
-const bundled = new URL("../../../plugins/", import.meta.url);
+const bundled = new URL("../../../../kernel/plugins/", import.meta.url);
 const registration = () => {
   const data = JSON.parse(readFileSync(new URL("example/src/worker.registration.json", bundled), "utf8"));
   for (const key of ["sqlMigrations", "typeDescriptors", "sandboxPages", "sandboxCodecSources"]) delete data[key];

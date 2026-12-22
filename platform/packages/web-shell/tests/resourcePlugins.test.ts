@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { ResourceGraph, type PluginPageContext, type ProjectResource } from "@airalogy/plugin-sdk-web";
 import { pluginPageLoaders } from "virtual:airalogy-plugin-pages";
-import gallery from "../../../examples/resource-registers/gallery/plugin.manifest.json";
+import gallery from "../../../../kernel/examples/resource-registers/gallery/plugin.manifest.json";
 import { parseHashDeepLink } from "../src/composables/useShellNavigation.js";
 
 function node(id: string, fields: Partial<ProjectResource>): ProjectResource {

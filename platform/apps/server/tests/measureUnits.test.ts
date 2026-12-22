@@ -7,7 +7,7 @@ import {
   formatUnitDisplay,
   unitsEquivalent,
   validateReading,
-} from "../../../plugins/measure/src/server.js";
+} from "../../../../kernel/plugins/measure/src/server.js";
 
 describe("airalogy.measure — historical & typographic unit aliases", () => {
   it("normalizes historical and typographic aliases while preserving case-sensitive molarity units", () => {

@@ -18,8 +18,8 @@ services:
 
   server:
     build:
-      context: ../..
-      dockerfile: deploy/single-lab/Dockerfile.server
+      context: ../../..
+      dockerfile: platform/deploy/single-lab/Dockerfile
     restart: unless-stopped
     depends_on:
       postgres:
@@ -64,8 +64,8 @@ services:
   maintenance:
     profiles: ["maintenance"]
     build:
-      context: ../..
-      dockerfile: deploy/single-lab/Dockerfile.server
+      context: ../../..
+      dockerfile: platform/deploy/single-lab/Dockerfile
       target: maintenance
     environment:
       AIRALOGY_DATABASE_URL: postgresql://${POSTGRES_USER:-airalogy}:${POSTGRES_PASSWORD:-change-me-in-production}@postgres:5432/${POSTGRES_DB:-airalogy2}
@@ -77,8 +77,9 @@ services:
   web:
     profiles: ["nginx"]
     build:
-      context: ../..
-      dockerfile: deploy/single-lab/Dockerfile.web
+      context: ../../..
+      dockerfile: platform/deploy/single-lab/Dockerfile
+      target: web
     restart: unless-stopped
     depends_on:
       server:

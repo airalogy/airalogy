@@ -17,7 +17,7 @@ type Registration = Pick<PluginDefinition, "manifest" | "commandManifest" | "sql
   "workerFiles" | "sandboxValidatorSources" | "sandboxCodecSources" | "typeDescriptors"> & {
     sandboxPages?: Record<string, { title: string; script: string }>;
   };
-const releaseRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../../plugins");
+const releaseRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../kernel/plugins");
 
 function reject(reason: string): never {
   throw new OperationError("invalid_plugin_registration", reason, { statusCode: 422 });

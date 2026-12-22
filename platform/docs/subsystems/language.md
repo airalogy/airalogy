@@ -35,4 +35,4 @@ The default is English controls and original content with AI off. In an approved
 
 The reader selects a translated or bilingual mode and enables **Use project AI on request**. Only offer translation on an explicit click. The button sends the entire displayed passage, up to 8,000 characters. The host labels model output as unreviewed, renders it as text and caches it in memory for this context. A failed request or a detected mismatch in protected values leaves the original visible. These checks cannot establish scientific accuracy.
 
-See the [preference contract](../../packages/spec/src/language.ts), [web SDK](../../packages/plugin-sdk-web/src/language.ts) and [Mendel examples and tests](../../packages/web-shell/tests/language.test.ts).
+See the [preference contract](../../../kernel/packages/spec/src/language.ts), [web SDK](../../../kernel/packages/plugin-sdk-web/src/language.ts) and [Mendel examples and tests](../../packages/web-shell/tests/language.test.ts).

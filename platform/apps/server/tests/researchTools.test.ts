@@ -131,7 +131,7 @@ it("limits paid previews to signed-in researchers in the configured lab and prot
 it("routes a natural-language Co-Pilot task through live skills, bound to this turn and its attachments", async () => {
   const { serve } = await import("@hono/node-server");
   const { writeFileSync } = await import("node:fs");
-  const { clearProviderDetectionCache } = await import("../../../plugins/agent-runtime/src/server.js");
+  const { clearProviderDetectionCache } = await import("../../../../kernel/plugins/agent-runtime/src/server.js");
   const root = mkdtempSync(join(tmpdir(), "airalogy-skills-"));
   const driver = join(root, "dsh");
   // The driver only models the agent's decisions. Auth, attachments, routing,

@@ -7,8 +7,9 @@ import vue from "@vitejs/plugin-vue";
 
 const WEB_SHELL_DIR = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(WEB_SHELL_DIR, "..", "..");
-const PLUGINS_ROOT = resolve(REPO_ROOT, "plugins");
-const PLUGIN_SDK_WEB_SRC = resolve(REPO_ROOT, "packages", "plugin-sdk-web", "src", "index.ts");
+const KERNEL_ROOT = resolve(REPO_ROOT, "..", "kernel");
+const PLUGINS_ROOT = resolve(KERNEL_ROOT, "plugins");
+const PLUGIN_SDK_WEB_SRC = resolve(KERNEL_ROOT, "packages", "plugin-sdk-web", "src", "index.ts");
 const WIDGETS_VIRTUAL_ID = "virtual:airalogy-plugin-widgets";
 const RESOLVED_WIDGETS_VIRTUAL_ID = "\0" + WIDGETS_VIRTUAL_ID;
 const PAGES_VIRTUAL_ID = "virtual:airalogy-plugin-pages";
@@ -16,7 +17,7 @@ const RESOLVED_PAGES_VIRTUAL_ID = "\0" + PAGES_VIRTUAL_ID;
 
 /**
  * Dynamically discovers workspace plugin web widget & domain page entrypoints
- * (`plugins/<any>/package.json`) with ZERO hardcoded plugin names in
+ * (`kernel/plugins/<any>/package.json`) with ZERO hardcoded plugin names in
  * `web-shell/package.json` or `web-shell/src`. Every discovered plugin bundle
  * stays code-split into its own lazy ESM chunk.
  *
@@ -237,7 +238,14 @@ export default defineConfig(({ command }) => {
     server: {
       port: Number(process.env.AIRALOGY_WEB_PORT || 5173),
       fs: {
-        allow: [REPO_ROOT],
+        allow: [
+          REPO_ROOT,
+          PLUGINS_ROOT,
+          resolve(KERNEL_ROOT, "packages"),
+          resolve(KERNEL_ROOT, "node_modules"),
+          resolve(KERNEL_ROOT, "contract-tests/fixtures"),
+          resolve(KERNEL_ROOT, "examples"),
+        ],
       },
       proxy: {
         "/api": {

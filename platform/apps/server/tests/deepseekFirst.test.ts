@@ -13,8 +13,8 @@ import {
   agentAdapter,
   buildDshPatchYaml,
   parseDshJsonStream,
-} from "../../../plugins/agent-deepseek-harness/src/server.js";
-import { PLUGIN_MANIFEST as DEEPSEEK_API_MANIFEST } from "../../../plugins/deepseek-api/src/server.js";
+} from "../../../../kernel/plugins/agent-deepseek-harness/src/server.js";
+import { PLUGIN_MANIFEST as DEEPSEEK_API_MANIFEST } from "../../../../kernel/plugins/deepseek-api/src/server.js";
 import { createApp } from "../src/index.js";
 
 describe("Standalone DeepSeek Provider Plugin (`airalogy.deepseek-api`) & Native DeepSeek Harness (dsh --json + session reuse)", () => {
@@ -257,7 +257,7 @@ console.log(JSON.stringify({
     delete process.env.AIRALOGY_LLM_API_KEY;
 
     const { clearProviderDetectionCache } = await import(
-      "../../../plugins/agent-runtime/src/server.js"
+      "../../../../kernel/plugins/agent-runtime/src/server.js"
     );
     clearProviderDetectionCache();
 

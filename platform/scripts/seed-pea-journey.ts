@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { createApp, hashPassword, type ServerAppHandle } from "../apps/server/src/index.js";
 import { Database, type SqlExecutor } from "../apps/server/src/db.js";
-import { newUlidId, utcNowIso } from "../packages/plugin-sdk/src/types.js";
+import { newUlidId, utcNowIso } from "@airalogy/plugin-sdk";
 
 import { people, lab, type Author } from "./pea-letters/story.js";
 import { chapters, project, protocolId, type Chapter } from "./pea-journey/chapters.js";

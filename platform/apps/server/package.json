@@ -19,11 +19,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@airalogy/extension-host": "workspace:*",
-    "@airalogy/plugin-sdk": "workspace:*",
-    "@airalogy/protocol-kernel": "workspace:*",
-    "@airalogy/sandbox": "workspace:*",
-    "@airalogy/spec": "workspace:*",
+    "@airalogy/extension-host": "link:../../../kernel/packages/extension-host",
+    "@airalogy/plugin-sdk": "link:../../../kernel/packages/plugin-sdk",
+    "@airalogy/protocol-kernel": "link:../../../kernel/packages/protocol-kernel",
+    "@airalogy/sandbox": "link:../../../kernel/packages/sandbox",
+    "@airalogy/spec": "link:../../../kernel/packages/spec",
     "@hono/node-server": "^1.14.1",
     "fflate": "^0.8.2",
     "hono": "^4.7.6",

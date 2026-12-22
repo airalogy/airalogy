@@ -1,0 +1,38 @@
+{
+  "name": "airalogy-kernel-workspace",
+  "version": "2.1.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.15.0",
+  "engines": {
+    "node": ">=22.12.0 <23.0.0"
+  },
+  "scripts": {
+    "sync:schemas": "node scripts/sync-spec-schemas.mjs",
+    "build:spec": "pnpm sync:schemas && pnpm --filter @airalogy/spec build && pnpm --filter @airalogy/plugin-sdk-web build",
+    "build:core": "pnpm build:spec && pnpm --filter @airalogy/protocol-kernel build && pnpm --filter @airalogy/plugin-sdk build && pnpm --filter @airalogy/sandbox build && pnpm --filter @airalogy/extension-host build",
+    "build:plugins": "pnpm --filter \"./plugins/*\" build",
+    "build": "pnpm build:core && pnpm build:plugins",
+    "typecheck": "pnpm -r --if-present typecheck && tsc -p tsconfig.json --noEmit",
+    "test:contracts": "pnpm --filter @airalogy/contract-tests-ts test",
+    "test:guards": "pnpm --filter @airalogy/guard-tests test",
+    "test:kernel": "pnpm --filter @airalogy/protocol-kernel test",
+    "test:sandbox": "pnpm --filter @airalogy/sandbox test",
+    "test:host": "pnpm --filter @airalogy/extension-host test",
+    "demo": "bun examples/quickstart.ts",
+    "test": "pnpm test:contracts && pnpm test:guards && pnpm test:kernel && pnpm test:sandbox && pnpm test:host",
+    "test:all": "pnpm build && pnpm typecheck && pnpm test && pnpm demo"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "description": "Standalone Airalogy protocol kernel, plugin SDKs, extension host and plugin catalog",
+  "devDependencies": {
+    "@airalogy/extension-host": "workspace:*",
+    "@airalogy/protocol-kernel": "workspace:*",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

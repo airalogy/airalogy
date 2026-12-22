@@ -1,13 +1,8 @@
 // @vitest-environment happy-dom
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { createCoreWidgetRegistry } from "@airalogy/plugin-sdk-web";
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-
-describe("Step 3 Isomorphic Frontend Widgets (Lazy Load, Shadow DOM, 4 Modes, Fallback, Bundle Guard)", () => {
+describe("Plugin widgets in Shadow DOM", () => {
   it("lazily loads @airalogy/plugin-bio, renders all 4 modes in Shadow DOM, and degrades cleanly when disabled", async () => {
     const registry = createCoreWidgetRegistry();
     const fallbackSpec = {
@@ -137,31 +132,5 @@ describe("Step 3 Isomorphic Frontend Widgets (Lazy Load, Shadow DOM, 4 Modes, Fa
     } as never);
     expect(timerHost.shadowRoot?.textContent).toContain("00:00 / 01:00 → 01:05 / 01:00");
     timerHandle.unmount();
-  });
-
-  it("enforces pure Vue 3 web-shell core shell stays lightweight (< 512 kB core JS, lazy AG Grid/Rive/plugin chunks, zero Monaco/React/SeqViz)", () => {
-    const assetsDir = join(REPO_ROOT, "packages", "web-shell", "dist", "assets");
-    const jsFiles = readdirSync(assetsDir).filter((f) => f.endsWith(".js"));
-    expect(jsFiles.length).toBeGreaterThan(0);
-    // Opt-in spreadsheet (AG Grid), canvas animation (Rive), isomorphic compiler kernel, and external plugin bundles MUST stay lazily code-split!
-    const lazyChunks = jsFiles.filter((f) =>
-      /^(vendor-ag-grid|vendor-rive|vendor-kernel|RecordsAgGrid|VarTableAgGrid|agGridSetup|RiveVisual|dist-|web-|page-|plugin-)/.test(f),
-    );
-    expect(lazyChunks.some((f) => f.startsWith("vendor-ag-grid"))).toBe(true);
-    expect(lazyChunks.some((f) => f.startsWith("vendor-rive"))).toBe(true);
-    const coreFiles = jsFiles.filter((f) => !lazyChunks.includes(f));
-    const coreBytes = coreFiles.reduce((acc, f) => acc + statSync(join(assetsDir, f)).size, 0);
-    // 1.x required 6 GB heap for Monaco + React/SeqViz; 2.0 Web Shell core + views + motion-v stays under 512 kB raw JS!
-    expect(coreBytes).toBeLessThan(512 * 1024);
-    // Verify initial entry bundle stays crisp and never pulls AG Grid or Rive synchronously
-    const entryFile = jsFiles.find((f) => f.startsWith("index-"));
-    expect(entryFile).toBeTruthy();
-    const entryContent = readFileSync(join(assetsDir, entryFile!), "utf-8");
-    expect(entryContent).not.toContain("ag-grid-community");
-    expect(entryContent).not.toContain("@rive-app/canvas");
-    const bundleContent = jsFiles.map((f) => readFileSync(join(assetsDir, f), "utf-8")).join("\n");
-    expect(bundleContent).not.toContain("monaco-editor");
-    expect(bundleContent).not.toContain("seqviz");
-    expect(bundleContent).not.toContain("react-dom");
   });
 });

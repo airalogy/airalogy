@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { hashPassword, type ServerAppHandle } from "../../apps/server/src/index.js";
-import { newUlidId, utcNowIso } from "../../packages/plugin-sdk/src/types.js";
+import { newUlidId, utcNowIso } from "@airalogy/plugin-sdk";
 import { crew, type Scientist } from "./story.js";
 
 export type Row = Record<string, unknown>;

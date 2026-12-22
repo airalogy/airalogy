@@ -119,15 +119,25 @@ describe("@airalogy/sandbox — Multi-Tier Physical Isolation", () => {
   it("Tier 3 BunPluginWorkerHost: isolates third-party plugin in scrubbed child process and proxies host RPC", async () => {
     const tmpDir = mkdtempSync(join(tmpdir(), "airalogy-bun-wk-"));
     const pluginFile = join(tmpDir, "untrusted.ts");
+    const hostOnly = join(tmpDir, "host-only.txt");
+    writeFileSync(hostOnly, "not in the worker snapshot");
     writeFileSync(
       pluginFile,
-      `export function createPlugin() {
+      `import { readFileSync } from "node:fs";
+      let deniedAtImport = false;
+      try {
+        readFileSync(${JSON.stringify(hostOnly)});
+      } catch (err) {
+        deniedAtImport = err.code === "EACCES" || err.code === "EPERM";
+      }
+      export function createPlugin() {
         return {
           handlers: {
             "acme.probe": async (ctx, args) => {
               const saved = await ctx.host.storage.putDocument("items", String(args.id), { value: args.value });
               return {
                 workerPid: process.pid,
+                deniedAtImport,
                 sawSecretEnv: Boolean(process.env.AIRALOGY_TEST_SECRET_DO_NOT_LEAK),
                 saved,
               };
@@ -174,6 +184,7 @@ describe("@airalogy/sandbox — Multi-Tier Physical Isolation", () => {
         value: 42,
       });
       expect(reply.workerPid).not.toBe(process.pid);
+      expect(reply.deniedAtImport).toBe(true);
       expect(reply.sawSecretEnv).toBe(false);
       expect(storedDocs).toHaveLength(1);
 

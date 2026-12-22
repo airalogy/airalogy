@@ -7,11 +7,11 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { Database, type SqlExecutor } from "../apps/server/src/db.js";
-import { newUlidId, utcNowIso } from "../packages/plugin-sdk/src/types.js";
+import { newUlidId, utcNowIso } from "@airalogy/plugin-sdk";
 import {
   computeProtocolIrDigest, computeRecordContentDigest, computeRecordRevisionDigest,
   sha256Jcs, validateRecordEnvelope,
-} from "../packages/spec/dist/index.js";
+} from "@airalogy/spec";
 
 const sourceOrg = "org_demo_lab";
 const slug = "mendel-genetics";

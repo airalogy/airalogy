@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Only the executable travels into the empty directory. Fixtures are inputs.
 root=$(cd "$(dirname "$0")/.." && pwd)
-fixtures="$root/contract-tests/fixtures"
+fixtures="$root/../kernel/contract-tests/fixtures"
 work=$(mktemp -d)
 pid=
 cleanup() {

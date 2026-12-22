@@ -55,19 +55,19 @@
 
 ### 2. 分开编译协议和执行计算
 
-作者在配置中声明计算任务的输入、输出、脚本入口和运行环境。[编译器](../packages/protocol-kernel/src/compiler.ts)读取这些声明，核对字段引用，并可检查入口文件是否存在。编译过程无需导入外部脚本及其计算库。
+作者在配置中声明计算任务的输入、输出、脚本入口和运行环境。[编译器](../../kernel/packages/protocol-kernel/src/compiler.ts)读取这些声明，核对字段引用，并可检查入口文件是否存在。编译过程无需导入外部脚本及其计算库。
 
 ![图 3　外部计算脚本的调用时机。编译阶段保存计算声明，执行阶段加载脚本。](assets/airalogy-protocol/03-compute.png)
 
 ### 3. 固定计算依赖的输出顺序
 
-编译器拒绝循环依赖，也不允许多个函数写入同一结果。编译器对节点、输入、输出和连线排序后，再计算[协议摘要](../packages/spec/src/jcs.ts)。测试中，仅交换两个输入的声明顺序，八次独立编译得到的摘要均相同。
+编译器拒绝循环依赖，也不允许多个函数写入同一结果。编译器对节点、输入、输出和连线排序后，再计算[协议摘要](../../kernel/packages/spec/src/jcs.ts)。测试中，仅交换两个输入的声明顺序，八次独立编译得到的摘要均相同。
 
 ### 4. 直接比较判断条件和类型限制
 
-作者可为必须确认的[检查项](../examples/pea-genomics/02-plant/protocol.toml)写明通过条件和失败提示。程序分别检查确认状态和数据。条件仅能引用[同一阶段直接输入的非表格字段](../packages/spec/src/validators.ts)，以免使用过期结果。
+作者可为必须确认的[检查项](../../kernel/examples/pea-genomics/02-plant/protocol.toml)写明通过条件和失败提示。程序分别检查确认状态和数据。条件仅能引用[同一阶段直接输入的非表格字段](../../kernel/packages/spec/src/validators.ts)，以免使用过期结果。
 
-[新版比较工具](../packages/protocol-kernel/src/compat.ts)检查条件表达式、字段类型、类型版本和允许的文件格式。两套实现对七组复测输入的判断一致，版本比较给出了不同的建议。
+[新版比较工具](../../kernel/packages/protocol-kernel/src/compat.ts)检查条件表达式、字段类型、类型版本和允许的文件格式。两套实现对七组复测输入的判断一致，版本比较给出了不同的建议。
 
 | 测试变更 | 旧版判断 | 新版判断 |
 | --- | --- | --- |
@@ -76,7 +76,7 @@
 
 ## 四、新版协议的最终结构
 
-作者维护协议正文和配置文件。正文描述实验步骤和数据采集位置，配置文件补充字段约束、计算规则与检查条件。编译器把两者合并为一份[结构化协议定义](../spec/protocol.ir.schema.json)。
+作者维护协议正文和配置文件。正文描述实验步骤和数据采集位置，配置文件补充字段约束、计算规则与检查条件。编译器把两者合并为一份[结构化协议定义](../../kernel/spec/protocol.ir.schema.json)。
 
 ![图 4　新版协议结构。校验、计算、版本比较和导出共用同一份编译结果。](assets/airalogy-protocol/04-current.png)
 
@@ -84,7 +84,7 @@
 | --- | --- | --- |
 | 协议正文 | AIMD 2.0 | 用标题组织阶段与步骤，用任务列表标记检查项，在正文或表格中放置字段。 |
 | 规则配置 | TOML | 区分背景、来源、输入、观测和判定结果，声明字段约束及计算关系。 |
-| [计算示例](../packages/protocol-kernel/src/recordEngine.ts) | `expr-v1` / `python-worker` | 简单公式写入配置。需要专用计算库时，声明外部脚本及运行环境。 |
+| [计算示例](../../kernel/packages/protocol-kernel/src/recordEngine.ts) | `expr-v1` / `python-worker` | 简单公式写入配置。需要专用计算库时，声明外部脚本及运行环境。 |
 | 编译内核 | `@airalogy/protocol-kernel` | 核对引用，整理依赖，生成协议摘要。 |
 | 编译结果 | `protocol.ir.json` | 保存文档结构、阶段、字段、检查项、计算图、环境要求和导出规则。 |
 
@@ -93,4 +93,4 @@
 | 对照范围 | 版本 | 源码快照 |
 | --- | --- | --- |
 | [旧版协议核心](https://github.com/airalogy/airalogy/blob/7c99bc6a9a622432c2383326f80e5241ca425d52/packages/pypi/airalogy/package.json#L1-L6) | `0.20.0` | [`7c99bc6a`](https://github.com/airalogy/airalogy/tree/7c99bc6a9a622432c2383326f80e5241ca425d52) |
-| [新版协议内核](../packages/protocol-kernel/package.json) | `2.1.0-alpha.1` | `1bab4478` |
+| [新版协议内核](../../kernel/packages/protocol-kernel/package.json) | `2.1.0-alpha.1` | `1bab4478` |

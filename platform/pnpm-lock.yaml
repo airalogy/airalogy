@@ -6,28 +6,38 @@ settings:
 
 importers:
 
-  .: {}
+  .:
+    devDependencies:
+      '@airalogy/plugin-sdk':
+        specifier: link:../kernel/packages/plugin-sdk
+        version: link:../kernel/packages/plugin-sdk
+      '@airalogy/sandbox':
+        specifier: link:../kernel/packages/sandbox
+        version: link:../kernel/packages/sandbox
+      '@airalogy/spec':
+        specifier: link:../kernel/packages/spec
+        version: link:../kernel/packages/spec
 
   apps/cli:
     dependencies:
       '@airalogy/extension-host':
-        specifier: workspace:*
-        version: link:../../packages/extension-host
+        specifier: link:../../../kernel/packages/extension-host
+        version: link:../../../kernel/packages/extension-host
       '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
+        specifier: link:../../../kernel/packages/plugin-sdk
+        version: link:../../../kernel/packages/plugin-sdk
       '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
+        specifier: link:../../../kernel/packages/protocol-kernel
+        version: link:../../../kernel/packages/protocol-kernel
       '@airalogy/sandbox':
-        specifier: workspace:*
-        version: link:../../packages/sandbox
+        specifier: link:../../../kernel/packages/sandbox
+        version: link:../../../kernel/packages/sandbox
       '@airalogy/server':
         specifier: workspace:*
         version: link:../server
       '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
+        specifier: link:../../../kernel/packages/spec
+        version: link:../../../kernel/packages/spec
     devDependencies:
       '@types/node':
         specifier: ^22.13.0
@@ -42,20 +52,20 @@ importers:
   apps/server:
     dependencies:
       '@airalogy/extension-host':
-        specifier: workspace:*
-        version: link:../../packages/extension-host
+        specifier: link:../../../kernel/packages/extension-host
+        version: link:../../../kernel/packages/extension-host
       '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
+        specifier: link:../../../kernel/packages/plugin-sdk
+        version: link:../../../kernel/packages/plugin-sdk
       '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
+        specifier: link:../../../kernel/packages/protocol-kernel
+        version: link:../../../kernel/packages/protocol-kernel
       '@airalogy/sandbox':
-        specifier: workspace:*
-        version: link:../../packages/sandbox
+        specifier: link:../../../kernel/packages/sandbox
+        version: link:../../../kernel/packages/sandbox
       '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
+        specifier: link:../../../kernel/packages/spec
+        version: link:../../../kernel/packages/spec
       '@hono/node-server':
         specifier: ^1.14.1
         version: 1.19.19(hono@4.13.26)
@@ -85,85 +95,14 @@ importers:
         specifier: ^3.2.7
         version: 3.2.7(@types/node@22.20.8)(happy-dom@16.8.1)
 
-  contract-tests/typescript:
-    dependencies:
-      '@acme/airalogy-plugin-example':
-        specifier: workspace:*
-        version: link:../../plugins/example
-      '@airalogy/plugin-bio':
-        specifier: workspace:*
-        version: link:../../plugins/bio
-      '@airalogy/plugin-code':
-        specifier: workspace:*
-        version: link:../../plugins/code
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/plugin-timer':
-        specifier: workspace:*
-        version: link:../../plugins/timer
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      '@types/node':
-        specifier: ^22.10.0
-        version: 22.20.8
-      happy-dom:
-        specifier: ^16.7.2
-        version: 16.8.1
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-      vitest:
-        specifier: ^3.0.5
-        version: 3.2.7(@types/node@22.20.8)(happy-dom@16.8.1)
-
-  packages/extension-host:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../plugin-sdk
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../protocol-kernel
-      '@airalogy/sandbox':
-        specifier: workspace:*
-        version: link:../sandbox
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../spec
-      ajv:
-        specifier: ^8.17.1
-        version: 8.20.0
-      ajv-formats:
-        specifier: ^3.0.1
-        version: 3.0.1(ajv@8.20.0)
-      smol-toml:
-        specifier: ^1.3.1
-        version: 1.9.1
-    devDependencies:
-      '@types/node':
-        specifier: ^22.10.0
-        version: 22.20.8
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-      vitest:
-        specifier: ^3.0.5
-        version: 3.2.7(@types/node@22.20.8)(happy-dom@16.8.1)
-
   packages/guard-tests:
     dependencies:
-      '@airalogy/extension-host':
-        specifier: workspace:*
-        version: link:../extension-host
       '@airalogy/server':
         specifier: workspace:*
         version: link:../../apps/server
       '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../spec
+        specifier: link:../../../kernel/packages/spec
+        version: link:../../../kernel/packages/spec
     devDependencies:
       '@types/node':
         specifier: ^22.13.0
@@ -175,109 +114,17 @@ importers:
         specifier: ^3.2.7
         version: 3.2.7(@types/node@22.20.8)(happy-dom@16.8.1)
 
-  packages/plugin-sdk:
-    dependencies:
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../spec
-    devDependencies:
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-
-  packages/plugin-sdk-web:
-    dependencies:
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../spec
-    devDependencies:
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-
-  packages/protocol-kernel:
-    dependencies:
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../spec
-      ajv:
-        specifier: ^8.17.1
-        version: 8.20.0
-      ajv-formats:
-        specifier: ^3.0.1
-        version: 3.0.1(ajv@8.20.0)
-      smol-toml:
-        specifier: ^1.3.1
-        version: 1.9.1
-    devDependencies:
-      '@types/node':
-        specifier: ^22.10.0
-        version: 22.20.8
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-      vitest:
-        specifier: ^3.0.5
-        version: 3.2.7(@types/node@22.20.8)(happy-dom@16.8.1)
-
-  packages/sandbox:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../plugin-sdk
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../spec
-      quickjs-emscripten:
-        specifier: ^0.31.0
-        version: 0.31.0
-    devDependencies:
-      '@types/bun':
-        specifier: 1.3.9
-        version: 1.3.9
-      '@types/node':
-        specifier: ^22.10.0
-        version: 22.20.8
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-      vitest:
-        specifier: ^3.0.5
-        version: 3.2.7(@types/node@22.20.8)(happy-dom@16.8.1)
-
-  packages/spec:
-    dependencies:
-      ajv:
-        specifier: ^8.17.1
-        version: 8.20.0
-      ajv-formats:
-        specifier: ^3.0.1
-        version: 3.0.1(ajv@8.20.0)
-    devDependencies:
-      '@types/node':
-        specifier: ^22.10.0
-        version: 22.20.8
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-
   packages/web-shell:
     dependencies:
       '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../plugin-sdk-web
+        specifier: link:../../../kernel/packages/plugin-sdk-web
+        version: link:../../../kernel/packages/plugin-sdk-web
       '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../protocol-kernel
+        specifier: link:../../../kernel/packages/protocol-kernel
+        version: link:../../../kernel/packages/protocol-kernel
       '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../spec
+        specifier: link:../../../kernel/packages/spec
+        version: link:../../../kernel/packages/spec
       '@formkit/auto-animate':
         specifier: ^0.11.0
         version: 0.11.0
@@ -324,644 +171,6 @@ importers:
       vue-tsc:
         specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
-
-  plugins/agent-claude-code:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      '@types/node':
-        specifier: ^22.13.0
-        version: 22.20.8
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/agent-codex:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      '@types/node':
-        specifier: ^22.13.0
-        version: 22.20.8
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/agent-deepseek-harness:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      '@types/node':
-        specifier: ^22.13.0
-        version: 22.20.8
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/agent-gemini-cli:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/agent-opencode:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/agent-runtime:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      '@types/node':
-        specifier: ^22.13.0
-        version: 22.20.8
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/ai-gateway:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      '@types/node':
-        specifier: ^22.13.0
-        version: 22.20.8
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/analysis:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/atlas:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/bio:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/bioprocess:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/cn-demographics:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      '@types/node':
-        specifier: ^22.13.0
-        version: 22.20.8
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/code:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-      smol-toml:
-        specifier: ^1.3.1
-        version: 1.9.1
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/correspondence:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/deepseek-api:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      '@types/node':
-        specifier: ^22.13.0
-        version: 22.20.8
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/example:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      '@types/node':
-        specifier: ^22.13.0
-        version: 22.20.8
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/facilities:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/field-botany:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      '@types/node':
-        specifier: ^22.13.0
-        version: 22.20.8
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/files:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/finance:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-      fflate:
-        specifier: ^0.8.2
-        version: 0.8.4
-    devDependencies:
-      '@types/node':
-        specifier: ^22.13.0
-        version: 22.20.8
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/inventory:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/journal:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/knowledge:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/llm-reports:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/magpie:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      '@types/node':
-        specifier: ^22.13.0
-        version: 22.20.8
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/measure:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/meetings:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/new-api:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      '@types/node':
-        specifier: ^22.13.0
-        version: 22.20.8
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/pedigree:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/quiz:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/spatial-layout:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/tally:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/timeline:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/timer:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
-
-  plugins/workflows:
-    dependencies:
-      '@airalogy/plugin-sdk':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk
-      '@airalogy/plugin-sdk-web':
-        specifier: workspace:*
-        version: link:../../packages/plugin-sdk-web
-      '@airalogy/protocol-kernel':
-        specifier: workspace:*
-        version: link:../../packages/protocol-kernel
-      '@airalogy/spec':
-        specifier: workspace:*
-        version: link:../../packages/spec
-    devDependencies:
-      typescript:
-        specifier: ^5.8.2
-        version: 5.9.3
 
 packages:
 
@@ -1303,21 +512,6 @@ packages:
     peerDependencies:
       hono: ^4
 
-  '@jitl/quickjs-ffi-types@0.31.0':
-    resolution: {integrity: sha512-1yrgvXlmXH2oNj3eFTrkwacGJbmM0crwipA3ohCrjv52gBeDaD7PsTvFYinlAnqU8iPME3LGP437yk05a2oejw==}
-
-  '@jitl/quickjs-wasmfile-debug-asyncify@0.31.0':
-    resolution: {integrity: sha512-YkdzQdr1uaftFhgEnTRjTTZHk2SFZdpWO7XhOmRVbi6CEVsH9g5oNF8Ta1q3OuSJHRwwT8YsuR1YzEiEIJEk6w==}
-
-  '@jitl/quickjs-wasmfile-debug-sync@0.31.0':
-    resolution: {integrity: sha512-8XvloaaWBONqcHXYs5tWOjdhQVxzULilIfB2hvZfS6S+fI4m2+lFiwQy7xeP8ExHmiZ7D8gZGChNkdLgjGfknw==}
-
-  '@jitl/quickjs-wasmfile-release-asyncify@0.31.0':
-    resolution: {integrity: sha512-uz0BbQYTxNsFkvkurd7vk2dOg57ElTBLCuvNtRl4rgrtbC++NIndD5qv2+AXb6yXDD3Uy1O2PCwmoaH0eXgEOg==}
-
-  '@jitl/quickjs-wasmfile-release-sync@0.31.0':
-    resolution: {integrity: sha512-hYduecOByj9AsAfsJhZh5nA6exokmuFC8cls39+lYmTCGY51bgjJJJwReEu7Ff7vBWaQCL6TeDdVlnp2WYz0jw==}
-
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
 
@@ -1461,9 +655,6 @@ packages:
     resolution: {integrity: sha512-X7FT0rNtt+BsMBV4A3pIK2TRbyfS1LwslTz0qw7cThJ4FUQntijz4DdMpFHE+Xf3bs+L+v1wofO59bSFCNDvHA==}
     cpu: [x64]
     os: [win32]
-
-  '@types/bun@1.3.9':
-    resolution: {integrity: sha512-KQ571yULOdWJiMH+RIWIOZ7B2RXQGpL1YQrBtLIV3FqDcCu6FsbFUBwhdKUlCKUpS3PJDsHlJ1QKlpxoVR+xtw==}
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
@@ -1610,17 +801,6 @@ packages:
   ag-stack@37.0.0:
     resolution: {integrity: sha512-/EI0CPsmFKY/9LbvHWR/jdqXeeXjht9aLQ6xTeI11JCp8l8JYu4eHSAT+fPo/DbT3+wiwN7hyjzgDUZemo7eqQ==}
 
-  ajv-formats@3.0.1:
-    resolution: {integrity: sha512-8iUql50EUR+uUcdRQ3HDqa6EVyo3docL8g5WJ3FNcWmu62IbkGUue/pEyLBW8VGKKucTPgqeks4fIU1DA4yowQ==}
-    peerDependencies:
-      ajv: ^8.0.0
-    peerDependenciesMeta:
-      ajv:
-        optional: true
-
-  ajv@8.20.0:
-    resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
-
   alien-signals@1.0.13:
     resolution: {integrity: sha512-OGj9yyTnJEttvzhTUWuscOvtqxq5vrhF7vL9oS0xJ2mK0ItPYP1/y+vCFebfxoEyAz0++1AIwJ5CMr+Fk3nDmg==}
 
@@ -1641,9 +821,6 @@ packages:
   brace-expansion@5.1.4:
     resolution: {integrity: sha512-67xbBmHsLUybwUsV3GakzDq/IcaE7bdwqj3BVasf47RkxthHS8jWUTDVydoODGiIUJbsgqDlII9SAIA83YlfHQ==}
     engines: {node: 20 || >=22}
-
-  bun-types@1.3.9:
-    resolution: {integrity: sha512-+UBWWOakIP4Tswh0Bt0QD0alpTY8cb5hvgiYeWCMet9YukHbzuruIEeXC2D7nMJPB12kbh8C7XJykSexEqGKJg==}
 
   cac@6.7.14:
     resolution: {integrity: sha512-b6Ilus+c3RrdDk+JhLKUAQfzzgLEPy6wcXqS7f/xe1EETvsDP6GORG7SFuOs6cID5YkqchW/LXZbX5bc8j7ZcQ==}
@@ -1715,12 +892,6 @@ packages:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
     engines: {node: '>=12.0.0'}
 
-  fast-deep-equal@3.1.3:
-    resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
-
-  fast-uri@3.1.9:
-    resolution: {integrity: sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==}
-
   fdir@6.5.0:
     resolution: {integrity: sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==}
     engines: {node: '>=12.0.0'}
@@ -1785,9 +956,6 @@ packages:
 
   js-tokens@9.0.1:
     resolution: {integrity: sha512-mxa9E9ITFOt0ban3j6L5MpjwegGz6lBQmM1IJkWeBZGcMxto50+eWdjC/52xDbS2vy0k7vIMK0Fe2wfL9OQSpQ==}
-
-  json-schema-traverse@1.0.0:
-    resolution: {integrity: sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug==}
 
   loupe@3.2.1:
     resolution: {integrity: sha512-CdzqowRJCeLU72bHvWqwRBBlLcMEtIvGrlvef74kMnV2AolS9Y8xUv1I0U/MNAWMhBlKIoyuEgoJ0t/bbwHbLQ==}
@@ -1922,17 +1090,6 @@ packages:
   proto-list@1.2.4:
     resolution: {integrity: sha512-vtK/94akxsTMhe0/cbfpR+syPuszcuwhqVjJq26CuNDgFGj682oRBXOP5MJpv2r7JtE8MsiepGIqvvOTBwn2vA==}
 
-  quickjs-emscripten-core@0.31.0:
-    resolution: {integrity: sha512-oQz8p0SiKDBc1TC7ZBK2fr0GoSHZKA0jZIeXxsnCyCs4y32FStzCW4d1h6E1sE0uHDMbGITbk2zhNaytaoJwXQ==}
-
-  quickjs-emscripten@0.31.0:
-    resolution: {integrity: sha512-K7Yt78aRPLjPcqv3fIuLW1jW3pvwO21B9pmFOolsjM/57ZhdVXBr51GqJpalgBlkPu9foAvhEAuuQPnvIGvLvQ==}
-    engines: {node: '>=16.0.0'}
-
-  require-from-string@2.0.2:
-    resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
-    engines: {node: '>=0.10.0'}
-
   rollup@4.70.2:
     resolution: {integrity: sha512-6+idIKZmqEkR8ELcsr4nQJ9oGkfEaBGPaEsw3GsFup8xJU70JVPaC0g8gFjyOmF202cpa0EtcuYN8azhxNizVA==}
     engines: {node: '>=18.0.0', npm: '>=8.0.0'}
@@ -1945,10 +1102,6 @@ packages:
 
   siginfo@2.0.0:
     resolution: {integrity: sha512-ybx0WO1/8bSBLEWXZvEd7gMW3Sn3JFlW3TvX1nREbDLRNQNaeNN8WK0meBwPdAaOI7TtRRRJn/Es1zhrrCHu7g==}
-
-  smol-toml@1.9.1:
-    resolution: {integrity: sha512-j7WyPdf0CJoutMzMoPLF/bVXHtKZIT9Rb4eGeEbWw8X2t5oirjPgpL+OpaENZrILYaXqYwnVH+qgUwVbl+pUJQ==}
-    engines: {node: '>= 18'}
 
   source-map-js@1.3.0:
     resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
@@ -2324,24 +1477,6 @@ snapshots:
     dependencies:
       hono: 4.13.26
 
-  '@jitl/quickjs-ffi-types@0.31.0': {}
-
-  '@jitl/quickjs-wasmfile-debug-asyncify@0.31.0':
-    dependencies:
-      '@jitl/quickjs-ffi-types': 0.31.0
-
-  '@jitl/quickjs-wasmfile-debug-sync@0.31.0':
-    dependencies:
-      '@jitl/quickjs-ffi-types': 0.31.0
-
-  '@jitl/quickjs-wasmfile-release-asyncify@0.31.0':
-    dependencies:
-      '@jitl/quickjs-ffi-types': 0.31.0
-
-  '@jitl/quickjs-wasmfile-release-sync@0.31.0':
-    dependencies:
-      '@jitl/quickjs-ffi-types': 0.31.0
-
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
   '@lucide/vue@1.90.0(vue@3.5.47(typescript@5.9.3))':
@@ -2429,10 +1564,6 @@ snapshots:
 
   '@rollup/rollup-win32-x64-msvc@4.70.2':
     optional: true
-
-  '@types/bun@1.3.9':
-    dependencies:
-      bun-types: 1.3.9
 
   '@types/chai@5.2.3':
     dependencies:
@@ -2624,17 +1755,6 @@ snapshots:
 
   ag-stack@37.0.0: {}
 
-  ajv-formats@3.0.1(ajv@8.20.0):
-    optionalDependencies:
-      ajv: 8.20.0
-
-  ajv@8.20.0:
-    dependencies:
-      fast-deep-equal: 3.1.3
-      fast-uri: 3.1.9
-      json-schema-traverse: 1.0.0
-      require-from-string: 2.0.2
-
   alien-signals@1.0.13: {}
 
   assertion-error@2.0.1: {}
@@ -2650,10 +1770,6 @@ snapshots:
   brace-expansion@5.1.4:
     dependencies:
       balanced-match: 4.0.4
-
-  bun-types@1.3.9:
-    dependencies:
-      '@types/node': 22.20.8
 
   cac@6.7.14: {}
 
@@ -2761,10 +1877,6 @@ snapshots:
 
   expect-type@1.4.0: {}
 
-  fast-deep-equal@3.1.3: {}
-
-  fast-uri@3.1.9: {}
-
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
       picomatch: 4.0.7
@@ -2809,8 +1921,6 @@ snapshots:
   js-cookie@3.0.8: {}
 
   js-tokens@9.0.1: {}
-
-  json-schema-traverse@1.0.0: {}
 
   loupe@3.2.1: {}
 
@@ -2929,20 +2039,6 @@ snapshots:
 
   proto-list@1.2.4: {}
 
-  quickjs-emscripten-core@0.31.0:
-    dependencies:
-      '@jitl/quickjs-ffi-types': 0.31.0
-
-  quickjs-emscripten@0.31.0:
-    dependencies:
-      '@jitl/quickjs-wasmfile-debug-asyncify': 0.31.0
-      '@jitl/quickjs-wasmfile-debug-sync': 0.31.0
-      '@jitl/quickjs-wasmfile-release-asyncify': 0.31.0
-      '@jitl/quickjs-wasmfile-release-sync': 0.31.0
-      quickjs-emscripten-core: 0.31.0
-
-  require-from-string@2.0.2: {}
-
   rollup@4.70.2:
     dependencies:
       '@types/estree': 1.0.11
@@ -2978,8 +2074,6 @@ snapshots:
   semver@7.8.6: {}
 
   siginfo@2.0.0: {}
-
-  smol-toml@1.9.1: {}
 
   source-map-js@1.3.0: {}
 

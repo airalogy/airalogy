@@ -1,5 +1,5 @@
 {
-  "name": "@airalogy/guard-tests",
+  "name": "@airalogy/platform-guard-tests",
   "version": "2.1.0-alpha.1",
   "private": true,
   "type": "module",
@@ -8,9 +8,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@airalogy/extension-host": "workspace:*",
     "@airalogy/server": "workspace:*",
-    "@airalogy/spec": "workspace:*"
+    "@airalogy/spec": "link:../../../kernel/packages/spec"
   },
   "devDependencies": {
     "@types/node": "^22.13.0",

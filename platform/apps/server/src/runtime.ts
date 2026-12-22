@@ -44,7 +44,7 @@ export interface PlatformRuntimeOptions {
   plugins?: PluginDefinition[];
   declarativePacks?: Array<Record<string, unknown>>;
   sandboxPages?: Record<string, { title: string; inlineScript: string }>;
-  /** Automatically discover single-package TS plugins & zero-code packs from workspace `plugins/*` during startup(). */
+  /** Automatically discover single-package TS plugins & zero-code packs from the sibling `kernel/plugins/*` during startup(). */
   autoDiscoverPlugins?: boolean;
   pluginDirs?: string[];
 }

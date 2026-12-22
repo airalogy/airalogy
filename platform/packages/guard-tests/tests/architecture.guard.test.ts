@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -10,6 +10,7 @@ import {
 } from "@airalogy/server";
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const KERNEL_ROOT = join(REPO_ROOT, "..", "kernel");
 
 function walkFiles(dir: string, predicate: (rel: string) => boolean): string[] {
   const out: string[] = [];
@@ -29,7 +30,7 @@ function walkFiles(dir: string, predicate: (rel: string) => boolean): string[] {
       if (st.isDirectory()) {
         visit(full);
       } else {
-        const rel = relative(REPO_ROOT, full).split("\\").join("/");
+        const rel = relative(dir, full).split("\\").join("/");
         if (predicate(rel)) out.push(full);
       }
     }
@@ -39,71 +40,37 @@ function walkFiles(dir: string, predicate: (rel: string) => boolean): string[] {
 }
 
 describe("Airalogy ADR-008 Mechanical Architecture & Security Guards", () => {
-  it("keeps @airalogy/spec 100% pure isomorphic (zero node:* imports)", () => {
-    const specFiles = walkFiles(join(REPO_ROOT, "packages", "spec", "src"), (r) =>
-      r.endsWith(".ts"),
-    );
-    expect(specFiles.length).toBeGreaterThan(0);
-    for (const file of specFiles) {
-      const src = readFileSync(file, "utf8");
-      expect(src, `${file} must not import node:*`).not.toMatch(/from\s+["']node:/);
-      expect(src, `${file} must not import fs/path/url`).not.toMatch(
-        /from\s+["'](fs|path|url|crypto)["']/,
-      );
+  it("links application dependencies to the same packages the kernel plugins use", () => {
+    const shared = ["extension-host", "plugin-sdk", "plugin-sdk-web", "protocol-kernel", "sandbox", "spec"];
+    const linked = new Set<string>();
+    for (const consumer of [".", "apps/cli", "apps/server", "packages/web-shell", "packages/guard-tests"]) {
+      const dir = join(REPO_ROOT, consumer);
+      const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+      for (const name of shared) {
+        const id = "@airalogy/" + name;
+        if (!pkg.dependencies?.[id] && !pkg.devDependencies?.[id]) continue;
+        expect(realpathSync(join(dir, "node_modules", id)), consumer + " / " + id).toBe(
+          realpathSync(join(KERNEL_ROOT, "packages", name)),
+        );
+        linked.add(name);
+      }
+    }
+    expect([...linked].sort()).toEqual(shared);
+    for (const dir of ["plugins", "spec", "tools/python-worker", "contract-tests/fixtures", ...shared.map(name => "packages/" + name)]) {
+      expect(existsSync(join(REPO_ROOT, dir)), dir).toBe(false);
     }
   });
 
-  it("keeps @airalogy/protocol-kernel 100% pure zero-I/O isomorphic (zero node:* or DOM imports)", () => {
-    const kernelFiles = walkFiles(join(REPO_ROOT, "packages", "protocol-kernel", "src"), (r) =>
-      r.endsWith(".ts"),
-    );
-    expect(kernelFiles.length).toBeGreaterThan(0);
-    for (const file of kernelFiles) {
-      const src = readFileSync(file, "utf8");
-      expect(src, `${file} must not import node:*`).not.toMatch(/from\s+["']node:/);
-      expect(src, `${file} must not reference window/document DOM`).not.toMatch(
-        /\b(window|document)\./,
-      );
-    }
-  });
-
-  it("verifies embedded schemas in @airalogy/spec match canonical spec/*.schema.json byte-for-byte", async () => {
-    const generatedPath = join(REPO_ROOT, "packages", "spec", "src", "schemas.generated.ts");
-    expect(existsSync(generatedPath)).toBe(true);
-    const mod = (await import(
-      join(REPO_ROOT, "packages", "spec", "dist", "schemas.generated.js")
-    )) as { EMBEDDED_SCHEMAS: Record<string, Record<string, unknown>> };
-    const map: Record<string, string> = {
-      protocol_ir: "protocol.ir.schema.json",
-      record_envelope: "record.envelope.schema.json",
-      plugin_manifest: "plugin.manifest.schema.json",
-      command_manifest: "command.manifest.schema.json",
-    };
-    for (const [key, filename] of Object.entries(map)) {
-      const canonical = JSON.parse(readFileSync(join(REPO_ROOT, "spec", filename), "utf8"));
-      expect(mod.EMBEDDED_SCHEMAS[key]).toEqual(canonical);
-    }
-  });
-
-  it("enforces zero Python host code anywhere outside tools/python-worker/runner.py, examples/, and contract-tests/fixtures/", () => {
-    const pyFiles = walkFiles(REPO_ROOT, (rel) => rel.endsWith(".py")).map((f) =>
-      relative(REPO_ROOT, f).split("\\").join("/"),
-    );
-    const disallowed = pyFiles.filter(
-      (rel) =>
-        rel !== "tools/python-worker/runner.py" &&
-        !rel.startsWith("examples/") &&
-        !rel.startsWith("contract-tests/fixtures/"),
-    );
-    expect(disallowed).toEqual([]);
+  it("keeps Python compute outside the platform host", () => {
+    expect(walkFiles(REPO_ROOT, (rel) => rel.endsWith(".py"))).toEqual([]);
     expect(existsSync(join(REPO_ROOT, "pyproject.toml"))).toBe(false);
     expect(existsSync(join(REPO_ROOT, "uv.lock"))).toBe(false);
   });
 
-  it("enforces zero domain plugin coupling inside Platform Core server, extension-host, and web-shell", () => {
+  it("enforces zero domain plugin coupling inside the server, CLI and web shell", () => {
     const coreDirs = [
       join(REPO_ROOT, "apps", "server", "src"),
-      join(REPO_ROOT, "packages", "extension-host", "src"),
+      join(REPO_ROOT, "apps", "cli", "src"),
       join(REPO_ROOT, "packages", "web-shell", "src"),
     ];
     // Core modules must NEVER import any plugin package
@@ -115,21 +82,9 @@ describe("Airalogy ADR-008 Mechanical Architecture & Security Guards", () => {
         );
       }
     }
-    // Plugins must never directly import sibling plugin source files
-    const pluginsDir = join(REPO_ROOT, "plugins");
-    for (const slug of readdirSync(pluginsDir)) {
-      const srcDir = join(pluginsDir, slug, "src");
-      if (!existsSync(srcDir)) continue;
-      for (const file of walkFiles(srcDir, (r) => r.endsWith(".ts"))) {
-        const src = readFileSync(file, "utf8");
-        expect(src, `${file} must not statically import sibling plugins`).not.toMatch(
-          /from\s+["'](?:\.\.\/){2,}[a-z0-9-]+\/src/,
-        );
-      }
-    }
   });
 
-  it("enforces fail-closed security invariants: CSP iframe without allow-same-origin, SQL jail, and third-party in_process_pure ban", () => {
+  it("isolates iframe origins and restricts plugin SQL", () => {
     // 1. Opaque-origin CSP iframe must NEVER grant allow-same-origin
     expect(SANDBOX_IFRAME_CSP).toContain("sandbox allow-scripts");
     expect(SANDBOX_IFRAME_CSP).not.toContain("allow-same-origin");
@@ -145,71 +100,19 @@ describe("Airalogy ADR-008 Mechanical Architecture & Security Guards", () => {
     expect(() =>
       validateAndTranslatePluginRuntimeSql("plugin_bio", "SELECT 1; DELETE FROM core_users", "postgresql"),
     ).toThrow(/Multi-statement/i);
-
-    // 3. third_party_worker cannot declare execution_mode = in_process_pure
-    const badManifest = {
-      manifest_version: 1,
-      id: "evil.plugin",
-      version: "1.0.0",
-      name: "Evil",
-      description: "Attempts in_process_pure as third_party_worker",
-      kind: "type",
-      layer: "domain",
-      trust_tier: "third_party_worker",
-      engine: { host: ">=2.0.0,<3.0.0", spec: "1.0" },
-      permissions: { host_adapter: [] },
-      contributes: {
-        types: [
-          {
-            type_uri: "evil.plugin/bad",
-            type_version: 1,
-            title: "Bad",
-            param_schema: { type: "object" },
-            wire_value_schema: { type: "object" },
-            validator: { entrypoint: "evil:validate", execution_mode: "in_process_pure" },
-            serializers: {
-              mcp_policy: { readable: true, writable: true, max_inline_bytes: 1024 },
-              tabular_codec: { supported: false },
-            },
-            widgets: {
-              entry_esm: "@evil/plugin",
-              contract: "dom-mount-v1",
-              modes: ["editor", "compact", "readonly", "diff"],
-              css_isolation: "shadow-dom",
-            },
-            fallback: { strategy: "json_tree" },
-          },
-        ],
-      },
-    };
-    const issues = validatePluginManifest(badManifest);
-    expect(issues.length).toBeGreaterThan(0);
-
-    // 4. third_party_worker cannot declare tokens:ephemeral:issue or secrets:project:read
-    const badCapManifest = {
-      manifest_version: 1,
-      id: "evil.loopback",
-      version: "1.0.0",
-      name: "Evil Loopback",
-      description: "Attempts privileged ephemeral loopback token issuance as third_party_worker",
-      kind: "domain",
-      layer: "domain",
-      trust_tier: "third_party_worker",
-      engine: { host: ">=2.0.0,<3.0.0", spec: "1.0" },
-      permissions: { host_adapter: ["tokens:ephemeral:issue"] },
-      contributes: {},
-    };
-    expect(validatePluginManifest(badCapManifest).length).toBeGreaterThan(0);
   });
 
   it("verifies manifest & command surface parity across all workspace plugins", async () => {
     const discovered = await discoverWorkspacePlugins();
-    const total = discovered.plugins.length + discovered.declarativePacks.length;
-    const roots = walkFiles(join(REPO_ROOT, "plugins"), (path) =>
-      /^plugins\/[^/]+\/(?:plugin\.manifest\.json|src\/server\.ts)$/.test(path),
+    const catalog = join(KERNEL_ROOT, "plugins");
+    const bundled: Record<string, { id: string }> = JSON.parse(readFileSync(join(catalog, "bundled.json"), "utf8"));
+    const packs = readdirSync(catalog).map(slug => join(catalog, slug, "plugin.manifest.json")).filter(file => existsSync(file));
+    expect(discovered.plugins.map(plugin => plugin.pluginId).sort()).toEqual(
+      Object.values(bundled).map(entry => entry.id).sort(),
     );
-    expect(total).toBeGreaterThan(0);
-    expect(total).toBe(new Set(roots.map(path => relative(REPO_ROOT, path).split("/")[1])).size);
+    expect(discovered.declarativePacks.map(pack => pack.id).sort()).toEqual(
+      packs.map(file => JSON.parse(readFileSync(file, "utf8")).id).sort(),
+    );
 
     for (const pack of discovered.declarativePacks) {
       expect(validatePluginManifest(pack)).toEqual([]);
@@ -225,5 +128,29 @@ describe("Airalogy ADR-008 Mechanical Architecture & Security Guards", () => {
         ).toEqual([]);
       }
     }
+  });
+
+  it("keeps web shell core JS under 512 kB and optional UI dependencies lazy", () => {
+    const assetsDir = join(REPO_ROOT, "packages", "web-shell", "dist", "assets");
+    const jsFiles = readdirSync(assetsDir).filter((f) => f.endsWith(".js"));
+    expect(jsFiles.length).toBeGreaterThan(0);
+    const lazyChunks = jsFiles.filter((f) =>
+      /^(vendor-ag-grid|vendor-rive|vendor-kernel|RecordsAgGrid|VarTableAgGrid|agGridSetup|RiveVisual|dist-|web-|page-|plugin-)/.test(f),
+    );
+    expect(lazyChunks.some((f) => f.startsWith("vendor-ag-grid"))).toBe(true);
+    expect(lazyChunks.some((f) => f.startsWith("vendor-rive"))).toBe(true);
+    const coreFiles = jsFiles.filter((f) => !lazyChunks.includes(f));
+    const coreBytes = coreFiles.reduce((acc, f) => acc + statSync(join(assetsDir, f)).size, 0);
+    expect(coreBytes).toBeLessThan(512 * 1024);
+    // Verify initial entry bundle stays crisp and never pulls AG Grid or Rive synchronously
+    const entryFile = jsFiles.find((f) => f.startsWith("index-"));
+    expect(entryFile).toBeTruthy();
+    const entryContent = readFileSync(join(assetsDir, entryFile!), "utf-8");
+    expect(entryContent).not.toContain("ag-grid-community");
+    expect(entryContent).not.toContain("@rive-app/canvas");
+    const bundleContent = jsFiles.map((f) => readFileSync(join(assetsDir, f), "utf-8")).join("\n");
+    expect(bundleContent).not.toContain("monaco-editor");
+    expect(bundleContent).not.toContain("seqviz");
+    expect(bundleContent).not.toContain("react-dom");
   });
 });

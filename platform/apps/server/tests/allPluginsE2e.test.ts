@@ -354,7 +354,7 @@ describe("Plugin Auto-Discovery, Tier-3 Bun Worker, SQL Jail & DASGIP Fermentati
         expect(sbxHtml).toContain("acme.example.list_calibrations");
 
         // 5. DASGIP Fermentation E2E: Publish -> Upload CSVs -> PythonWorkerBridge (`workers/fermentation.py`) -> Bioprocess LLM Remote Job!
-        const dasgipDir = join(REPO_ROOT, "examples", "dasgip-fermentation-2.0");
+        const dasgipDir = join(REPO_ROOT, "..", "kernel", "examples", "dasgip-fermentation-2.0");
         const pubRes = await cmd("protocols.publish", {
           request_key: "rk_dasgip_pub",
           project_id: projectId,

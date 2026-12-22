@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
-import { dnaSequenceWidget, type DnaSequenceValue } from "../../../plugins/bio/src/web/index.js";
-import { genBank, readSequence } from "../../../plugins/bio/src/web/formats.js";
+import { dnaSequenceWidget, type DnaSequenceValue } from "../../../../kernel/plugins/bio/src/web/index.js";
+import { genBank, readSequence } from "../../../../kernel/plugins/bio/src/web/formats.js";
 import { guideFiles, newGuide, newPlugin, restoreGuide } from "../src/utils/protocolBuilder.js";
 import { buildDraftPreviewIr } from "../src/utils/aimdNotebook.js";
 
