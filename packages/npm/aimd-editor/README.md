@@ -40,6 +40,12 @@ source = prepared.content
 
 Do not call this normalizer from automatic draft saving. `AimdSourceEditor` separately diagnoses closed figures with missing IDs and offers a generate-ID quick fix without rewriting incomplete input.
 
+## Collapsible formatting tools
+
+The full toolbar stays visible by default. Enable `toolbar-collapsible` to let **Aa** show or hide formatting tools while the editor and mode switch stay available. For comments, `toolbar-preset="compact"` offers bold, italic, strikethrough, both lists, block quotes, inline code and links. Keep the default `full` preset for research field authoring.
+
+Use `:toolbar-default-expanded="false"` to start collapsed. Bind `v-model:toolbar-expanded` to a shared boolean to retain the choice across editing surfaces.
+
 ## Input Field Authoring
 
 The toolbar provides Text, Integer, Decimal, Single choice, Multiple choice, and Yes/no shortcuts. More inputs contains dates, times, date/time, text lists, attachments, and custom types. The menu opens above or below the trigger as space permits and scrolls within the viewport. Each shortcut opens a preselected form; choices are entered one per line without writing type syntax. A unique `field_1`, `field_2`, etc. ID is generated and written into AIMD on insertion; existing IDs never change just because fields move. Names are optional. Required and default value are independent: a required input can be prefilled without allowing the user to clear it. Advanced settings expose the editable ID and custom type, with invalid or duplicate IDs rejected.

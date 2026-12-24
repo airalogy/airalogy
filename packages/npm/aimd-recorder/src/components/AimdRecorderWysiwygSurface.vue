@@ -75,6 +75,10 @@ const props = withDefaults(defineProps<{
   readonly?: boolean
   fieldDisplay?: 'compact' | 'detailed'
   showModeSwitch?: boolean
+  toolbarCollapsible?: boolean
+  toolbarDefaultExpanded?: boolean
+  toolbarExpanded?: boolean
+  toolbarPreset?: 'full' | 'compact'
   imageToolbarAction?: 'markdown' | 'custom'
   currentUserName?: string
   now?: Date | string | number
@@ -115,6 +119,8 @@ const props = withDefaults(defineProps<{
   readonly: false,
   fieldDisplay: 'detailed',
   showModeSwitch: false,
+  toolbarDefaultExpanded: true,
+  toolbarExpanded: undefined,
   imageToolbarAction: 'markdown',
   currentUserName: undefined,
   now: undefined,
@@ -149,6 +155,7 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
+  (e: 'update:toolbarExpanded', value: boolean): void
   (e: 'update:content', value: string): void
   (e: 'update:modelValue', value: AimdProtocolRecordData): void
   (e: 'ready', editor: { milkdown?: any }): void
@@ -573,6 +580,11 @@ defineExpose({
 <template>
   <div ref="surfaceRoot" class="aimd-recorder-wysiwyg-surface" :class="{ 'aimd-recorder-wysiwyg-surface--compact': fieldDisplay === 'compact' }" :style="surfaceCssVars">
     <AimdEditorToolbar
+      :toolbar-collapsible="toolbarCollapsible"
+      :toolbar-preset="toolbarPreset"
+      :toolbar-default-expanded="toolbarDefaultExpanded"
+      :toolbar-expanded="toolbarExpanded"
+      @update:toolbar-expanded="emit('update:toolbarExpanded', $event)"
       :show-top-bar="showModeSwitch"
       :show-md-toolbar="true"
       :show-aimd-toolbar="true"

@@ -176,6 +176,14 @@ Client assigners also use these constraints for dependency readiness, so an assi
 Use `locale` to switch built-in recorder labels (`en-US` / `zh-CN`).
 `AimdProtocolRecorder` is still available as a deprecated compatibility alias, but new code should use `AimdRecorder`.
 
+## Collapsible formatting tools
+
+The full toolbar stays visible by default. Enable `toolbar-collapsible` to let **Aa** show or hide formatting tools while the editor and mode switch stay available. For comments, `toolbar-preset="compact"` offers bold, italic, strikethrough, both lists, block quotes, inline code and links. Keep the default `full` preset for research field authoring.
+
+Use `:toolbar-default-expanded="false"` to start collapsed. Bind `v-model:toolbar-expanded` to a shared boolean to retain the choice across editing surfaces.
+
+`AimdRecorderWysiwygSurface` accepts these props directly. `AimdRecorderEditor` passes the settings in `editorProps` to both source and visual editors and emits `update:toolbarExpanded`.
+
 ## Record Validation
 
 Record values and protocol source have separate lifecycles. Recorder does not persist drafts or assign record IDs/versions. The host owns storage and explicit save actions; use `@airalogy/aira-core` for archive export. The [demo save workflow](https://airalogy.github.io/airalogy/aimd/en/demo#save-templates-and-records) includes local draft recovery, template-only export, and current-record `.aira` export with attachments.

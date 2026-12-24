@@ -71,6 +71,8 @@ export interface AimdEditorMessages {
     sourceTitle: string
     wysiwyg: string
     wysiwygTitle: string
+    expandToolbar?: string
+    collapseToolbar?: string
   }
   embeddedImage: {
     summary: (format: string, size: string) => string
@@ -323,6 +325,8 @@ const EN_US_MESSAGES: AimdEditorMessages = {
     sourceTitle: 'Source Mode',
     wysiwyg: 'Visual',
     wysiwygTitle: 'WYSIWYG Mode',
+    expandToolbar: 'Show formatting tools',
+    collapseToolbar: 'Hide formatting tools',
   },
   embeddedImage: {
     summary: (format, size) => `Embedded ${format} · ${size}`,
@@ -554,6 +558,8 @@ const ZH_CN_MESSAGES: AimdEditorMessages = {
     sourceTitle: '源码模式',
     wysiwyg: '可视化',
     wysiwygTitle: '所见即所得模式',
+    expandToolbar: '展开格式工具',
+    collapseToolbar: '收起格式工具',
   },
   embeddedImage: {
     summary: (format, size) => `内嵌 ${format} · ${size}`,
