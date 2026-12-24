@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.34.0
+
+### Minor Changes
+
+- 93fa736: Add opt-in collapsible formatting controls and a compact preset for short text in the editor and recorder. Preserve selected text when applying common formatting in visual mode.
+
+### Patch Changes
+
+- Updated dependencies [93fa736]
+  - @airalogy/aimd-editor@1.18.0
+
 ## 1.33.0
 
 ### Minor Changes

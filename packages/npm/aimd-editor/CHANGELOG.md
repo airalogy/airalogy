@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.18.0
+
+### Minor Changes
+
+- 93fa736: Add opt-in collapsible formatting controls and a compact preset for short text in the editor and recorder. Preserve selected text when applying common formatting in visual mode.
+
 ## 1.17.1
 
 ### Patch Changes
