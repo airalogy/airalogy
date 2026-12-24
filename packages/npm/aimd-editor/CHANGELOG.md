@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.17.0
+
+### Minor Changes
+
+- d3a2f4d: Render Mermaid fences with a shared, lazy Vue diagram component in Markdown, AIMD, the visual editor and record forms. Preserve the original source in HTML, during editing and on rendering errors. Support Unicode SVG and PNG downloads and fitted or scrollable previews.
+
+### Patch Changes
+
+- Updated dependencies [d3a2f4d]
+  - @airalogy/aimd-renderer@2.18.0
+
 ## 1.16.0
 
 ### Minor Changes

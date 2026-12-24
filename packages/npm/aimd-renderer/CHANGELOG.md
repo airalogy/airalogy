@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.18.0
+
+### Minor Changes
+
+- d3a2f4d: Render Mermaid fences with a shared, lazy Vue diagram component in Markdown, AIMD, the visual editor and record forms. Preserve the original source in HTML, during editing and on rendering errors. Support Unicode SVG and PNG downloads and fitted or scrollable previews.
+
 ## 2.17.1
 
 ### Patch Changes
