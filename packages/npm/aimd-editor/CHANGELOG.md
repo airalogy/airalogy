@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.17.1
+
+### Patch Changes
+
+- 9f95a2a: Keep AIMD fields visible and editable alongside Mermaid previews, including after changing language or switching to read-only mode.
+
 ## 1.17.0
 
 ### Minor Changes
