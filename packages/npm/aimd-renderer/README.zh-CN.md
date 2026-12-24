@@ -17,6 +17,8 @@ AIMD（Airalogy Markdown）渲染引擎：支持 HTML 渲染、Vue 渲染与字�
 
 只读记录报告默认使用详细视图，也可以切换为简洁视图。两种视图都依次显示“检查点”、标题和已保存的状态。
 
+Vue 预览会按需加载 Mermaid，支持流程图、甘特图和中英文标签。静态 HTML 和服务端渲染保留原始代码块。
+
 ## 安装
 
 ```bash
@@ -181,7 +183,7 @@ import { AimdMarkdownPreview } from "@airalogy/aimd-renderer/vue"
 </template>
 ```
 
-该组件会自行加载规范 renderer 样式。宿主若需要异步解析渲染结果中的相对 `src`、`poster` 与 `href`，可传入 `resolveUrl`；若 Mermaid fenced code 需要交互式渲染，可通过 `mermaidComponent` 注入宿主 Mermaid 组件。组件实例会暴露 `env`、`fields`、`rootElement` 与 `reload`，供宿主读取字段元数据或挂接文本选择 UI。
+该组件会自行加载规范 renderer 样式。宿主若需要异步解析渲染结果中的相对 `src`、`poster` 与 `href`，可传入 `resolveUrl`。可通过 `mermaidComponent` 覆盖内置图表组件。组件实例会暴露 `env`、`fields`、`rootElement` 与 `reload`，供宿主读取字段元数据或挂接文本选择 UI。
 
 `resolveAsset` 由宿主应用负责把 Record 文件 id、字段路径或 archive manifest 条目映射成 `ReadonlyRecordAsset`。renderer 会基于这个映射把图片、音频、视频字段内嵌渲染，把普通文件渲染为只读链接，并解析指向 Airalogy file id 的 Markdown 图片 `src`。`.aira` 读取、`blob:` URL 创建、对象存储签名 URL 等存储细节应留在宿主应用中，renderer 只接收可显示的 URL。
 

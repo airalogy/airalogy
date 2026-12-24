@@ -303,6 +303,7 @@ defineExpose({
       <!-- WYSIWYG mode: Milkdown -->
       <div v-if="shouldMountWysiwygEditor" v-show="editorMode === 'wysiwyg'" class="aimd-editor-mode-host">
         <AimdWysiwygEditor
+          :locale="locale"
           ref="wysiwygEditorRef"
           :content="content"
           :min-height="minHeight"

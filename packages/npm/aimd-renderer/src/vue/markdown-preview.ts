@@ -266,7 +266,7 @@ export const AimdMarkdownPreview = defineComponent({
               format: format.value,
               elementRenderers: createElementRenderers(
                 props.renderOptions.elementRenderers,
-                format.value === 'md' ? undefined : props.mermaidComponent,
+                props.mermaidComponent,
               ),
               context: createRenderContext(props.mode, props.readonly, props.value, props.renderOptions),
             })

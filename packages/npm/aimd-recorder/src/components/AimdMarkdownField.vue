@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, defineComponent, h, onBeforeUnmount, ref, shallowRef, watch, type PropType, type VNode } from 'vue'
+import { computed, defineComponent, onBeforeUnmount, ref, shallowRef, watch, type PropType, type VNode } from 'vue'
 import { AimdEditor } from '@airalogy/aimd-editor/vue'
-import { createMermaidRenderer, renderToVue } from '@airalogy/aimd-renderer'
+import { renderToVue } from '@airalogy/aimd-renderer'
 import type { AimdRecorderMessages } from '../locales'
 import { getAimdRecorderScopeLabel } from '../locales'
-import { createChainedElementRenderer, useCodeBlockRendering } from '../composables/useCodeBlockRendering'
+import { useCodeBlockRendering } from '../composables/useCodeBlockRendering'
 import { createMonacoAutoHeight, type MonacoAutoHeightEditor } from '../composables/useMonacoAutoHeight'
 import AimdRequiredMarker from './AimdRequiredMarker.vue'
 
@@ -48,69 +48,6 @@ function normalizeMarkdownModelValue(value: unknown): string {
 function isZhLocale(locale?: string): boolean {
   return locale?.toLowerCase().startsWith('zh') ?? false
 }
-
-type MermaidApi = {
-  initialize: (config: Record<string, unknown>) => void
-  render: (id: string, text: string) => Promise<{ svg: string }> | { svg: string }
-}
-
-let mermaidRenderId = 0
-
-const AimdMarkdownMermaidBlock = defineComponent({
-  name: 'AimdMarkdownMermaidBlock',
-  props: {
-    code: { type: String, required: true },
-  },
-  setup(mermaidProps) {
-    const svg = ref('')
-    const failed = ref(false)
-    let renderRequestId = 0
-
-    async function renderMermaid() {
-      const code = mermaidProps.code.trim()
-      const requestId = ++renderRequestId
-      if (!code) {
-        svg.value = ''
-        failed.value = false
-        return
-      }
-
-      try {
-        const mermaidModule = await import('mermaid') as { default: MermaidApi }
-        const mermaid = mermaidModule.default
-        mermaid.initialize({
-          startOnLoad: false,
-          securityLevel: 'strict',
-        })
-        const result = await mermaid.render(`aimd-markdown-mermaid-${++mermaidRenderId}`, code)
-        if (requestId !== renderRequestId) {
-          return
-        }
-
-        svg.value = result.svg
-        failed.value = false
-      } catch {
-        if (requestId !== renderRequestId) {
-          return
-        }
-
-        svg.value = ''
-        failed.value = true
-      }
-    }
-
-    watch(() => mermaidProps.code, () => {
-      void renderMermaid()
-    }, { immediate: true })
-
-    return () => failed.value
-      ? h('pre', { class: 'aimd-markdown-field__mermaid-fallback' }, mermaidProps.code)
-      : h('div', {
-        class: 'aimd-markdown-field__mermaid',
-        innerHTML: svg.value,
-      })
-  },
-})
 
 const { preRenderer: codeBlockPreRenderer } = useCodeBlockRendering(() => {
   void renderPreview()
@@ -182,10 +119,7 @@ async function renderPreview() {
       locale: props.locale,
       mode: 'preview',
       elementRenderers: {
-        pre: createChainedElementRenderer(
-          createMermaidRenderer(AimdMarkdownMermaidBlock),
-          codeBlockPreRenderer,
-        ),
+        pre: codeBlockPreRenderer,
       },
     })
 
@@ -513,22 +447,12 @@ watch(
   font-size: 13px;
 }
 
-.aimd-markdown-field__preview-fallback,
-.aimd-markdown-field__mermaid-fallback {
+.aimd-markdown-field__preview-fallback {
   margin: 0;
   white-space: pre-wrap;
   word-break: break-word;
   font: inherit;
   color: inherit;
-}
-
-.aimd-markdown-field__mermaid {
-  overflow-x: auto;
-}
-
-.aimd-markdown-field__mermaid :deep(svg) {
-  max-width: 100%;
-  height: auto;
 }
 
 .aimd-markdown-field__preview :deep(blockquote) {

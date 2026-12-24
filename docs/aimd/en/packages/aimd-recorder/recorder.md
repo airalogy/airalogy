@@ -2,6 +2,12 @@
 
 Use `AimdRecorder` when you want AIMD inputs rendered inline inside the protocol flow.
 
+## Mermaid diagrams
+
+Record forms use the shared Mermaid preview for the body, Markdown fields and notes. Viewing and downloading diagrams leaves field values unchanged.
+
+Use `AimdMarkdownPreview` to read a protocol. Use `AimdRecorder` for input and validation, keeping the draft in the host with `v-model`. Diagrams use the source in the document and require no platform connection.
+
 ## Example
 
 ```vue

@@ -1,3 +1,4 @@
+import { AimdMermaidDiagram } from "./mermaid-diagram"
 import type { Element, Root as HastRoot, Text as HastText, RootContent } from "hast"
 import type { Component, VNode, VNodeChild } from "vue"
 import type { AimdNode, AimdQuizNode, AimdReferenceEntry, AimdStepNode, RenderContext } from "@airalogy/aimd-core/types"
@@ -1211,6 +1212,8 @@ export function renderDefaultAimdNode(
  * Render options
  */
 export interface VueRendererOptions {
+  /** Set false to leave Mermaid fences as source code. */
+  mermaid?: boolean
   /**
    * Built-in renderer locale
    */
@@ -1740,6 +1743,12 @@ export function hastToVue(
       }
     }
 
+    // An explicit host renderer gets the first chance to handle the fence.
+    if (tagName === "pre" && options.mermaid !== false) {
+      const diagram = renderMermaidFence(element, [], context)
+      if (diagram) return diagram
+    }
+
     // Convert properties
     const vueProps = convertProperties(properties as Record<string, unknown>)
 
@@ -2267,7 +2276,7 @@ export function createCodeBlockRenderer(
  * @param MermaidComponent - Vue component to render Mermaid diagrams
  */
 export function createMermaidRenderer(
-  MermaidComponent: Component,
+  MermaidComponent: Component = AimdMermaidDiagram,
 ): ElementRenderer {
   return (node, children, ctx) => {
     // Find code element inside pre
@@ -2279,21 +2288,11 @@ export function createMermaidRenderer(
       return null
     }
 
-    // Check if it's a mermaid block
-    const className = codeNode.properties?.className
-    const isMermaid = Array.isArray(className)
-      ? className.some(c => typeof c === "string" && c.includes("mermaid"))
-      : typeof className === "string" && className.includes("mermaid")
-
-    if (!isMermaid) {
-      return null // Not a mermaid block, use default rendering
+    if (getCodeLanguage(codeNode).toLowerCase() !== "mermaid") return null
+    const codeContent = getCodeContent(codeNode)
+    if (MermaidComponent === AimdMermaidDiagram) {
+      return h(AimdMermaidDiagram, { code: codeContent, locale: ctx.locale })
     }
-
-    // Get code content
-    const codeContent = codeNode.children
-      .map(child => (child.type === "text" ? child.value : ""))
-      .join("")
-
     return h(MermaidComponent, {
       code: codeContent,
       // Keep compatibility with MermaidBlock-style component APIs.
@@ -2301,6 +2300,8 @@ export function createMermaidRenderer(
     })
   }
 }
+
+const renderMermaidFence = createMermaidRenderer()
 
 /**
  * Asset resolver function type

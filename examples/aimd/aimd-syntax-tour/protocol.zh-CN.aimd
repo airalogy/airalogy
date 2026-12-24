@@ -381,6 +381,20 @@ grading:
 
 ## Markdown 功能
 
+```mermaid
+gantt
+    title 评审安排
+    dateFormat YYYY-MM-DD
+    axisFormat %m/%d
+    tickInterval 1day
+    todayMarker off
+    section 需求评审
+    工作实例整理 :done, examples, 2026-12-25, 4d
+    功能核查 :review, after examples, 2d
+    section 里程碑
+    周会评审 :milestone, 2026-12-31, 0d
+```
+
 **粗体** *斜体* ~~删除线~~
 
 - 列表项 1

@@ -4,6 +4,12 @@ Use `AimdEditor` when you want the standard AIMD authoring UI with source and WY
 
 Long Base64 image URLs are collapsed in the visual and source editors. Use **Expand** to inspect the data or **Copy data URL** to copy the whole URL. This works for Markdown images and the `src` of a `fig` block. The saved AIMD retains the full image.
 
+## Mermaid diagrams
+
+Write a fenced `mermaid` block in source mode and switch to the visual editor. Editing dates in the code updates the diagram while the saved document keeps the editable source.
+
+In the demo, Edit, Preview and Side by side control the workspace layout. A plain document opens in reading mode. For documents with record fields, switch between Read and Fill record. Import several records for the same protocol to see the table, then select two to four rows to compare them.
+
 ## Basic Usage
 
 ```vue

@@ -588,6 +588,7 @@ defineExpose({
     />
 
     <AimdWysiwygEditor
+      :locale="locale"
       ref="wysiwygEditorRef"
       :content="content"
       :min-height="minHeight"

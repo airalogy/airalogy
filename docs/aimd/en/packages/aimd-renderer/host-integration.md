@@ -20,6 +20,28 @@ import { AimdMarkdownPreview } from "@airalogy/aimd-renderer/vue"
 
 `AimdMarkdownPreview` loads the shared renderer styles, accepts asynchronous relative URL resolution through `resolveUrl`, and can receive a host Mermaid component through `mermaidComponent`. The exposed `env`, `fields`, `rootElement`, and `reload` values cover field parsing and host selection-menu integration without duplicating the render pipeline.
 
+## Mermaid diagrams
+
+Vue previews load Mermaid on demand for flowcharts, Gantt charts and other diagrams with Unicode labels. Static HTML and server rendering keep the original code block.
+
+`AimdMarkdownPreview` and `renderToVue` recognize fenced `mermaid` code by default. Set `renderOptions.mermaid` or the `mermaid` option of `renderToVue` to `false` to keep the source. A host can still supply `mermaidComponent` or a custom `pre` renderer.
+
+```mermaid
+gantt
+    title Review schedule
+    dateFormat YYYY-MM-DD
+    axisFormat %m/%d
+    tickInterval 1day
+    todayMarker off
+    section Planning
+    Collect examples :done, examples, 2026-12-25, 4d
+    Review features :review, after examples, 2d
+    section Milestone
+    Team review :milestone, 2026-12-31, 0d
+```
+
+Select **Actual size** to scroll across a diagram on small screens. Download SVG or PNG for sharing. If rendering fails, the source remains visible. Dates and dependencies come from the file without a project database.
+
 ## Host Custom Elements
 
 When integrating AIMD into a host application with its own preview components, use `aimdElementRenderers` to replace the default HTML for specific AIMD nodes:

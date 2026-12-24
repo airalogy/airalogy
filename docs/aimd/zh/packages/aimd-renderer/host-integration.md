@@ -20,6 +20,28 @@ import { AimdMarkdownPreview } from "@airalogy/aimd-renderer/vue"
 
 `AimdMarkdownPreview` 会加载共享 renderer 样式，通过 `resolveUrl` 接收异步相对 URL 解析，也可以通过 `mermaidComponent` 注入宿主 Mermaid 组件。组件暴露的 `env`、`fields`、`rootElement` 与 `reload` 足以支持字段解析和宿主文本选择菜单，无需复制渲染流程。
 
+## Mermaid 图表
+
+Vue 预览会按需加载 Mermaid，支持流程图、甘特图和中英文标签。静态 HTML 和服务端渲染保留原始代码块。
+
+`AimdMarkdownPreview` 与 `renderToVue` 默认识别语言为 `mermaid` 的围栏。设置 `renderOptions.mermaid` 或 `renderToVue` 的 `mermaid` 为 `false` 可保留源码。`mermaidComponent` 或自定义 `pre` 渲染器仍可接管显示。
+
+```mermaid
+gantt
+    title 评审安排
+    dateFormat YYYY-MM-DD
+    axisFormat %m/%d
+    tickInterval 1day
+    todayMarker off
+    section 需求评审
+    工作实例整理 :done, examples, 2026-12-25, 4d
+    功能核查 :review, after examples, 2d
+    section 里程碑
+    周会评审 :milestone, 2026-12-31, 0d
+```
+
+在窄屏上点「查看原始尺寸」可以横向浏览。可下载 SVG 或 PNG。图表绘制失败时保留源码。排期来自文档本身，不需要连接项目数据库。
+
 ## 宿主自定义元素
 
 当 AIMD 需要接入宿主应用自己的预览组件时，可以通过 `aimdElementRenderers` 把特定 AIMD 节点的默认 HTML 替换成自定义元素：

@@ -28,6 +28,7 @@ export default defineConfig({
         'rehype-katex',
         'hast-util-to-html',
         'shiki',
+        'mermaid',
         'vfile',
       ],
     },

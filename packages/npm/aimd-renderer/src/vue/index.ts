@@ -2,6 +2,8 @@
  * Vue rendering exports
  */
 
+export { AimdMermaidDiagram } from './mermaid-diagram'
+
 export {
   type AimdComponentRenderer,
   type AimdRendererContext,

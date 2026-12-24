@@ -112,7 +112,8 @@ describe('AimdMarkdownField', () => {
 
   it('can switch AiralogyMarkdown output into rendered preview mode', () => {
     expect(source).toMatch(/renderToVue/)
-    expect(source).toMatch(/createMermaidRenderer/)
+    expect(source).toContain('useCodeBlockRendering')
+    expect(source).not.toContain("import('mermaid')")
     expect(source).toMatch(/aimd-markdown-field__view-switch/)
     expect(source).toMatch(/aimd-markdown-field__preview/)
   })

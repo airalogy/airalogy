@@ -385,6 +385,20 @@ Timed step reference: {{ref_step|transfer_window}}
 
 ## Markdown Features
 
+```mermaid
+gantt
+    title Review schedule
+    dateFormat YYYY-MM-DD
+    axisFormat %m/%d
+    tickInterval 1day
+    todayMarker off
+    section Planning
+    Collect examples :done, examples, 2026-12-25, 4d
+    Review features :review, after examples, 2d
+    section Milestone
+    Team review :milestone, 2026-12-31, 0d
+```
+
 **Bold** *Italic* ~~Strikethrough~~
 
 - List item 1
