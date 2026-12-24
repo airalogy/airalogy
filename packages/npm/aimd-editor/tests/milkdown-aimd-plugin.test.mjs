@@ -89,7 +89,7 @@ test('AimdWysiwygEditor supports controlled content sync and readonly mode for e
   assert.match(wysiwygSource, /if \(!props\.active \|\| !milkdownEditorRef\.value \|\| comparableContent === lastKnownMarkdown\)/)
   assert.match(wysiwygSource, /replaceAll\(toMilkdownMarkdown\(content\)\)/)
   assert.match(wysiwygSource, /watch\(\(\) => props\.active, async \(active\) => \{/)
-  assert.match(wysiwygSource, /watch\(\(\) => props\.readonly, \(readonly\) => \{/)
+  assert.match(wysiwygSource, /watch\(\[\(\) => props\.readonly, \(\) => props\.locale\], \(\[readonly\]\) => \{/)
   assert.match(wysiwygSource, /ctx\.get\(editorViewCtx\)\.setProps\(createEditorViewOptions\(!!readonly\)\)/)
 })
 

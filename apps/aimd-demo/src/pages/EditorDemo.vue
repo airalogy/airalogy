@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowReactive, watch, type VNode } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowReactive, shallowRef, watch, type VNode } from 'vue'
 import {
   openAiraArchive,
   openZipArchive,
@@ -198,7 +198,7 @@ const {
 } = useDemoExampleContent(DEFAULT_DEMO_EXAMPLE_ID, locale)
 content.value = ''
 const mode = ref<'source' | 'wysiwyg'>('wysiwyg')
-const previewMode = ref<PreviewMode>('recorder')
+const previewMode = ref<PreviewMode>('render')
 const workspaceView = ref<'edit' | 'fill' | 'split'>('edit')
 const { showFieldDetails } = useEditorDisplayPreferences()
 const editorRef = ref<any>(null)
@@ -232,7 +232,8 @@ const figureTitle = ref('')
 const figureLegend = ref('')
 const figureInsertError = ref('')
 const insertedFigureIds = ref<string[]>([])
-const previewNodes = ref<VNode[]>([])
+const previewNodes = shallowRef<VNode[]>([])
+const PreviewBody = () => previewNodes.value
 const previewError = ref('')
 const recorderError = ref('')
 const recorderData = ref<AimdProtocolRecordData>(createEmptyProtocolRecordData())
@@ -255,6 +256,10 @@ let isRestoringDraft = false
 
 const protocolFileCount = computed(() => protocolFiles.value.length)
 const importedRecordCount = computed(() => importedRecordOptions.value.length)
+const hasRecordFields = ref(false)
+const canFillRecord = computed(() => hasRecordFields.value || importedRecordCount.value > 0 || !!recordIdentity.value)
+// Keep the chosen mode and values while an author edits the field definitions.
+const visiblePreview = computed(() => canFillRecord.value ? previewMode.value : 'render')
 const selectedImportedRecord = computed(() => (
   importedRecordOptions.value.find(record => record.id === selectedImportedRecordId.value) ?? null
 ))
@@ -315,6 +320,14 @@ const selectedImportedRecords = computed<ImportedRecordViewOption[]>(() => {
 })
 const canCompareImportedRecords = computed(() => selectedImportedRecords.value.length >= 2)
 const hasImportedRecordCollection = computed(() => activeImportedRecordOptions.value.length > 1)
+watch([hasImportedRecordCollection, canCompareImportedRecords], ([collection, canCompare]) => {
+  if (!collection && (previewMode.value === 'records-table' || previewMode.value === 'records-compare')) {
+    previewMode.value = 'recorder'
+  }
+  else if (!canCompare && previewMode.value === 'records-compare') {
+    previewMode.value = 'records-table'
+  }
+})
 const importedRecordFilterResultLabel = computed(() => (
   importedRecordCount.value > 1 && importedRecordFilterQuery.value.trim()
     ? messages.value.pages.editor.importedRecordFilterCount(filteredImportedRecordOptions.value.length, importedRecordCount.value)
@@ -365,7 +378,7 @@ const downloadButtonLabel = computed(() => (
 const isContentBlank = computed(() => content.value.trim().length === 0)
 const canClearContent = computed(() => !isContentBlank.value || protocolFileCount.value > 0)
 const previewPanelTitle = computed(() => (
-  previewMode.value === 'recorder'
+  visiblePreview.value === 'recorder'
     ? messages.value.pages.editor.recorderTitle
     : previewMode.value === 'records-table'
       ? messages.value.pages.editor.recordTableTitle
@@ -431,6 +444,7 @@ function handleEditorDraftError(error: unknown) {
 }
 
 function resetRecorderData() {
+  previewMode.value = 'render'
   recorderData.value = createEmptyProtocolRecordData()
   recorderError.value = ''
   recordIdentity.value = null
@@ -579,6 +593,7 @@ async function restoreEditorDraft() {
     setRecordFiles(draft.recordFiles ?? [])
     importedRecordOptions.value = draft.importedRecords ?? []
     selectedImportedRecordId.value = draft.selectedRecordId ?? ''
+    if (recordIdentity.value || importedRecordCount.value) previewMode.value = 'recorder'
     archiveStatus.value = messages.value.pages.editor.draftRestored
   }
   catch (error) {
@@ -657,11 +672,13 @@ async function renderPreview() {
       resolveAssetUrl: resolvePreviewAssetUrl,
     })
     if (renderSerial === previewRenderSerial) {
+      hasRecordFields.value = collectAimdRecordFieldRefs(result.fields).length > 0
       previewNodes.value = result.nodes
     }
   }
   catch (error: any) {
     if (renderSerial === previewRenderSerial) {
+      hasRecordFields.value = false
       previewNodes.value = []
       previewError.value = error?.message || String(error)
     }
@@ -1719,14 +1736,14 @@ onBeforeUnmount(() => {
     <div class="workspace-view-controls">
       <div class="preview-mode-tabs" role="group" :aria-label="messages.pages.editor.sourceTitle">
         <button v-for="view in (['edit', 'fill', 'split'] as const)" :key="view" type="button" class="preview-mode-tab" :class="{ 'preview-mode-tab--active': workspaceView === view }" :aria-pressed="workspaceView === view" @click="workspaceView = view">
-          {{ view === 'edit' ? messages.pages.editor.editForm : view === 'fill' ? messages.pages.editor.fillForm : messages.pages.editor.splitView }}
+          {{ view === 'edit' ? messages.pages.editor.editForm : view === 'fill' ? messages.pages.editor.previewTitle : messages.pages.editor.splitView }}
         </button>
       </div>
       <span class="workspace-draft-status" role="status" :class="{ 'workspace-draft-status--error': draftState === 'failed' }">{{ draftState === 'saved' ? messages.pages.editor.draftSaved : draftState === 'failed' ? messages.pages.editor.draftSaveFailed : draftState === 'loading' ? messages.pages.editor.draftLoading : messages.pages.editor.draftSaving }}</span>
       <button v-if="draftRecoveryFailed" type="button" class="archive-button" @click="restoreEditorDraft">{{ messages.pages.editor.retryDraftRestore }}</button>
       <div class="workspace-save-actions">
         <button type="button" class="archive-button workspace-panel__download" :title="downloadButtonLabel" :disabled="!isDraftReady || isPackagingArchive || isImportingPackage || !content.trim()" @click="downloadProtocolFile">{{ messages.pages.editor.saveTemplate }}</button>
-        <button type="button" class="archive-button archive-button--primary" :disabled="!isDraftReady || isPackagingArchive || isImportingPackage || !content.trim()" @click="downloadRecordFile">{{ messages.pages.editor.saveRecord }}</button>
+        <button v-if="canFillRecord" type="button" class="archive-button archive-button--primary" :disabled="!isDraftReady || isPackagingArchive || isImportingPackage || !content.trim()" @click="downloadRecordFile">{{ messages.pages.editor.saveRecord }}</button>
       </div>
     </div>
     <p v-if="recordSaveStatus" class="workspace-save-status" role="status" aria-live="polite">{{ recordSaveStatus }}</p>
@@ -1806,7 +1823,7 @@ onBeforeUnmount(() => {
               {{ messages.pages.editor.clearContent }}
             </button>
             <WorkspaceFieldDetailsToggle
-              v-if="workspaceView !== 'fill'"
+              v-if="workspaceView !== 'fill' && hasRecordFields"
               v-model="showFieldDetails"
               :label="messages.pages.editor.fieldDetails"
             />
@@ -1893,14 +1910,15 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
-      <section v-show="workspaceView !== 'edit'" class="workspace-panel workspace-panel--preview">
-        <div class="workspace-panel__header workspace-panel__header--split">
-          <h3 class="workspace-panel__title">{{ previewPanelTitle }}</h3>
-          <div class="workspace-panel__view-actions">
-            <div class="preview-mode-tabs" :aria-label="messages.pages.editor.previewModeLabel">
+      <section v-show="workspaceView !== 'edit'" class="workspace-panel workspace-panel--preview" :aria-label="previewPanelTitle">
+        <div v-if="canFillRecord || workspaceView === 'split'" class="workspace-panel__header workspace-panel__header--split">
+          <h3 v-if="!canFillRecord" class="workspace-panel__title">{{ previewPanelTitle }}</h3>
+          <div v-else class="workspace-panel__view-actions">
+            <div class="preview-mode-tabs" role="group" :aria-label="messages.pages.editor.previewModeLabel">
               <button
                 type="button"
                 :class="['preview-mode-tab', { 'preview-mode-tab--active': previewMode === 'render' }]"
+                :aria-pressed="previewMode === 'render'"
                 @click="previewMode = 'render'"
               >
                 {{ messages.pages.editor.renderMode }}
@@ -1908,6 +1926,7 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 :class="['preview-mode-tab', { 'preview-mode-tab--active': previewMode === 'recorder' }]"
+                :aria-pressed="previewMode === 'recorder'"
                 @click="previewMode = 'recorder'"
               >
                 {{ importedRecordCount > 0 ? messages.pages.editor.singleRecordMode : messages.pages.editor.recorderMode }}
@@ -1916,35 +1935,36 @@ onBeforeUnmount(() => {
                 v-if="hasImportedRecordCollection"
                 type="button"
                 :class="['preview-mode-tab', { 'preview-mode-tab--active': previewMode === 'records-table' }]"
+                :aria-pressed="previewMode === 'records-table'"
                 @click="previewMode = 'records-table'"
               >
                 {{ messages.pages.editor.recordTableMode }}
               </button>
               <button
-                v-if="hasImportedRecordCollection"
+                v-if="hasImportedRecordCollection && canCompareImportedRecords"
                 type="button"
                 :class="['preview-mode-tab', { 'preview-mode-tab--active': previewMode === 'records-compare' }]"
-                :disabled="!canCompareImportedRecords"
+                :aria-pressed="previewMode === 'records-compare'"
                 @click="previewMode = 'records-compare'"
               >
                 {{ messages.pages.editor.recordCompareMode(selectedImportedRecords.length) }}
               </button>
             </div>
             <WorkspaceFieldDetailsToggle
-              v-if="workspaceView !== 'edit'"
+              v-if="workspaceView !== 'edit' && visiblePreview === 'recorder'"
               v-model="showFieldDetails"
               :label="messages.pages.editor.fieldDetails"
             />
           </div>
         </div>
-        <div v-if="previewMode === 'render'" class="workspace-panel__body render-preview aimd-renderer">
+        <div v-if="visiblePreview === 'render'" class="workspace-panel__body render-preview aimd-renderer">
           <div v-if="previewError" class="preview-error">
             {{ messages.pages.editor.renderFailed }}: {{ previewError }}
           </div>
           <div v-else-if="isContentBlank" class="preview-empty">
             {{ messages.pages.editor.emptyPreview }}
           </div>
-          <component v-else :is="() => previewNodes" />
+          <PreviewBody v-else />
         </div>
         <div v-else-if="previewMode === 'recorder'" class="workspace-panel__body recorder-preview">
           <div v-if="recorderError" class="preview-error">
@@ -1969,6 +1989,7 @@ onBeforeUnmount(() => {
           />
         </div>
         <div v-else-if="previewMode === 'records-table'" class="workspace-panel__body record-collection-preview">
+          <p v-if="!canCompareImportedRecords" class="record-compare-hint">{{ messages.pages.editor.recordCompareHint }}</p>
           <AimdRecordTable
             v-model:selected-record-keys="selectedImportedRecordKeys"
             v-model:field-keys="importedRecordFieldKeys"
@@ -1998,6 +2019,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.record-compare-hint { margin: 0 0 10px; color: #52647a; font-size: 13px; }
 .demo-page {
   display: flex;
   flex-direction: column;
@@ -2295,7 +2317,13 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   gap: 8px;
   min-width: 0;
-  margin-left: auto;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.workspace-panel__view-actions .preview-mode-tabs {
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 
 .preview-mode-tabs {

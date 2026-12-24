@@ -87,6 +87,8 @@ export {
   type AimdRecordViewRecordLabelResolver,
 } from './vue/record-views'
 
+export { AimdMermaidDiagram } from './vue/mermaid-diagram'
+
 export {
   type AimdComponentRenderer,
   type AimdRendererContext,

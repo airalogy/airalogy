@@ -2324,3 +2324,23 @@
   border: 1px solid #cedbd7;
   border-radius: .35em;
 }
+
+/* Mermaid images are generated from the local fence, without an HTML embed. */
+.aimd-mermaid { min-width: 0; max-width: 100%; margin: .8em 0; }
+.aimd-mermaid > pre { max-height: 18rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.aimd-mermaid__viewport { overflow-x: auto; border: 1px solid #dce6f3; border-radius: 10px; background: white; }
+.aimd-mermaid .aimd-mermaid__viewport img { display: block; max-width: 100%; width: auto; height: auto; margin: 0 auto; }
+@media screen {
+  .aimd-mermaid .aimd-mermaid__viewport--full img { max-width: none; }
+}
+.aimd-mermaid__tools { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px; margin-top: 3px; font: 500 13px/1.5 system-ui, sans-serif; }
+.aimd-mermaid__tools :is(button, a) { background: transparent; color: #48617d; border: 0; border-radius: 6px; padding: 5px 9px; font: inherit; text-decoration: none; cursor: pointer; }
+.aimd-mermaid__tools :is(button, a):is(:hover, :focus-visible) { background: #edf4ff; color: #145dc4; }
+.aimd-mermaid__tools [aria-pressed] { margin-inline-end: auto; }
+@media (pointer: coarse) {
+  .aimd-mermaid__tools :is(button, a) { padding: 10px; }
+}
+@media print {
+  .aimd-mermaid__tools { display: none; }
+  .aimd-mermaid__viewport, .aimd-mermaid > pre { max-height: none; overflow: visible; }
+}

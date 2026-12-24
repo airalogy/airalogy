@@ -71,7 +71,6 @@
     "@types/react-dom": "^19.2.3",
     "ajv": "catalog:",
     "ajv-formats": "catalog:",
-    "mermaid": "^11.15.0",
     "monaco-editor": "^0.52.2",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",

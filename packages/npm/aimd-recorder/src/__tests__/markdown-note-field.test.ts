@@ -33,6 +33,7 @@ vi.mock('@airalogy/aimd-editor/vue', () => ({
 
 vi.mock('@airalogy/aimd-renderer', () => ({
   createCodeBlockRenderer: createCodeBlockRendererMock,
+  createMermaidRenderer: () => () => null,
   loadShikiHighlighter: loadShikiHighlighterMock,
   renderToVue: renderToVueMock,
 }))

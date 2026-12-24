@@ -62,6 +62,7 @@
     "@types/hast": "^3.0.4",
     "hast-util-to-html": "^9.0.5",
     "katex": "catalog:",
+    "mermaid": "^11.15.0",
     "rehype-katex": "^7.0.1",
     "rehype-raw": "^7.0.0",
     "rehype-sanitize": "^6.0.0",

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, type VNode } from 'vue'
+import { ref, shallowRef, watch, type VNode } from 'vue'
 import { createStepCardRenderer, renderToHtml, renderToVue, parseAndExtract } from '@airalogy/aimd-renderer'
 import DemoExamplePicker from '../components/DemoExamplePicker.vue'
 import DemoAimdSourceEditor from '../components/DemoAimdSourceEditor.vue'
@@ -17,9 +17,10 @@ const {
 } = useDemoExampleContent(DEFAULT_DEMO_EXAMPLE_ID, locale)
 const htmlOutput = ref('')
 const fieldsOutput = ref('')
-const vueNodes = ref<VNode[]>([])
+const vueNodes = shallowRef<VNode[]>([])
+const PreviewBody = () => vueNodes.value
 const renderError = ref('')
-const activeTab = ref<'html' | 'vue' | 'fields'>('html')
+const activeTab = ref<'html' | 'vue' | 'fields'>('vue')
 
 function handleExampleSelect(id: string) {
   loadExample(id, locale.value)
@@ -82,16 +83,16 @@ watch(locale, () => {
       <div class="panel">
         <div class="tab-bar">
           <button
-            :class="['tab-btn', { active: activeTab === 'html' }]"
-            @click="activeTab = 'html'"
-          >
-            {{ messages.pages.renderer.tabs.html }}
-          </button>
-          <button
             :class="['tab-btn', { active: activeTab === 'vue' }]"
             @click="activeTab = 'vue'"
           >
             {{ messages.pages.renderer.tabs.vue }}
+          </button>
+          <button
+            :class="['tab-btn', { active: activeTab === 'html' }]"
+            @click="activeTab = 'html'"
+          >
+            {{ messages.pages.renderer.tabs.html }}
           </button>
           <button
             :class="['tab-btn', { active: activeTab === 'fields' }]"
@@ -105,8 +106,8 @@ watch(locale, () => {
 
         <div v-else-if="activeTab === 'html'" class="render-preview" v-html="htmlOutput" />
 
-        <div v-else-if="activeTab === 'vue'" class="render-preview">
-          <component :is="() => vueNodes" />
+        <div v-else-if="activeTab === 'vue'" class="render-preview aimd-renderer">
+          <PreviewBody />
         </div>
 
         <pre v-else class="code-output">{{ fieldsOutput }}</pre>

@@ -355,9 +355,6 @@ importers:
       ajv-formats:
         specifier: 'catalog:'
         version: 2.1.1(ajv@8.20.0)
-      mermaid:
-        specifier: ^11.15.0
-        version: 11.15.0
       monaco-editor:
         specifier: ^0.52.2
         version: 0.52.2
@@ -425,6 +422,9 @@ importers:
       katex:
         specifier: 'catalog:'
         version: 0.16.28
+      mermaid:
+        specifier: ^11.15.0
+        version: 11.15.0
       rehype-katex:
         specifier: ^7.0.1
         version: 7.0.1

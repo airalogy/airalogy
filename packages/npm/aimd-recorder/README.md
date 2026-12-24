@@ -22,6 +22,8 @@ For simultaneous protocol restructuring and data entry, `AimdRecorderEditor` kee
 
 Use `createExampleRecord(fields, options)` from `@airalogy/aimd-recorder/record` to build a fresh test Record from parsed AIMD. It returns `record` and the names of skipped scalar fields, and performs no I/O.
 
+Record forms use the shared Mermaid preview for the body, Markdown fields and notes. Viewing and downloading diagrams leaves field values unchanged.
+
 ## Install
 
 ```bash

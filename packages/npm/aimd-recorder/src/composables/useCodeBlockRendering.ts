@@ -1,6 +1,7 @@
 import { onBeforeUnmount, onMounted, shallowRef } from 'vue'
 import {
   createCodeBlockRenderer,
+  createMermaidRenderer,
   loadShikiHighlighter,
   type ElementRenderer,
   type ShikiHighlighter,
@@ -46,6 +47,6 @@ export function useCodeBlockRendering(onHighlighterReady?: () => void) {
   })
 
   return {
-    preRenderer,
+    preRenderer: createChainedElementRenderer(createMermaidRenderer(), preRenderer),
   }
 }

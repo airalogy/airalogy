@@ -1,5 +1,11 @@
 # AimdRecorder
 
+## Mermaid 图表
+
+填写记录时，正文、Markdown 字段和备注使用共享的 Mermaid 图表预览。浏览或下载图表不会改动记录值。
+
+阅读协议时可以使用 `AimdMarkdownPreview`。需要输入、校验和保存字段值时使用 `AimdRecorder`，由宿主通过 `v-model` 保留草稿。图表沿用正文中的代码，导出的源文件不依赖平台。
+
 ## 检查点说明
 
 当 `checked_message` 包含类似 AIMD 的字面文本时，可视化表单和字段编辑工具会保留整个检查点。例如 `checked_message="保留字面文本 {{ref_var|wait_s}}"` 在勾选后原样显示，不解析其中的嵌套引用；参数字符串之外普通 Markdown 中的引用不受影响。编辑、移动或删除检查点时，操作对象均为完整定义。

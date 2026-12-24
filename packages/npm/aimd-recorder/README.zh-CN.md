@@ -22,6 +22,8 @@ Collector 绑定的 `Observation[T]` 和 `list[Observation[T]]` 变量在宿主�
 
 从 `@airalogy/aimd-recorder/record` 导入 `createExampleRecord(fields, options)` 可基于已解析的 AIMD 创建独立测试 Record。返回值包含 `record` 和跳过的标量字段名，生成过程中不读写外部数据。
 
+填写记录时，正文、Markdown 字段和备注使用共享的 Mermaid 图表预览。浏览或下载图表不会改动记录值。
+
 ## 安装
 
 ```bash

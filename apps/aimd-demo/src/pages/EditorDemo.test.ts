@@ -204,11 +204,15 @@ describe('EditorDemo archive export', () => {
     expect(draft).not.toContain('showFieldDetails')
   })
 
-  it('lets the right panel switch between static render preview and a fillable recorder form', () => {
+  it('starts with the template and offers recording and comparison only when relevant', () => {
     expect(source).toContain('AimdRecorder')
     expect(source).toContain('createEmptyProtocolRecordData')
     expect(source).toContain("type PreviewMode = 'render' | 'recorder' | 'records-table' | 'records-compare'")
-    expect(source).toContain("const previewMode = ref<PreviewMode>('recorder')")
+    expect(source).toContain("const previewMode = ref<PreviewMode>('render')")
+    expect(source).toContain("const visiblePreview = computed(() => canFillRecord.value ? previewMode.value : 'render')")
+    expect(source).toContain('collectAimdRecordFieldRefs(result.fields).length > 0')
+    expect(source).toContain('v-if="hasImportedRecordCollection && canCompareImportedRecords"')
+    expect(source).toContain("previewMode.value = sameProtocolRecordCount > 1 ? 'records-table' : 'recorder'")
     expect(source).toContain("const workspaceView = ref<'edit' | 'fill' | 'split'>('edit')")
     expect(source).toContain('<AimdRecorderWysiwygSurface')
     expect(source).toContain('v-model:content="content"')
