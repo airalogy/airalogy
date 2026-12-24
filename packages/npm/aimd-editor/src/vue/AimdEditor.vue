@@ -37,6 +37,8 @@ const props = withDefaults(defineProps<AimdEditorProps>(), {
   showToolbar: true,
   showAimdToolbar: true,
   showMdToolbar: true,
+  toolbarDefaultExpanded: true,
+  toolbarExpanded: undefined,
   imageToolbarAction: 'markdown',
   enableBlockHandle: true,
   enableSlashMenu: true,
@@ -47,6 +49,7 @@ const props = withDefaults(defineProps<AimdEditorProps>(), {
 })
 
 const emit = defineEmits<{
+  (e: 'update:toolbarExpanded', value: boolean): void
   (e: 'update:modelValue', value: string): void
   (e: 'update:mode', mode: 'source' | 'wysiwyg'): void
   (e: 'ready', editor: { monaco?: any; milkdown?: Editor }): void
@@ -268,6 +271,11 @@ defineExpose({
     <!-- Unified toolbar: mode switch + markdown + aimd -->
     <AimdEditorToolbar
       v-if="showToolbar"
+      :toolbar-collapsible="toolbarCollapsible"
+      :toolbar-preset="toolbarPreset"
+      :toolbar-default-expanded="toolbarDefaultExpanded"
+      :toolbar-expanded="toolbarExpanded"
+      @update:toolbar-expanded="emit('update:toolbarExpanded', $event)"
       :show-top-bar="showTopBar"
       :show-md-toolbar="showMdToolbar"
       :show-aimd-toolbar="showAimdToolbar"

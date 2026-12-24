@@ -198,6 +198,7 @@ const {
 } = useDemoExampleContent(DEFAULT_DEMO_EXAMPLE_ID, locale)
 content.value = ''
 const mode = ref<'source' | 'wysiwyg'>('wysiwyg')
+const toolbarExpanded = ref(true)
 const previewMode = ref<PreviewMode>('render')
 const workspaceView = ref<'edit' | 'fill' | 'split'>('edit')
 const { showFieldDetails } = useEditorDisplayPreferences()
@@ -1881,6 +1882,8 @@ onBeforeUnmount(() => {
             :locale="locale"
             :min-height="520"
             :enable-block-handle="true"
+            toolbar-collapsible
+            v-model:toolbar-expanded="toolbarExpanded"
             image-toolbar-action="custom"
             @ready="onReady"
             @request-image="openImageInsertPanel"
@@ -1900,6 +1903,8 @@ onBeforeUnmount(() => {
             :collector-providers="collectorProviders"
             :resource-resolvers="demoResourceResolvers"
             collector-actor-id="demo-user"
+            toolbar-collapsible
+            v-model:toolbar-expanded="toolbarExpanded"
             image-toolbar-action="custom"
             @switch-mode="mode = $event"
             @edit-field="mode = 'source'"

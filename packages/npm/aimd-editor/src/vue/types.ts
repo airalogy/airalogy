@@ -51,7 +51,18 @@ export interface AimdEditorImageRequest {
   buttonRect?: AimdEditorToolbarButtonRect
 }
 
-export interface AimdEditorProps {
+export interface AimdToolbarOptions {
+  /** Opt in to the Aa disclosure. The mode switch remains available. */
+  toolbarCollapsible?: boolean
+  /** Initial state for an uncontrolled disclosure. Defaults to expanded. */
+  toolbarDefaultExpanded?: boolean
+  /** Bind with v-model:toolbar-expanded to control the disclosure. */
+  toolbarExpanded?: boolean
+  /** Compact limits the toolbar to common Markdown formatting. */
+  toolbarPreset?: 'full' | 'compact'
+}
+
+export interface AimdEditorProps extends AimdToolbarOptions {
   /** Initial / bound markdown content (v-model) */
   modelValue?: string
   /** Built-in UI locale */
@@ -91,6 +102,7 @@ export interface AimdEditorProps {
 }
 
 export interface AimdEditorEmits {
+  (e: 'update:toolbarExpanded', value: boolean): void
   (e: 'update:modelValue', value: string): void
   (e: 'update:mode', mode: 'source' | 'wysiwyg'): void
   (e: 'ready', editor: { monaco?: any; milkdown?: Editor }): void

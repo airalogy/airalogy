@@ -48,6 +48,7 @@ function loadTsModuleExports(path) {
         callCommand: () => () => {},
       }
     }
+    if (id === '@milkdown/kit/preset/commonmark') return {}
     if (id === '@milkdown/kit/preset/gfm') {
       return {
         insertTableCommand: { key: 'insertTable' },

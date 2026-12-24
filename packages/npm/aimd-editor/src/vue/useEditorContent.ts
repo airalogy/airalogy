@@ -1,10 +1,15 @@
 import { ref, shallowRef, computed, watch, nextTick } from 'vue'
 import { protectAimdInlineTemplates, restoreAimdInlineTemplates } from '@airalogy/aimd-core'
 import { parseAndExtract } from '@airalogy/aimd-renderer'
-import { editorViewCtx, type Editor } from '@milkdown/kit/core'
+import { commandsCtx, editorViewCtx, type Editor } from '@milkdown/kit/core'
 import type { Node } from '@milkdown/kit/prose/model'
 import { replaceAll, getMarkdown, insert } from '@milkdown/kit/utils'
-import { insertTableCommand } from '@milkdown/kit/preset/gfm'
+import {
+  createCodeBlockCommand, toggleEmphasisCommand, toggleInlineCodeCommand, toggleLinkCommand,
+  toggleStrongCommand, wrapInBlockquoteCommand, wrapInBulletListCommand, wrapInHeadingCommand,
+  wrapInOrderedListCommand,
+} from '@milkdown/kit/preset/commonmark'
+import { insertTableCommand, toggleStrikethroughCommand } from '@milkdown/kit/preset/gfm'
 import { callCommand } from '@milkdown/kit/utils'
 import type { AimdEditorMessages } from './locales'
 import { normalizeAimdInlineTemplateMarkdownEscapes } from './aimdInlineMarkdownNormalization'
@@ -213,6 +218,28 @@ export function useEditorContent(options: UseEditorContentOptions) {
   }
 
   function handleMdAction(action: string) {
+    // Format the selected document nodes in place. Inserting a translated
+    // example over a selection would discard the text and any inline marks.
+    if (editorMode.value === 'wysiwyg' && milkdownEditorRef.value?.action(ctx => {
+      const view = ctx.get(editorViewCtx)
+      if (view.state.selection.empty) return false
+      const commands = ctx.get(commandsCtx)
+      switch (action) {
+        case 'bold': commands.call(toggleStrongCommand.key); break
+        case 'italic': commands.call(toggleEmphasisCommand.key); break
+        case 'strikethrough': commands.call(toggleStrikethroughCommand.key); break
+        case 'code': commands.call(toggleInlineCodeCommand.key); break
+        case 'link': commands.call(toggleLinkCommand.key, { href: 'url' }); break
+        case 'ul': commands.call(wrapInBulletListCommand.key); break
+        case 'ol': commands.call(wrapInOrderedListCommand.key); break
+        case 'blockquote': commands.call(wrapInBlockquoteCommand.key); break
+        case 'h1': case 'h2': case 'h3': commands.call(wrapInHeadingCommand.key, Number(action[1])); break
+        case 'codeblock': commands.call(createCodeBlockCommand.key); break
+        default: return false
+      }
+      view.focus()
+      return true
+    })) return
     const snippets = resolvedMessages.value.snippets
     switch (action) {
       case 'h1': insertLine('# ', snippets.heading); break

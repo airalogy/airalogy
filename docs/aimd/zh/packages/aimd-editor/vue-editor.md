@@ -8,6 +8,16 @@
 
 在线演示的「编辑」「预览」「并排显示」控制工作区布局。普通文档只需阅读。有可记录的字段时，可在预览区切换「阅读」和「填写记录」。导入同一协议的多条记录后可使用表格，在表格中勾选 2 至 4 条记录后可对比。
 
+## 可折叠格式工具栏
+
+默认保留完整工具栏。启用 `toolbar-collapsible` 后，点击 **Aa** 可展开或收起格式工具，模式切换和编辑区保持可用。评论等短文本可使用 `toolbar-preset="compact"`，仅显示加粗、斜体、删除线、两种列表、引用、行内代码和链接。编辑研究字段时使用默认的 `full`。
+
+用 `:toolbar-default-expanded="false"` 让工具栏初始收起。需要跨模式保留偏好时，用 `v-model:toolbar-expanded` 绑定同一个布尔值。
+
+```vue
+<AimdEditor v-model="body" toolbar-collapsible toolbar-preset="compact" :toolbar-default-expanded="false" />
+```
+
 ## 无需手填 ID 的输入框
 
 工具栏将常用字段独立分组，以图标和短标签显示“文本、整数、小数、单选、多选、是／否”；悬停会显示完整的插入名称。日期、时间、日期时间、文本列表、附件和自定义类型放在“更多输入框”，窄屏下自动换行。菜单会根据屏幕空间向上或向下展开，高度不足时可在菜单内滚动。选择快捷入口后，配置对话框直接选中对应类型。`AimdInputFieldDialog` 的 `initialPreset` 可由宿主传入；独立使用 `AimdEditorToolbar` 时处理 `insert-input` 事件即可。

@@ -10,6 +10,16 @@ Write a fenced `mermaid` block in source mode and switch to the visual editor. E
 
 In the demo, Edit, Preview and Side by side control the workspace layout. A plain document opens in reading mode. For documents with record fields, switch between Read and Fill record. Import several records for the same protocol to see the table, then select two to four rows to compare them.
 
+## Collapsible formatting tools
+
+The full toolbar stays visible by default. Enable `toolbar-collapsible` to let **Aa** show or hide formatting tools while the editor and mode switch stay available. For comments, `toolbar-preset="compact"` offers bold, italic, strikethrough, both lists, block quotes, inline code and links. Keep the default `full` preset for research field authoring.
+
+Use `:toolbar-default-expanded="false"` to start collapsed. Bind `v-model:toolbar-expanded` to a shared boolean to retain the choice across editing surfaces.
+
+```vue
+<AimdEditor v-model="body" toolbar-collapsible toolbar-preset="compact" :toolbar-default-expanded="false" />
+```
+
 ## Basic Usage
 
 ```vue

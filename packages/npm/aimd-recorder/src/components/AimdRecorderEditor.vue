@@ -176,6 +176,7 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
+  (e: 'update:toolbarExpanded', value: boolean): void
   (e: 'update:content', value: string): void
   (e: 'update:modelValue', value: AimdProtocolRecordData): void
   (e: 'update:editorMode', mode: 'source' | 'wysiwyg'): void
@@ -1342,6 +1343,7 @@ defineExpose({
           <AimdEditor
             ref="editorRef"
             v-bind="editorBindings"
+            @update:toolbar-expanded="emit('update:toolbarExpanded', $event)"
             class="aimd-recorder-workbench__editor"
             @update:model-value="handleEditorContentUpdate"
             @update:mode="emit('update:editorMode', $event)"
@@ -1472,6 +1474,11 @@ defineExpose({
           <AimdRecorderWysiwygSurface
             v-if="visualEditMode"
             ref="visualRecorderRef"
+            :toolbar-collapsible="editorProps?.toolbarCollapsible"
+            :toolbar-default-expanded="editorProps?.toolbarDefaultExpanded"
+            :toolbar-expanded="editorProps?.toolbarExpanded"
+            :toolbar-preset="editorProps?.toolbarPreset"
+            @update:toolbar-expanded="emit('update:toolbarExpanded', $event)"
             :content="visualContentDraft"
             :model-value="recordSnapshot"
             :min-height="visualEditorMinHeight"

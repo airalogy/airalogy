@@ -32,6 +32,21 @@ const record = ref<AimdProtocolRecordData>(createEmptyProtocolRecordData())
 </template>
 ```
 
+## 可折叠格式工具栏
+
+默认保留完整工具栏。启用 `toolbar-collapsible` 后，点击 **Aa** 可展开或收起格式工具，模式切换和编辑区保持可用。评论等短文本可使用 `toolbar-preset="compact"`，仅显示加粗、斜体、删除线、两种列表、引用、行内代码和链接。编辑研究字段时使用默认的 `full`。
+
+用 `:toolbar-default-expanded="false"` 让工具栏初始收起。需要跨模式保留偏好时，用 `v-model:toolbar-expanded` 绑定同一个布尔值。
+
+`AimdRecorderWysiwygSurface` 直接接受上述属性。`AimdRecorderEditor` 通过 `editorProps` 把设置同时传给源码和可视化编辑器，并发送 `update:toolbarExpanded` 事件。
+
+```vue
+<AimdRecorderEditor
+  :editor-props="{ toolbarCollapsible: true, toolbarExpanded: expanded }"
+  @update:toolbar-expanded="expanded = $event"
+/>
+```
+
 ## 工作区行为
 
 `AimdRecorderEditor` 会把源码编辑器、recorder 和 record 数据绑定到同一份 `content` / `record` 状态上。

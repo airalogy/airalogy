@@ -13,6 +13,15 @@ const componentExports = readFileSync(resolve(__dirname, '../components/index.ts
 const rootExports = readFileSync(resolve(__dirname, '../index.ts'), 'utf8')
 
 describe('AimdRecorderEditor', () => {
+  it('keeps source and visual formatting controls on the same editor configuration', () => {
+    for (const prop of ['toolbarCollapsible', 'toolbarExpanded', 'toolbarDefaultExpanded', 'toolbarPreset']) {
+      expect(source).toContain('editorProps?.' + prop)
+      expect(wysiwygSurfaceSource).toContain('="' + prop + '"')
+    }
+    expect(source.match(/@update:toolbar-expanded=/g)).toHaveLength(2)
+    expect(wysiwygSurfaceSource).toContain("emit('update:toolbarExpanded', $event)")
+  })
+
   it('combines the package editor and recorder around the same content and record models', () => {
     expect(source).toMatch(/import \{ AimdEditor \} from '@airalogy\/aimd-editor\/vue'/)
     expect(source).toMatch(/import AimdRecorder from '\.\/AimdRecorder\.vue'/)

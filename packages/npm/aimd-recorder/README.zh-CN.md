@@ -176,6 +176,14 @@ client assigner 也会用这些约束判断依赖是否就绪，因此依赖的�
 通过 `locale` 可以切换 recorder 内建标签（`en-US` / `zh-CN`）。
 `AimdProtocolRecorder` 仍保留为已废弃的兼容别名，但新的代码建议直接使用 `AimdRecorder`。
 
+## 可折叠格式工具栏
+
+默认保留完整工具栏。启用 `toolbar-collapsible` 后，点击 **Aa** 可展开或收起格式工具，模式切换和编辑区保持可用。评论等短文本可使用 `toolbar-preset="compact"`，仅显示加粗、斜体、删除线、两种列表、引用、行内代码和链接。编辑研究字段时使用默认的 `full`。
+
+用 `:toolbar-default-expanded="false"` 让工具栏初始收起。需要跨模式保留偏好时，用 `v-model:toolbar-expanded` 绑定同一个布尔值。
+
+`AimdRecorderWysiwygSurface` 直接接受上述属性。`AimdRecorderEditor` 通过 `editorProps` 把设置同时传给源码和可视化编辑器，并发送 `update:toolbarExpanded` 事件。
+
 ## Record 校验
 
 填写值与 Protocol 源文件具有独立的生命周期。Recorder 不负责持久化草稿，也不分配记录 ID 或版本；宿主负责存储与显式保存，通过 `@airalogy/aira-core` 导出归档。[Demo 保存流程](https://airalogy.github.io/airalogy/aimd/zh/demo#保存模板与记录)已提供本地草稿恢复、仅保存模板和当前记录连同附件的 `.aira` 导出。

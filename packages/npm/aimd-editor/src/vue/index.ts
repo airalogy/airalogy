@@ -34,6 +34,7 @@ export type {
   MdToolbarItemDefinition,
   MdToolbarItem,
   AimdEditorProps,
+  AimdToolbarOptions,
   AimdEditorEmits,
 } from './types'
 export type {
