@@ -1,5 +1,12 @@
 # @airalogy/aira-reader
 
+## 0.1.19
+
+### Patch Changes
+
+- Updated dependencies [d3a2f4d]
+  - @airalogy/aimd-renderer@2.18.0
+
 ## 0.1.18
 
 ### Patch Changes
