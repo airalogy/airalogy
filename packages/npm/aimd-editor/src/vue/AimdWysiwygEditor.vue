@@ -29,7 +29,7 @@ import { aimdMilkdownPlugins, createAimdAuthoringPlugins, type AimdInputEditRequ
 import { createProgrammaticMarkdownSyncGuard } from './programmaticMarkdownSyncGuard'
 import { normalizeComparableAimdMarkdown } from './comparableAimdMarkdown'
 import { embeddedImagePlugin } from './milkdown-embedded-images'
-import { mermaidCodeView } from './mermaid-code-view'
+import { mermaidViewPlugin, updatedCodeViews } from './mermaid-code-view'
 import { codeBlockMetadataSchema } from './milkdown-code-block-metadata'
 import type { AimdFieldType } from './types'
 import type { AimdEditorMessages } from './locales'
@@ -82,7 +82,6 @@ function createEditorViewOptions(readonly: boolean) {
       spellcheck: 'false',
     },
     editable: () => !readonly,
-    nodeViews: { code_block: mermaidCodeView(readonly, props.locale) },
   }
 }
 
@@ -339,6 +338,7 @@ const MilkdownEditorInner = defineComponent({
         })
         .use(commonmark)
         .use(codeBlockMetadataSchema)
+        .use(mermaidViewPlugin(innerProps.readonly, props.locale))
         .use(gfm)
         .use(history)
         .use(listener)
@@ -525,7 +525,11 @@ watch([() => props.readonly, () => props.locale], ([readonly]) => {
 
   try {
     milkdownEditorRef.value.action((ctx) => {
-      ctx.get(editorViewCtx).setProps(createEditorViewOptions(!!readonly))
+      const view = ctx.get(editorViewCtx)
+      view.setProps({
+        ...createEditorViewOptions(!!readonly),
+        nodeViews: updatedCodeViews(view, !!readonly, props.locale),
+      })
     })
   } catch {}
 }, { immediate: true })

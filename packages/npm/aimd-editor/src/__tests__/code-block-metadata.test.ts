@@ -1,9 +1,10 @@
 import { afterEach, expect, it } from 'vitest'
-import { Editor, defaultValueCtx, editorViewCtx, editorViewOptionsCtx, rootCtx } from '@milkdown/kit/core'
+import { Editor, defaultValueCtx, editorViewCtx, rootCtx } from '@milkdown/kit/core'
 import { commonmark } from '@milkdown/kit/preset/commonmark'
 import { DOMParser, DOMSerializer } from '@milkdown/kit/prose/model'
 import { getMarkdown, replaceAll } from '@milkdown/kit/utils'
-import { mermaidCodeView } from '../vue/mermaid-code-view'
+import { aimdMilkdownPlugins } from '../vue/milkdown-aimd-plugin'
+import { mermaidViewPlugin, updatedCodeViews } from '../vue/mermaid-code-view'
 import { codeBlockMetadataSchema } from '../vue/milkdown-code-block-metadata'
 
 const editors: Editor[] = []
@@ -41,22 +42,30 @@ it.each([
 })
 
 it('preserves diagram code and metadata through edits without serializing the preview', async () => {
-  const original = '```mermaid title="评审"\ngantt\n    title 初稿\n```\n\n```python\nprint(1)\n```'
+  const original = '{{var|observation: str}}\n\n```mermaid title="评审"\ngantt\n    title 初稿\n```\n\n```python\nprint(1)\n```'
   const root = document.createElement('div')
   document.body.append(root)
   const editor = await Editor.make().config(ctx => {
     ctx.set(rootCtx, root)
     ctx.set(defaultValueCtx, original)
-    ctx.set(editorViewOptionsCtx, { nodeViews: { code_block: mermaidCodeView(false, 'zh-CN') } })
-  }).use(commonmark).use(codeBlockMetadataSchema).create()
+  }).use(commonmark).use(codeBlockMetadataSchema)
+    .use(mermaidViewPlugin(false, 'zh-CN')).use(aimdMilkdownPlugins).create()
   editors.push(editor)
+  expect(root.querySelector('.aimd-field-chip')?.textContent).toContain('observation')
   expect(root.querySelectorAll('.aimd-mermaid')).toHaveLength(1)
   expect(root.querySelector('pre[data-language="python"]')?.textContent).toBe('print(1)')
   expect(editor.action(getMarkdown()).trim()).toBe(original)
   const next = original.replace('初稿', '修订稿')
   editor.action(replaceAll(next))
   expect(editor.action(getMarkdown()).trim()).toBe(next)
-  editor.action(ctx => ctx.get(editorViewCtx).setProps({ nodeViews: { code_block: mermaidCodeView(true, 'zh-CN') } }))
+  editor.action(ctx => {
+    const view = ctx.get(editorViewCtx)
+    const fieldView = view.props.nodeViews?.aimd_field
+    expect(fieldView).toBeTypeOf('function')
+    view.setProps({ nodeViews: updatedCodeViews(view, true, 'zh-CN') })
+    expect(view.props.nodeViews?.aimd_field).toBe(fieldView)
+  })
+  expect(root.querySelector('.aimd-field-chip')?.textContent).toContain('observation')
   expect(root.querySelector('pre[data-language="mermaid"]')?.hasAttribute('hidden')).toBe(true)
   expect(root.querySelector('.aimd-mermaid')?.textContent).toContain('修订稿')
   expect(editor.action(getMarkdown()).trim()).toBe(next)

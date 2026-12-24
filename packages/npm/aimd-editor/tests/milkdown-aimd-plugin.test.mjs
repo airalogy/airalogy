@@ -90,7 +90,9 @@ test('AimdWysiwygEditor supports controlled content sync and readonly mode for e
   assert.match(wysiwygSource, /replaceAll\(toMilkdownMarkdown\(content\)\)/)
   assert.match(wysiwygSource, /watch\(\(\) => props\.active, async \(active\) => \{/)
   assert.match(wysiwygSource, /watch\(\[\(\) => props\.readonly, \(\) => props\.locale\], \(\[readonly\]\) => \{/)
-  assert.match(wysiwygSource, /ctx\.get\(editorViewCtx\)\.setProps\(createEditorViewOptions\(!!readonly\)\)/)
+  assert.match(wysiwygSource, /view\.setProps\(\{\s*\.\.\.createEditorViewOptions\(!!readonly\),/)
+  assert.match(wysiwygSource, /nodeViews: updatedCodeViews\(view, !!readonly, props\.locale\)/)
+  assert.match(wysiwygSource, /\.use\(mermaidViewPlugin\(innerProps\.readonly, props\.locale\)\)/)
 })
 
 test('AimdWysiwygEditor suppresses delayed markdownUpdated callbacks from programmatic replaceAll syncs', () => {
