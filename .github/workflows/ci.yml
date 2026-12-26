@@ -58,6 +58,11 @@ jobs:
         run: uv sync --locked --all-extras --dev
         working-directory: packages/pypi/airalogy
 
+      - name: Verify the built-in type registry and support matrix
+        run: |
+          node scripts/aimd/generate-built-in-type-metadata.mjs --check
+          node scripts/release/built-in-type-support.mjs --check
+
       - name: Run tests
         run: uv run pytest tests/
         working-directory: packages/pypi/airalogy

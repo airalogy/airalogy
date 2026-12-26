@@ -7,6 +7,7 @@ export default [
       { text: 'Record v1', link: '/zh/apis/record' },
       { text: '批量导入 Record', link: '/zh/apis/ingest' },
       { text: 'Types', link: '/zh/apis/types' },
+      { text: '内置类型支持表', link: '/zh/apis/type-support' },
       { text: '类型插件', link: '/zh/apis/type-plugins' },
       { text: 'Connectors', link: '/zh/apis/connectors' },
       { text: 'Models', link: '/zh/apis/models' },

@@ -71,3 +71,7 @@ corepack pnpm lock:python
 - 普通功能开发不应手动 bump 版本号或编辑 changelog。
 - 常规发布不要从本地机器手动发布 PyPI 包。
 - 发布 workflow 会检查目标版本是否已经存在于 PyPI，并跳过已存在版本。
+
+## 内置字段类型
+
+新增注册类型时，为 `airalogy` 添加 Changeset 并运行 `pnpm sync:aimd-type-metadata`。功能 PR 的支持表显示“未发布”。发布 PR 运行 `pnpm changeset:version`，使用 Python 包确定的版本一次性登记首发版本；移除或重新启用类型时保留历史。首次回填静态核对了 PyPI 从 0.0.1 到 0.19.1 的 29 个 wheel，在两个公共类型命名空间中检查导出名称。
