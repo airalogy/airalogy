@@ -1,5 +1,7 @@
 # `.aira` 单文件归档与 Reader
 
+多语言 AIMD 文档可先用 `airalogy site validate <目录>` 校验，再按页面目录打包。[站点清单与示例](https://airalogy.github.io/airalogy/aimd/zh/file-exchange)
+
 Airalogy 支持基于 zip 的单文件归档格式，方便通过微信、邮件、网盘或其他传输工具分享 Protocol 和 Record。
 
 当前第 1 版统一使用一个后缀：

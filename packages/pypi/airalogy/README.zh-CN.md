@@ -202,6 +202,10 @@ airalogy generate_assigner
 airalogy ga my_protocol.aimd -o assigner.py
 ```
 
+### 多页 AIMD 站点
+
+运行 `airalogy site validate <目录>` 可检查站点清单、语言路由、页面入口和图像、媒体文件。每个页面目录仍可用 `airalogy pack` 单独交换。
+
 ### 单文件归档
 
 Airalogy 使用统一的归档后缀 `.aira`。实际载荷类型存放在内部清单中的 `kind` 字段里，例如 `protocol` 或 `records`。

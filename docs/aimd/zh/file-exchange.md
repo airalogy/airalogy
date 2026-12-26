@@ -118,79 +118,61 @@ legend: A local figure packaged with this lesson.
 
 导入时，Demo 也支持内嵌 Protocol 的 `kind: "records"` `.aira` 归档。归档中的 Records 会按其引用的 Protocol 版本解析，并直接进入表格视图；可以按 Protocol 字段筛选、打开单条 Record，或选中 2–4 条切换到对比视图。表格和对比直接使用 `@airalogy/aimd-renderer` 的共享 Record 视图，单条显示继续使用 `@airalogy/aimd-recorder`，因此 Demo 与 Platform 共享同一套字段解析和值展示规则。
 
-## 多 AIMD 文档站的推荐结构
+## 多页 AIMD 文档站
 
-本节说明面向多页面文档站的推荐组织方式，不属于当前 `.aira` 打包格式的强制要求。AIMD 适合作为文档站的页面基座，但整个文档站不需要写成一个巨大的 AIMD 文件。推荐模型是“一个 AIMD 文件或页面目录对应一个页面”，文档站再用单独的站点索引描述路由、导航、语言和页面顺序。
-
-推荐的源文件结构如下：
+站点根目录用 `aimd-site.json` 声明标题、语言、公开路由、阅读顺序和侧栏分组。每个页面维护自己的 AIMD 源文档和本地资源。[可运行的双语示例](https://github.com/airalogy/airalogy/tree/main/examples/aimd-site) · [v1 JSON Schema](https://github.com/airalogy/airalogy/blob/main/schemas/aimd/site.v1.schema.json)
 
 ```text
-docs/
-├─ aimd-site.json
-├─ zh/
-│  ├─ index/
-│  │  ├─ protocol.aimd
-│  │  └─ files/
-│  │     └─ overview.svg
-│  ├─ about.aimd
-│  └─ guide/
-│     ├─ index.aimd
-│     ├─ install/
-│     │  ├─ protocol.aimd
-│     │  └─ files/
-│     │     └─ install-step.png
-│     └─ advanced/
-│        └─ security/
-│           └─ protocol.aimd
-└─ en/
-   ├─ index.aimd
-   └─ guide/
-      ├─ install/
-      │  ├─ protocol.aimd
-      │  └─ files/
-      │     └─ install-step.png
-      └─ faq.aimd
+aimd-site.json
+_site/files/logo.svg
+en/welcome.aimd
+en/guide/protocol.aimd
+en/guide/files/page.svg
+zh/welcome.aimd
+zh/guide/protocol.aimd
+zh/guide/files/page.svg
 ```
-
-在这个结构中，无本地资源的页面可以直接使用 `about.aimd`、`guide/index.aimd` 或 `guide/faq.aimd` 这样的简写形式；这更接近普通文档站的写法，也方便人工浏览。含本地图片或其他页面资源的页面更推荐使用目录形式，例如 `install/protocol.aimd` 和 `install/files/install-step.png`。这时页面目录就是一个小 Protocol，`src: files/workflow.svg` 永远相对于当前页面目录解析，因此不同页面的图片不会互相冲突。
-
-两种形式可以并存：
-
-```text
-about.aimd              # 无本地资源的单 AIMD 页面
-about/protocol.aimd     # 自包含页面目录的入口 AIMD
-about/files/...         # 页面本地资源
-```
-
-`protocol.aimd` 不是因为 `about.aimd` 不合法，而是为了表达这个目录可以独立作为 Protocol root 打包和复用。页面名称、路由和标题由目录名或 `aimd-site.json` 管理；目录内部入口文件保持稳定，方便未来单篇打包为 `.aira`。
-
-站点层信息放在单独的 site manifest 中，例如 `aimd-site.json`：
 
 ```json
 {
   "format": "airalogy.aimd.site",
   "version": 1,
-  "title": "AIMD Docs",
-  "locales": ["zh", "en"],
+  "title": "AIMD Guides",
+  "locales": ["en", "zh"],
+  "logo": "_site/files/logo.svg",
   "pages": [
-    {
-      "id": "zh.about",
-      "route": "/zh/about/",
-      "file": "zh/about.aimd",
-      "title": "关于"
-    },
-    {
-      "id": "zh.guide.install",
-      "route": "/zh/guide/install/",
-      "root": "zh/guide/install/",
-      "entrypoint": "protocol.aimd",
-      "title": "安装"
-    }
+    {"id": "en.welcome", "route": "/en/", "file": "en/welcome.aimd", "title": "Welcome"},
+    {"id": "en.guide", "route": "/en/guide/", "root": "en/guide/", "entrypoint": "protocol.aimd", "title": "Guide", "group": "Guides"},
+    {"id": "zh.welcome", "route": "/zh/", "file": "zh/welcome.aimd", "title": "欢迎"},
+    {"id": "zh.guide", "route": "/zh/guide/", "root": "zh/guide/", "title": "指南", "group": "指南"}
   ]
 }
 ```
 
-这个 manifest 属于文档站层，不属于 AIMD 语法本身。无本地资源页面可以直接用 `file` 指向一个 `.aimd` 文件；自包含页面目录可以用 `root` 和 `entrypoint` 指向目录入口。导航、路由、语言、搜索索引、重定向等信息由站点层管理；单篇 AIMD 只负责自己的正文和本地资源。
+`locales` 第一项是站点默认语言。每条路由以已声明的语言开头，以斜杠结尾。页面 ID、路由和源文件在全站唯一。各语言的首篇页面是该语言的首页，页面按清单中的顺序阅读。可选的 `group` 指定本地化侧栏组名；按组名首次出现的顺序显示分组，组内保持页面顺序，无组名的页面直接显示链接。
+
+仅含文本或外部资源的页面可以用 `file` 指向独立文件。有本地图像或媒体的页面用 `root` 指向可独立交换的 Protocol 目录，默认入口是 `protocol.aimd`。不同页面目录互不包含。`files/…` 相对于源文件目录解析，调整公开路由不影响资源。不同语言页面可以各自拥有同名的 `files/page.svg`。站点标志等公共资源统一放在 `_site/files/`。页面中的图、媒体和封面使用自己的 `files/` 或外部 HTTP(S) 地址。
+
+在仓库根目录运行：
+
+```sh
+airalogy site validate examples/aimd-site
+airalogy pack examples/aimd-site/en/guide -o guide.aira
+airalogy pack examples/aimd-site/en/guide examples/aimd-site/zh/guide -o guides.aira
+```
+
+校验命令也接受清单文件路径，检查清单结构、跨页约束，以及磁盘上的图、媒体、封面和站点标志。外部 URL 不发起网络请求。页面的 AIMD 语法可单独用 `airalogy check` 检查。
+
+宿主发布已校验的源目录后，可以复用渲染器已有的资源解析接口。`sourceBase` 取源目录的绝对 URL，以斜杠结尾：
+
+```ts
+const pageBase = new URL(page.root.replace(/\/?$/, "/"), sourceBase)
+const options = {
+  resolveAssetUrl(src: string) {
+    return src.startsWith("files/") ? new URL(src, pageBase).href : src
+  },
+}
+```
 
 ## FAQ
 
@@ -236,8 +218,6 @@ my-protocol.zip
 
 如果双方都知道要先解压再打开 `protocol.aimd`，普通 ZIP 文件夹可以作为临时人工交换方式；但它属于文件夹包，不属于 `.aira` 标准交换格式。这种情况下，宿主解析的是解压后的 AIMD 文件夹，不是在打开 `.aira` 归档。
 
-### 多 AIMD 文档站以后如何打包？
+### 如何交换多页文档站？
 
-未来工具可以按三层演进：单篇页面继续打包为 `kind: "protocol"` 的 `.aira`；多篇页面集合可以打包为 `kind: "protocols"` 的 `.aira`，每个页面目录对应一个独立 `archive_root`；完整文档站如果需要作为一个可交换对象流转，可以再引入 `kind: "site"`，把 site manifest、多篇 AIMD 页面和站点公共资源一起封装。
-
-为了保持单篇页面可复用，页面内容默认不要跨页面引用其他页面的 `files/`。全站共享的 logo、主题图或公共素材可以放在未来的站点资源目录中，例如 `_site/files/` 或 `_shared/`，并由站点构建器负责解析。
+单个页面目录使用 `kind: "protocol"`，页面合集使用 `kind: "protocols"`，其中每个页面有独立的 `archive_root`。独立文件可先放入单独目录并命名为 `protocol.aimd` 再打包。需要保留站点导航时，交换完整源目录，包括普通文件 `aimd-site.json` 和公共资源。专用 `kind: "site"`、重定向、搜索索引和静态 HTML 构建命令留待后续扩展。

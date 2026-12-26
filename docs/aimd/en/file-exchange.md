@@ -118,79 +118,61 @@ When downloading, the demo first normalizes all closed `fig` blocks. A figure wi
 
 When importing, the demo also accepts `kind: "records"` `.aira` archives that embed their referenced Protocols. Records are resolved against the matching Protocol version and open directly in a table view. Users can filter by Protocol fields, open one Record, or select two to four Records and switch to the comparison view. The table and comparison use the shared Record views from `@airalogy/aimd-renderer`, while the single-Record display continues to use `@airalogy/aimd-recorder`, so the demo and Platform follow the same field interpretation and value-display rules.
 
-## Recommended AIMD Site Structure
+## Multi-page AIMD sites
 
-This section describes the recommended organization for multi-page documentation sites. It is not a requirement of the current `.aira` packaging format. AIMD works well as the page foundation for a documentation site, but the whole site does not need to become one large AIMD file. The recommended model is “one AIMD file or page directory maps to one page,” while a separate site manifest describes routes, navigation, locales, and page order.
-
-Recommended source layout:
+A site is a directory with an `aimd-site.json` file at its root. Each page owns its AIMD source and local resources. The site manifest owns the title, locales, public routes, navigation order and sidebar groups. [Working bilingual example](https://github.com/airalogy/airalogy/tree/main/examples/aimd-site) · [Version 1 JSON Schema](https://github.com/airalogy/airalogy/blob/main/schemas/aimd/site.v1.schema.json)
 
 ```text
-docs/
-├─ aimd-site.json
-├─ zh/
-│  ├─ index/
-│  │  ├─ protocol.aimd
-│  │  └─ files/
-│  │     └─ overview.svg
-│  ├─ about.aimd
-│  └─ guide/
-│     ├─ index.aimd
-│     ├─ install/
-│     │  ├─ protocol.aimd
-│     │  └─ files/
-│     │     └─ install-step.png
-│     └─ advanced/
-│        └─ security/
-│           └─ protocol.aimd
-└─ en/
-   ├─ index.aimd
-   └─ guide/
-      ├─ install/
-      │  ├─ protocol.aimd
-      │  └─ files/
-      │     └─ install-step.png
-      └─ faq.aimd
+aimd-site.json
+_site/files/logo.svg
+en/welcome.aimd
+en/guide/protocol.aimd
+en/guide/files/page.svg
+zh/welcome.aimd
+zh/guide/protocol.aimd
+zh/guide/files/page.svg
 ```
-
-In this layout, pages without local assets can use shorthand files such as `about.aimd`, `guide/index.aimd`, or `guide/faq.aimd`; this is close to common documentation-site practice and easy to browse manually. Pages with local figures or other page assets are better represented as directories, such as `install/protocol.aimd` and `install/files/install-step.png`. In that form, the page directory is a small Protocol. `src: files/workflow.svg` is always resolved relative to the current page directory, so assets from different pages do not conflict.
-
-Both forms can coexist:
-
-```text
-about.aimd              # Single AIMD page without local assets
-about/protocol.aimd     # Entrypoint AIMD for a self-contained page directory
-about/files/...         # Page-local assets
-```
-
-`protocol.aimd` is not used because `about.aimd` would be invalid. It is used to signal that the directory can be packaged and reused as an independent Protocol root. Page names, routes, and titles are managed by the directory name or `aimd-site.json`; the directory’s internal entrypoint stays stable for future single-page `.aira` packaging.
-
-Site-level information lives in a separate site manifest such as `aimd-site.json`:
 
 ```json
 {
   "format": "airalogy.aimd.site",
   "version": 1,
-  "title": "AIMD Docs",
-  "locales": ["zh", "en"],
+  "title": "AIMD Guides",
+  "locales": ["en", "zh"],
+  "logo": "_site/files/logo.svg",
   "pages": [
-    {
-      "id": "zh.about",
-      "route": "/zh/about/",
-      "file": "zh/about.aimd",
-      "title": "关于"
-    },
-    {
-      "id": "zh.guide.install",
-      "route": "/zh/guide/install/",
-      "root": "zh/guide/install/",
-      "entrypoint": "protocol.aimd",
-      "title": "安装"
-    }
+    {"id": "en.welcome", "route": "/en/", "file": "en/welcome.aimd", "title": "Welcome"},
+    {"id": "en.guide", "route": "/en/guide/", "root": "en/guide/", "entrypoint": "protocol.aimd", "title": "Guide", "group": "Guides"},
+    {"id": "zh.welcome", "route": "/zh/", "file": "zh/welcome.aimd", "title": "欢迎"},
+    {"id": "zh.guide", "route": "/zh/guide/", "root": "zh/guide/", "title": "指南", "group": "指南"}
   ]
 }
 ```
 
-This manifest belongs to the site layer, not AIMD syntax. A page without local assets can use `file` to point directly to a `.aimd` file; a self-contained page directory can use `root` and `entrypoint` to point to the directory entrypoint. Navigation, routes, locales, search indexes, redirects, and page ordering are managed by the site layer; each AIMD page owns only its content and local assets.
+The first locale is the site default. Each public route begins with its declared locale and ends in a slash. IDs, routes and page sources are unique across the site. For each locale, the first listed page is its home page. Keep pages in reading order. A sidebar uses the optional localized `group` title to group pages in first-appearance order, preserving order within each group. Ungrouped entries are direct links.
+
+Use `file` for a standalone page without local figure or media assets. Use `root` for an independently exchangeable Protocol directory. Its entrypoint defaults to `protocol.aimd`. Page roots must be disjoint. The directory of the source determines the base for `files/…`, even if the public route is moved. Each language can have a different `files/page.svg`. Reserve `_site/files/` for site-wide resources such as the optional logo. Page figures, media and posters use their own `files/` or an external HTTP(S) URL.
+
+From the repository root, run:
+
+```sh
+airalogy site validate examples/aimd-site
+airalogy pack examples/aimd-site/en/guide -o guide.aira
+airalogy pack examples/aimd-site/en/guide examples/aimd-site/zh/guide -o guides.aira
+```
+
+The validator checks the manifest, cross-page constraints and referenced figure, media, poster and logo files on disk. It also accepts the manifest filename. External URLs are left untouched. Use `airalogy check` separately for AIMD syntax.
+
+A host that publishes the validated sources can use the existing renderer hook. Set `sourceBase` to the absolute URL of the site source directory, with a trailing slash:
+
+```ts
+const pageBase = new URL(page.root.replace(/\/?$/, "/"), sourceBase)
+const options = {
+  resolveAssetUrl(src: string) {
+    return src.startsWith("files/") ? new URL(src, pageBase).href : src
+  },
+}
+```
 
 ## FAQ
 
@@ -236,8 +218,6 @@ Renaming that file to `my-protocol.aira` does not make it a valid Airalogy archi
 
 It is fine to exchange a plain ZIP folder informally if both sides know how to unpack and open `protocol.aimd`, but that is a folder bundle, not the `.aira` interchange format. In that case, the host is parsing an unpacked AIMD folder, not opening an `.aira` archive.
 
-### How can multi-AIMD documentation sites be packaged in the future?
+### How do I exchange a site?
 
-Future tooling can progress in three layers: a single page continues to package as a `kind: "protocol"` `.aira`; a multi-page collection can package as a `kind: "protocols"` `.aira`, with each page directory mapped to its own `archive_root`; a complete documentation site could later introduce `kind: "site"` if the whole site needs to travel as one exchange object containing the site manifest, AIMD pages, and site-level shared assets.
-
-To keep each page reusable on its own, page content does not reference another page’s `files/` by default. Shared site assets such as logos, theme images, or common media can live in a future site asset directory such as `_site/files/` or `_shared/`, and the site builder resolves them.
+Use `kind: "protocol"` for one page directory or `kind: "protocols"` for a collection. Each bundled page gets its own `archive_root`. For a flat page, stage its source as `protocol.aimd` in a directory before packing. To preserve navigation, share the complete source directory with its ordinary `aimd-site.json` file and shared assets. A dedicated `kind: "site"`, redirects, search indexing and a static HTML build command are future extensions.

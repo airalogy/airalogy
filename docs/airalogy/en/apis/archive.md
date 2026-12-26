@@ -1,5 +1,7 @@
 # `.aira` Archive Packaging and Reader
 
+For multilingual AIMD documentation, run `airalogy site validate <directory>` before packing page directories. [Site manifest and example](https://airalogy.github.io/airalogy/aimd/en/file-exchange)
+
 Airalogy supports zip-based single-file archives for sharing protocols and records over chat, email, cloud drives, or other file-transfer tools.
 
 Version 1 uses one unified suffix:
