@@ -55,7 +55,7 @@ it('preserves diagram code and metadata through edits without serializing the pr
   expect(root.querySelectorAll('.aimd-mermaid')).toHaveLength(1)
   const source = root.querySelector<HTMLDetailsElement>('details.aimd-diagram-source')!
   expect(source.open).toBe(false)
-  expect(source.querySelector('summary')?.textContent).toBe('图表源码')
+  expect(source.querySelector('summary')?.textContent).toBe('编辑图表')
   source.querySelector('summary')!.click()
   expect(source.open).toBe(true)
   expect(source.querySelector('code')?.textContent).toContain('初稿')

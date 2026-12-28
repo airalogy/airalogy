@@ -599,13 +599,15 @@ defineExpose({
 .aimd-editor-wysiwyg-mode .tableWrapper { overflow-x: auto; margin: 12px 0; }
 
 .aimd-diagram-source > summary {
+  display: list-item;
   width: fit-content;
   margin: .5rem 0;
   padding: .25rem .5rem;
   border-radius: .375rem;
   cursor: pointer;
   user-select: none;
-  color: #485e7b;
+  color: #225ea8;
+  background: #f3f7fc;
   font-size: .875rem;
   line-height: 1.6;
 }

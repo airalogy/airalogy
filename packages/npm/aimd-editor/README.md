@@ -7,7 +7,7 @@ AIMD (Airalogy Markdown) authoring toolkit for Monaco + Vue (WYSIWYG/source work
 
 Long Base64 image URLs are collapsed in the visual and source editors. Use **Expand** to inspect the data or **Copy data URL** to copy the whole URL. This works for Markdown images and the `src` of a `fig` block. The saved AIMD retains the full image.
 
-Write a fenced `mermaid` block in source mode and switch to the visual editor. Open **Diagram source** above the diagram to change dates and see the preview update. Collapsing the source leaves the saved code unchanged. Read-only views omit the editing controls and block handle.
+Write a fenced `mermaid` block in source mode and switch to the visual editor. Choose **Edit diagram** above a diagram to edit its Mermaid source and see the preview update. Collapsing the source leaves the saved code unchanged. Read-only views omit the editing controls and block handle.
 
 ## Install
 

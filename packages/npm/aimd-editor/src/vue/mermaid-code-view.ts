@@ -38,7 +38,7 @@ export function mermaidCodeView(readonly: boolean, locale?: string): NodeViewCon
       source.className = 'aimd-diagram-source'
       source.open = !node.textContent.trim()
       toggle.contentEditable = 'false'
-      toggle.textContent = locale?.toLowerCase().startsWith('zh') ? '图表源码' : 'Diagram source'
+      toggle.textContent = locale?.toLowerCase().startsWith('zh') ? '编辑图表' : 'Edit diagram'
       source.append(toggle, pre)
       dom.append(source, preview)
     }
