@@ -598,6 +598,20 @@ defineExpose({
 .aimd-editor-wysiwyg-mode li { margin: 2px 0; }
 .aimd-editor-wysiwyg-mode .tableWrapper { overflow-x: auto; margin: 12px 0; }
 
+.aimd-diagram-source > summary {
+  width: fit-content;
+  margin: .5rem 0;
+  padding: .25rem .5rem;
+  border-radius: .375rem;
+  cursor: pointer;
+  user-select: none;
+  color: #485e7b;
+  font-size: .875rem;
+  line-height: 1.6;
+}
+.aimd-diagram-source > summary:hover,
+.aimd-diagram-source > summary:focus-visible { background: #eef4ff; color: #1356bf; }
+
 /* Block handle (BlockProvider - follows cursor line) */
 .aimd-block-handle {
   position: absolute;
@@ -607,6 +621,8 @@ defineExpose({
 .aimd-block-handle[data-show="false"] {
   opacity: 0;
   pointer-events: none;
+  top: 0 !important;
+  left: 0 !important;
 }
 .aimd-block-handle-btn {
   width: 24px;

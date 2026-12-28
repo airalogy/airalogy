@@ -6,7 +6,7 @@ Long Base64 image URLs are collapsed in the visual and source editors. Use **Exp
 
 ## Mermaid diagrams
 
-Write a fenced `mermaid` block in source mode and switch to the visual editor. Editing dates in the code updates the diagram while the saved document keeps the editable source.
+Write a fenced `mermaid` block in source mode and switch to the visual editor. Open **Diagram source** above the diagram to change dates and see the preview update. Collapsing the source leaves the saved code unchanged. Read-only views omit the editing controls and block handle.
 
 In the demo, Edit, Preview and Side by side control the workspace layout. A plain document opens in reading mode. For documents with record fields, switch between Read and Fill record. Import several records for the same protocol to see the table, then select two to four rows to compare them.
 

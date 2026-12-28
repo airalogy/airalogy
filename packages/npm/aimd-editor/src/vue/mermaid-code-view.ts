@@ -29,8 +29,19 @@ export function mermaidCodeView(readonly: boolean, locale?: string): NodeViewCon
     const preview = doc.createElement('div')
     preview.contentEditable = 'false'
     preview.style.userSelect = 'none'
-    if (readonly) (pre as HTMLElement).hidden = true
-    dom.append(pre, preview)
+    const source = doc.createElement('details')
+    const toggle = doc.createElement('summary')
+    if (readonly) {
+      (pre as HTMLElement).hidden = true
+      dom.append(pre, preview)
+    } else {
+      source.className = 'aimd-diagram-source'
+      source.open = !node.textContent.trim()
+      toggle.contentEditable = 'false'
+      toggle.textContent = locale?.toLowerCase().startsWith('zh') ? '图表源码' : 'Diagram source'
+      source.append(toggle, pre)
+      dom.append(source, preview)
+    }
     const draw = (code: string) => render(h(AimdMermaidDiagram, { code, locale, sourceVisible: !readonly }), preview)
     draw(node.textContent)
     return {
@@ -38,11 +49,14 @@ export function mermaidCodeView(readonly: boolean, locale?: string): NodeViewCon
       contentDOM,
       update(next) {
         if (!node.sameMarkup(next)) return false
+        if (!readonly && next.textContent !== node.textContent) source.open = true
+        node = next
         draw(next.textContent)
         return true
       },
-      stopEvent: event => preview.contains(event.target as Node),
-      ignoreMutation: mutation => preview.contains(mutation.target),
+      stopEvent: event => preview.contains(event.target as Node) || toggle.contains(event.target as Node),
+      ignoreMutation: mutation => preview.contains(mutation.target)
+        || (mutation.type === 'attributes' && mutation.target === source && mutation.attributeName === 'open'),
       destroy: () => render(null, preview),
     }
   }

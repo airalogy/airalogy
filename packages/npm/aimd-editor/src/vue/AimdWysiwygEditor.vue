@@ -378,86 +378,92 @@ const MilkdownEditorInner = defineComponent({
 
     const [loadingState, getInstance] = useInstance()
 
-    watch(loadingState, (isLoading) => {
-      if (!isLoading) {
-        const editorInstance = getInstance()
-        if (editorInstance) {
-          innerEmit('ready', editorInstance)
+    watch(loadingState, (loading) => {
+      const instance = !loading && getInstance()
+      if (instance) innerEmit('ready', instance)
+    }, { immediate: true })
 
-          if (innerProps.enableBlockHandle) {
+    // A hidden provider still appends a 24px element after the document.
+    // Mount it only while editing, including when readonly changes in place.
+    watch([loadingState, () => innerProps.readonly], async ([loading, readonly], _, onCleanup) => {
+      if (loading || readonly || !innerProps.enableBlockHandle) return
+      let active = true
+      onCleanup(() => {
+        active = false
+        blockProviderRef.value?.destroy()
+        blockProviderRef.value = null
+        showBlockMenu.value = false
+      })
+      await nextTick()
+      if (!active) return
+      try {
+        getInstance()?.action((ctx) => {
+          const blockContent = document.createElement('div')
+          blockContent.className = 'aimd-block-handle'
+
+          const btn = document.createElement('div')
+          btn.className = 'aimd-block-handle-btn'
+          btn.title = props.resolvedMessages.blockMenu.addBlockTitle
+          btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`
+
+          btn.addEventListener('mousedown', (e) => {
+            e.preventDefault()
+            e.stopPropagation()
+          })
+          blockContent.appendChild(btn)
+
+          // eslint-disable-next-line prefer-const
+          let providerRef: any = null
+
+          btn.addEventListener('click', (e) => {
+            e.preventDefault()
+            e.stopPropagation()
+
+            const rect = btn.getBoundingClientRect()
+
+            const view = ctx.get(editorViewCtx)
+            if (!view.hasFocus()) view.focus()
+
+            const active = providerRef?.active
+            if (!active) return
+
+            const { state, dispatch } = view
+            const pos = active.$pos.pos + active.node.nodeSize
+            let tr = state.tr.insert(pos, paragraphSchema.type(ctx).create())
+            tr = tr.setSelection(TextSelection.near(tr.doc.resolve(pos)))
+            dispatch(tr.scrollIntoView())
+
+            providerRef?.hide()
+
+            blockMenuPos.value = { x: rect.right + 8, y: rect.top }
+            showBlockMenu.value = true
+
             nextTick(() => {
-              try {
-                editorInstance.action((ctx) => {
-                  const blockContent = document.createElement('div')
-                  blockContent.className = 'aimd-block-handle'
-
-                  const btn = document.createElement('div')
-                  btn.className = 'aimd-block-handle-btn'
-                  btn.title = props.resolvedMessages.blockMenu.addBlockTitle
-                  btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`
-
-                  btn.addEventListener('mousedown', (e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                  })
-                  blockContent.appendChild(btn)
-
-                  // eslint-disable-next-line prefer-const
-                  let providerRef: any = null
-
-                  btn.addEventListener('click', (e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-
-                    const rect = btn.getBoundingClientRect()
-
-                    const view = ctx.get(editorViewCtx)
-                    if (!view.hasFocus()) view.focus()
-
-                    const active = providerRef?.active
-                    if (!active) return
-
-                    const { state, dispatch } = view
-                    const pos = active.$pos.pos + active.node.nodeSize
-                    let tr = state.tr.insert(pos, paragraphSchema.type(ctx).create())
-                    tr = tr.setSelection(TextSelection.near(tr.doc.resolve(pos)))
-                    dispatch(tr.scrollIntoView())
-
-                    providerRef?.hide()
-
-                    blockMenuPos.value = { x: rect.right + 8, y: rect.top }
-                    showBlockMenu.value = true
-
-                    nextTick(() => {
-                      const menuEl = document.querySelector('.aimd-block-add-menu') as HTMLElement
-                      if (menuEl) {
-                        const menuRect = menuEl.getBoundingClientRect()
-                        const viewportHeight = window.innerHeight
-                        if (menuRect.bottom > viewportHeight) {
-                          const newTop = rect.top - menuRect.height
-                          blockMenuPos.value = { x: rect.right + 8, y: Math.max(4, newTop) }
-                        }
-                      }
-                    })
-                  })
-
-                  const provider = new BlockProvider({
-                    ctx,
-                    content: blockContent,
-                    getOffset: () => ({ mainAxis: 16, crossAxis: 0 }),
-                    getPlacement: () => 'left',
-                  })
-                  provider.update()
-                  blockContent.draggable = false
-                  providerRef = provider
-                  blockProviderRef.value = provider
-                })
-              } catch (e) {
-                console.warn('BlockProvider init failed:', e)
+              const menuEl = document.querySelector('.aimd-block-add-menu') as HTMLElement
+              if (menuEl) {
+                const menuRect = menuEl.getBoundingClientRect()
+                const viewportHeight = window.innerHeight
+                if (menuRect.bottom > viewportHeight) {
+                  const newTop = rect.top - menuRect.height
+                  blockMenuPos.value = { x: rect.right + 8, y: Math.max(4, newTop) }
+                }
               }
             })
-          }
-        }
+          })
+
+          const provider = new BlockProvider({
+            ctx,
+            content: blockContent,
+            getOffset: () => ({ mainAxis: 16, crossAxis: 0 }),
+            getPlacement: () => 'left',
+          })
+          provider.update()
+          blockContent.draggable = false
+          providerRef = provider
+          blockProviderRef.value = provider
+        })
+      } catch (e) {
+        console.warn('BlockProvider init failed:', e)
       }
     }, { immediate: true })
 
@@ -549,7 +555,6 @@ watch(() => props.active, async (active) => {
 
 onBeforeUnmount(() => {
   programmaticMarkdownSyncGuard.clear()
-  blockProviderRef.value?.destroy()
   if (blockMenuListenerTimer !== null) {
     clearTimeout(blockMenuListenerTimer)
     blockMenuListenerTimer = null
