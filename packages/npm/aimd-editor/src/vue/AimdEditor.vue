@@ -598,21 +598,88 @@ defineExpose({
 .aimd-editor-wysiwyg-mode li { margin: 2px 0; }
 .aimd-editor-wysiwyg-mode .tableWrapper { overflow-x: auto; margin: 12px 0; }
 
+.aimd-diagram-editor {
+  --diagram-header: 2.75rem;
+  position: relative;
+  min-width: 0;
+  margin-block: 1em;
+  border: 1px solid #dce6f3;
+  border-radius: 10px;
+  background: linear-gradient(#f7f9fc 0 var(--diagram-header), #fff var(--diagram-header));
+  container-type: inline-size;
+}
+.aimd-diagram-caption,
 .aimd-diagram-source > summary {
-  display: list-item;
-  width: fit-content;
-  margin: .5rem 0;
-  padding: .25rem .5rem;
-  border-radius: .375rem;
-  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: var(--diagram-header);
+  color: #475b74;
+  font: 500 .875rem/1.5 system-ui, sans-serif;
   user-select: none;
+}
+.aimd-diagram-caption {
+  position: absolute;
+  inset-inline-start: .85rem;
+  pointer-events: none;
+}
+.aimd-diagram-source > summary {
+  margin-inline-start: auto;
+  width: fit-content;
+  padding-inline: .85rem;
+  cursor: pointer;
+  list-style: none;
   color: #225ea8;
-  background: #f3f7fc;
-  font-size: .875rem;
-  line-height: 1.6;
+  border-radius: 8px;
+}
+.aimd-diagram-source > summary::-webkit-details-marker { display: none; }
+.aimd-diagram-source > summary::before {
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='m4 16 12-12a3 3 0 0 1 4 4L8 20l-5 1Z M14 6l4 4'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.aimd-diagram-source[open] > summary::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='m5 15 7-7 7 7'/%3E%3C/svg%3E");
 }
 .aimd-diagram-source > summary:hover,
-.aimd-diagram-source > summary:focus-visible { background: #eef4ff; color: #1356bf; }
+.aimd-diagram-source > summary:focus-visible { background: #e8f1fe; color: #1356bf; }
+.aimd-diagram-editor .aimd-diagram-source > pre {
+  margin: 0;
+  max-height: clamp(9rem, 32vh, 18rem);
+  border-radius: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: .875rem/1.6 monospace;
+}
+.aimd-diagram-editor .aimd-mermaid { margin: 0; }
+.aimd-diagram-editor .aimd-mermaid__viewport { border: 0; border-radius: 0; }
+.aimd-diagram-preview { border-top: 1px solid #dce6f3; min-width: 0; padding: .5rem; }
+@container (min-width: 50rem) {
+  .aimd-diagram-editor .aimd-diagram-source[open] > pre {
+    position: absolute;
+    inset-block: var(--diagram-header) 0;
+    inset-inline-start: 0;
+    width: 42%;
+    box-sizing: border-box;
+    border-end-start-radius: 9px;
+    max-height: none;
+  }
+  .aimd-diagram-source[open] + .aimd-diagram-preview {
+    margin-inline-start: 42%;
+    min-height: 15rem;
+  }
+}
+@container (max-width: 14rem) {
+  .aimd-diagram-caption { display: none; }
+}
+@media print {
+  .aimd-diagram-editor { border: 0; background: none; }
+  .aimd-diagram-source, .aimd-diagram-caption { display: none; }
+  .aimd-diagram-editor .aimd-diagram-preview { margin: 0; border: 0; }
+}
 
 /* Block handle (BlockProvider - follows cursor line) */
 .aimd-block-handle {

@@ -31,16 +31,34 @@ export function mermaidCodeView(readonly: boolean, locale?: string): NodeViewCon
     preview.style.userSelect = 'none'
     const source = doc.createElement('details')
     const toggle = doc.createElement('summary')
+    const caption = doc.createElement('span')
+    const zh = locale?.toLowerCase().startsWith('zh')
+    const setCaption = (code: string) => {
+      const gantt = /^\s*gantt\s*$/im.test(code)
+      const label = gantt ? (zh ? '甘特图' : 'Gantt chart') : (zh ? '图表' : 'Diagram')
+      if (caption.textContent !== label) caption.textContent = label
+    }
     if (readonly) {
       (pre as HTMLElement).hidden = true
       dom.append(pre, preview)
     } else {
+      dom.className = 'aimd-diagram-editor'
+      caption.className = 'aimd-diagram-caption'
+      caption.contentEditable = 'false'
+      setCaption(node.textContent)
+      preview.className = 'aimd-diagram-preview'
       source.className = 'aimd-diagram-source'
       source.open = !node.textContent.trim()
       toggle.contentEditable = 'false'
-      toggle.textContent = locale?.toLowerCase().startsWith('zh') ? '编辑图表' : 'Edit diagram'
+      const setAction = () => {
+        toggle.textContent = source.open
+          ? (zh ? '收起源码' : 'Hide source')
+          : (zh ? '编辑图表' : 'Edit diagram')
+      }
+      setAction()
+      source.ontoggle = setAction
       source.append(toggle, pre)
-      dom.append(source, preview)
+      dom.append(caption, source, preview)
     }
     const draw = (code: string) => render(h(AimdMermaidDiagram, { code, locale, sourceVisible: !readonly }), preview)
     draw(node.textContent)
@@ -50,12 +68,14 @@ export function mermaidCodeView(readonly: boolean, locale?: string): NodeViewCon
       update(next) {
         if (!node.sameMarkup(next)) return false
         if (!readonly && next.textContent !== node.textContent) source.open = true
+        if (!readonly) setCaption(next.textContent)
         node = next
         draw(next.textContent)
         return true
       },
       stopEvent: event => preview.contains(event.target as Node) || toggle.contains(event.target as Node),
       ignoreMutation: mutation => preview.contains(mutation.target)
+        || toggle.contains(mutation.target) || caption.contains(mutation.target)
         || (mutation.type === 'attributes' && mutation.target === source && mutation.attributeName === 'open'),
       destroy: () => render(null, preview),
     }
