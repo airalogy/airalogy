@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.19.1
+
+### Patch Changes
+
+- c041ac8: Group the Edit diagram action with its preview and keep long Mermaid source blocks beside the preview on wide screens or above it on narrow screens.
+
 ## 1.19.0
 
 ### Minor Changes
