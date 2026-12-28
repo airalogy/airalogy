@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.19.0
+
+### Minor Changes
+
+- 8bd8f59: Show Mermaid diagrams with an expandable source in the visual editor. Keep read-only documents free of editing handles and the extra scrollbar they caused.
+
 ## 1.18.0
 
 ### Minor Changes
